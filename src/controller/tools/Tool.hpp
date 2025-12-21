@@ -7,7 +7,16 @@ class PageScene;
 class DrawableItem;
 class Controller;
 
-//Enkapsulacija tool-ova 
+/**
+ * @brief The Tool class
+ * scena prosledjuje mouse event-ove aktivnom tool-u.
+ * svaki konkretan tool zna sta tacno treba da radi sa tim informacijama
+ * unutar svojih mouse event handler metoda.
+ *
+ * ovo je primer Strategy/Policy obrazca.
+ *
+ */
+
 
 class Tool {
 public:
