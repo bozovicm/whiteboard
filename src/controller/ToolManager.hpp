@@ -2,9 +2,12 @@
 
 class Tool;
 
-// cuva trenutan tool
-// singleton klasa, referencira aktivan tool i osigurava da je jedinstven
-// TODO zajednicki parametri se cuvaju za srodne toolove
+/**
+ * @brief Čuva trenutno aktivni alat (tool).
+ * * Singleton klasa koja referencira aktivan alat i osigurava 
+ * da postoji samo jedna instanca menadžera u sistemu.
+ * * @todo Implementirati čuvanje zajedničkih parametara za srodne alate.
+ */
 
 class ToolManager {
     private:
