@@ -2,6 +2,10 @@
 
 class Tool;
 
+// cuva trenutan tool
+// singleton klasa, referencira aktivan tool i osigurava da je jedinstven
+// TODO zajednicki parametri se cuvaju za srodne toolove
+
 class ToolManager {
     private:
         static ToolManager* _instance;
@@ -18,5 +22,5 @@ class ToolManager {
         ToolManager& operator = (ToolManager&& other) = delete;
 
         Tool& activeTool() const;
-        void activeTool(Tool* tool)
+        void activeTool(Tool* tool);
 }
