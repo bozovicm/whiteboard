@@ -1,0 +1,52 @@
+#include "PageScene.hpp"
+
+PageScene::PageScene(QObject* parent)
+    : QGraphicsScene(parent) {
+    initialize();
+}
+PageScene::PageScene(
+    PageSize pageSize, qint32 pageIdx, QObject* parent)
+    : QGraphicsScene(parent), _pageSize(pageSize), _pageIdx(pageIdx) {
+    initialize();
+}
+PageScene::~PageScene() {
+    delete controller;
+    disconnect(
+        Document::instance(), &Document::sendSceneResponse,
+        this, &PageScene::receiveResponse);
+}
+
+void PageScene::initialize() {
+    _controller = new Controller;
+    connect(
+        Document::instance(), &Document::sendSceneResponse,
+        this, &PageScene::receiveResponse);
+}
+void PageScene::pageIdx(qint32 id) {
+    _pageIdx = pageIdx;
+}
+qint32 PageScene::pageIdx() const {
+    return _pageIdx;
+}
+
+void PageScene::mousePressEvent(QGraphicsSceneMouseEvent *e) {
+    auto& tool = ToolManager::instance()->activeTool();
+    tool.onMousePress(e, this);
+}
+void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
+    QPointF pos = e->scenePos();
+
+    /* ne dozvoli kursoru da ispadne iz stranice */
+    QRectF bounds = this->sceneRect();
+    if (pos.x() < bounds.left()) pos.setX(bounds.left());
+    if (pos.y() < bounds.top()) pos.setY(bounds.top());
+    if (pos.x() > bounds.right()) pos.setX(bounds.right());
+    if (pos.y() > bounds.bottom()) pos.setY(bounds.bottom());
+
+    auto& tool = ToolManager::instance()->activeTool();
+    tool.onMouseMove(e, this);
+}
+void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
+    auto& tool = ToolManager::instance()->activeTool();
+    tool.onMouseRelease(e, this);
+}
