@@ -27,7 +27,7 @@ public:
     ~PageScene();
 
     qint32 pageIdx() const;
-    void pageIdx(qint32 id) { _pageIdx = id; }
+    void pageIdx(qint32 id);
     void addOperation(Operation *op);
     Controller& controller() const;
 
