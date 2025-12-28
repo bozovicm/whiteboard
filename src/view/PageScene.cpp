@@ -15,7 +15,15 @@ PageScene::~PageScene() {
         Document::instance(), &Document::sendSceneResponse,
         this, &PageScene::receiveResponse);
 }
-
+void PageScene::configureScene() {
+    if (_pageSize.infinite) {
+        constexpr qreal extent = 1e6;
+        setSceneRect(-extent, -extent, extent*2, extent*2);
+    }
+    else {
+        setSceneRect(QRectF(QPointF(0,0), _pageSize.size));
+    }
+}
 void PageScene::initialize() {
     _controller = new Controller();
     connect(
