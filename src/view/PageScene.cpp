@@ -17,7 +17,7 @@ PageScene::~PageScene() {
 }
 
 void PageScene::initialize() {
-    _controller = new Controller;
+    _controller = new Controller();
     connect(
         Document::instance(), &Document::sendSceneResponse,
         this, &PageScene::receiveResponse);
@@ -49,4 +49,23 @@ void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
 void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMouseRelease(e, this);
+}
+void PageScene::addOperation(Operation* op) {
+    _stash.insert(op->id, op);
+    op->commit(this);
+}
+
+void PageScene::receiveResponse(const Response& response) {
+    if (response.pageIdx() != _pageIdx)
+        return;
+
+    Operation* operation = _stash[response.pendingOpId()];
+    if (!response.valid())
+        operation->rollback(this);
+
+    delete _stash[response.pendingOpId()];
+    _stash.remove(response.pendingOpId());
+}
+Controller& PageScene::controller() const {
+    return *_controller;
 }
