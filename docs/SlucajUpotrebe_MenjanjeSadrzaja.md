@@ -29,6 +29,7 @@
         3.2 Kontroler prenosi podatke Backend-u
         3.3 Backend pravi promene u Dokumentu
         3.4 Dokument šalje signal sa rezultatom
+
     4. Scena prihvata signal od Dokumenta
         4.1 Ako je izmena prihvaćena, efekat ostaje
         4.2 Ako je izmena odbijena, efekat se poništava
@@ -38,6 +39,7 @@
         U bilo kom koraku ako se aplikacija završi iz bilo kog razloga
         pre nego što se slika eksportuje sve zapamćene promene neće
         ostati zabeležene i aplikacija završava rad.
+        
    - A2: Čuvanje promena u dokumentu nije uspelo,
         pa se efekat alata poništava
 
