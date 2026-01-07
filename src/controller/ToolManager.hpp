@@ -15,7 +15,7 @@ class ToolManager {
         ToolManager();
         ~ToolManager() = default;
 
-        Tool* _activeTool
+        Tool* _activeTool;
 
     public:
         static ToolManager* instance();
@@ -26,4 +26,4 @@ class ToolManager {
 
         Tool& activeTool() const;
         void activeTool(Tool* tool);
-}
+};

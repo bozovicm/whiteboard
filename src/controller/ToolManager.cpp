@@ -15,7 +15,7 @@ ToolManager* ToolManager::instance() {
         _instance = new ToolManager();
     }
 
-    return _instance
+    return _instance;
 }
 
 Tool& ToolManager::activeTool() const {
