@@ -4,6 +4,8 @@
 #include <QHash>
 #include <QUuid>
 #include "PageSize.hpp"
+#include "AddItemResponse.hpp"
+#include "RemoveItemResponse.hpp"
 
 class DrawableItem;
 class Operation;
@@ -32,6 +34,7 @@ private:
      * kolekcija koja sadrzi operacije za optimisticno crtanje
      */
     QHash<QUuid, Operation *> _stash;
+    QHash<QUuid, DrawableItem *> _items;
     /**
      * @brief _controller
      * kontroler vezan za stranicu. PageScene own-uje ovo i mora da ga
@@ -87,4 +90,7 @@ public slots:
      * verovatno bi bilo dobro da cuvamo kolekciju itema koji su na sceni.
      */
     void receiveResponse(const Response& response);
+
+    void receiveAddItemResponse(const AddItemResponse& response);
+    void receiveRemoveItemResponse(const RemoveItemResponse& response);
 };

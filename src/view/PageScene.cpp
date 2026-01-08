@@ -1,4 +1,6 @@
 #include "PageScene.hpp"
+#include "Document.hpp"
+#include "DrawableFactory.hpp"
 
 PageScene::PageScene(QObject* parent)
     : QGraphicsScene(parent) {
@@ -12,8 +14,11 @@ PageScene::PageScene(
 PageScene::~PageScene() {
     delete controller;
     disconnect(
-        Document::instance(), &Document::sendSceneResponse,
-        this, &PageScene::receiveResponse);
+        Document::instance(), &Document::sendAddItemResponse,
+        this, &PageScene::receiveAddItemResponse);
+    disconnect(
+        Document::instance(), &Document::sendRemoveItemResponse,
+        this, &PageScene::receiveRemoveItemResponse);
 }
 void PageScene::configureScene() {
     if (_pageSize.infinite) {
@@ -27,8 +32,11 @@ void PageScene::configureScene() {
 void PageScene::initialize() {
     _controller = new Controller();
     connect(
-        Document::instance(), &Document::sendSceneResponse,
-        this, &PageScene::receiveResponse);
+        Document::instance(), &Document::sendAddItemResponse,
+        this, &PageScene::receiveAddItemResponse);
+    connect(
+        Document::instance(), &Document::sendRemoveItemResponse,
+        this, &PageScene::receiveRemoveItemResponse);
 }
 void PageScene::pageIdx(qint32 id) {
     _pageIdx = pageIdx;
@@ -63,16 +71,44 @@ void PageScene::addOperation(Operation* op) {
     op->commit(this);
 }
 
-void PageScene::receiveResponse(const Response& response) {
+void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    Operation* operation = _stash[response.pendingOpId()];
-    if (!response.valid())
-        operation->rollback(this);
+    if (response.pendingOpId() != nullptr) {
+        Operation* operation = _stash[response.pendingOpId()];
+        if (!response.valid())
+            operation->rollback(this);
+        else
+            _items.insert(response.element().id, item);
 
-    delete _stash[response.pendingOpId()];
-    _stash.remove(response.pendingOpId());
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+    }
+    else {
+        auto item = DrawableFactory::create(response.element());
+        _items.insert(response.element().id, item);
+        addItem(item);
+    }
+}
+
+void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
+    if (response.pageIdx() != _pageIdx)
+        return;
+
+    if (response.pendingOpId() != nullptr) {
+        Operation* operation = _stash[response.pendingOpId()];
+        if (!response.valid())
+            operation->rollback(this);
+
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+    }
+    else {
+        DrawableItem* item = _items[response.elementId()];
+        _items.remove(response.elementId());
+        removeItem(item);
+    }
 }
 Controller& PageScene::controller() const {
     return *_controller;
