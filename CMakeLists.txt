@@ -38,6 +38,12 @@ set(DATA_SOURCES
     src/data/backend/Backend.hpp
     src/data/backend/LocalBackend.hpp   src/data/backend/LocalBackend.cpp
     src/data/backend/BackendManager.hpp src/data/backend/BackendManager.cpp
+
+    # commands
+    src/data/model/commands/AddElementCmd.hpp
+    src/data/model/commands/RemoveElementCmd.hpp
+    src/data/model/commands/AddPageCmd.hpp
+    src/data/model/commands/RemovePageCmd.hpp
 )
 
 set(VIEW_SOURCES
@@ -65,7 +71,13 @@ set(CONTROLLER_SOURCES
     src/controller/communication/Request.hpp
     src/controller/communication/AddItemRequestModel.hpp
     src/controller/communication/AddPageRequestModel.hpp
+
+    # responses
     src/controller/communication/Response.hpp
+    src/controller/communication/AddItemResponse.hpp
+    src/controller/communication/RemoveItemResponse.hpp
+    src/controller/communication/AddPageResponse.hpp
+    src/controller/communication/RemovePageResponse.hpp
 )
 
 set(PROJECT_SOURCES
@@ -106,6 +118,7 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/data/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/items
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/drafts
