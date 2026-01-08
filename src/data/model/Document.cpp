@@ -2,6 +2,7 @@
 #include "Page.hpp"
 #include "DrawableElement.hpp"
 #include "Response.hpp"
+#include "AddItemResponse.hpp"
 
 Document* Document::_instance = nullptr;
 
@@ -33,10 +34,15 @@ const Page& Document::operator[](int idx) const {
 qint32 Document::size() const {
     return _pages.size();
 }
-void Document::addElement(QUuid requestId, qint32 pageIdx, DrawableElement element) {
+void Document::addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element) {
     _pages[pageIdx]->addElement(element);
-    Response response(requestId, pageIdx, true);
-    emit sendSceneResponse(response);
+    AddItemResponse response(pendingOpId, pageIdx, true, element);
+    emit sendAddItemResponse(response);
+}
+void Document::removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId) {
+    _pages[pageIdx]->removeElement(elementId);
+    RemoveItemResponse response(pendingOpId, pageIdx, true, elementId);
+    emit sendRemoveItemResponse(response);
 }
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.push_back(page);

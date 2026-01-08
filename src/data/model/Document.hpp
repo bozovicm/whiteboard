@@ -5,6 +5,8 @@
 #include <QUuid>
 #include <QObject>
 #include <QDebug>
+#include "AddItemResponse.hpp"
+#include "RemoveItemResponse.hpp"
 
 class Page;
 class Response;
@@ -29,11 +31,15 @@ public:
     const Page& operator[](int idx) const;
     qint32 size() const;
 
-    void addPage(QUuid requestId, Page* page);
-    void addElement(QUuid requestId, qint32 pageIdx, DrawableElement element);
+    void addPage(QUuid pendingOpId, Page* page);
+    void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
+    void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
     void initialize();
 
 signals:
-    void sendSceneResponse(const Response& response);
-    void sendViewResponse(const Response& response);
+    void sendAddPageResponse(const AddPageResponse& response);
+    void sendRemovePageResponse(const RemovePageResponse& response);
+
+    void sendAddItemResponse(const AddItemResponse& response);
+    void sendRemoveItemResponse(const RemoveItemResponse& response);
 };
