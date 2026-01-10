@@ -63,3 +63,24 @@ void View::resizeEvent(QResizeEvent* event) {
 void View::refitScene() {
     if (scene()) fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
 }
+
+
+
+void View::wheelEvent(QWheelEvent* event)
+{
+    if (event->angleDelta().y() == 0)
+        return;
+
+    qreal factor = (event->angleDelta().y() > 0)
+                       ? _zoomStep
+                       : 1.0 / _zoomStep;
+
+    qreal newZoom = _currentZoom * factor;
+
+    if (newZoom < _minZoom || newZoom > _maxZoom)
+        return;
+
+    scale(factor, factor);
+    _currentZoom = newZoom;
+}
+

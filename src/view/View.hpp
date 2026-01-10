@@ -13,6 +13,11 @@ class View: public QGraphicsView {
 private:
     qint32 _currentPageIdx;
 
+    qreal _currentZoom = 1.0;
+    const qreal _zoomStep = 1.15;
+    const qreal _minZoom = 0.2;
+    const qreal _maxZoom = 5.0;
+
     void refitScene();
 
 public:
@@ -29,6 +34,7 @@ public:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    void wheelEvent(QWheelEvent* event) override;
 
 public slots:
     void receiveResponse(const Response& response);
