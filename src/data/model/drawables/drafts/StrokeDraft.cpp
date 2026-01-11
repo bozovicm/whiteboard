@@ -14,3 +14,16 @@ void StrokeDraft::update(const QPointF& pos) {
     }
     _points.push_back(pos);
 }
+
+DrawableElement StrokeDraft::toElement() const {
+    return DrawableElement(
+        StrokeData {
+            _points, _color, _thickness
+        }); //cs goes brrrr
+}
+
+StrokeData StrokeDraft::data() const {
+    return StrokeData {
+        _points, _color, _thickness
+    };
+}
