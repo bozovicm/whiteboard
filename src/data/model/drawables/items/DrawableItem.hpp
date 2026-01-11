@@ -34,5 +34,14 @@ public:
      * mozda za to nema potrebe doduse, jer ce redosled dodavanja da bude odrzan
      * u command history verovatno.
      */
+
+
+    DrawableItem() {
+        setFlags(
+            QGraphicsItem::ItemIsSelectable |
+            QGraphicsItem::ItemIsMovable
+            );
+    }
+
     QUuid elementId;
 };
