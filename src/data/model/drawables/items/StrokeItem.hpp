@@ -13,6 +13,7 @@ private:
     mutable bool _shapeModified = true; // samo kad se promeni
 
     void rebuildPath();
+    void growBoundingRect(const QPointF& pt);
 public:
     explicit StrokeItem(const StrokeData& data);
 
