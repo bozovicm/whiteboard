@@ -59,3 +59,9 @@ void StrokeItem::rebuildPath() {
     _cachedBoundingRect = _path.boundingRect().adjusted(-pad, -pad, pad, pad);
     _shapeModified = true; // pravougaonik koji hvata nezavisno od thickness
 }
+
+void StrokeItem::growBoundingRect(const QPointF& pt) {
+    qreal pad = std::max<qreal>(2.0, _data.thickness);
+    _cachedBoundingRect |= QRectF(pt.x() - pad, pt.y() - pad, pad * 2, pad * 2);
+    // dva pravougaonika stavlja u jedan bounding
+}
