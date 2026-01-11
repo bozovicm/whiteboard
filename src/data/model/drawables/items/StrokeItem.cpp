@@ -65,3 +65,32 @@ void StrokeItem::growBoundingRect(const QPointF& pt) {
     _cachedBoundingRect |= QRectF(pt.x() - pad, pt.y() - pad, pad * 2, pad * 2);
     // dva pravougaonika stavlja u jedan bounding
 }
+
+// on click select shape daje oblast koja moze da se klikne
+QPainterPath StrokeItem::shape() const {
+    if (_shapeModified) {
+        QPainterPathStroker stroker;
+        stroker.setWidth(std::max<qreal>(2.0, _data.thickness));
+        stroker.setCapStyle(Qt::RoundCap);
+        stroker.setJoinStyle(Qt::RoundJoin);
+        _strokedShapeCache = stroker.createStroke(_path);
+        _shapeModified = false;
+    }
+    return _strokedShapeCache;
+}
+
+void StrokeItem::paint(
+    QPainter *painter,
+    const QStyleOptionGraphicsItem *option,
+    QWidget *widget) {
+    Q_UNUSED(option)
+    Q_UNUSED(widget)
+    QPen pen(_data.color, _data.thickness);
+
+    pen.setCapStyle(Qt::RoundCap);
+    pen.setJoinStyle(Qt::RoundJoin);
+
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setPen(pen);
+    painter->drawPath(_path);
+}
