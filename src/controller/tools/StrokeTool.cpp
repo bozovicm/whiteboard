@@ -24,3 +24,14 @@ void StrokeTool::onMouseMove(
     _draft->update(event->scenePos()); // if ((dx * dx + dy * dy) < kvadrat)
     _item->sync(_draft->data());
 }
+
+void StrokeTool::onMouseRelease(
+    QGraphicsSceneMouseEvent *event,
+    PageScene *scene) {
+    if (!_draft) return;
+    AddItemRequestModel requestModel(scene->pageIdx(), _draft->toElement());
+    Request<AddItemRequestModel> request(_pendingOpId, requestModel);
+    scene->controller().addElement(request);
+    _draft.reset();
+    _item = nullptr; // sad ga scena ownuje
+}
