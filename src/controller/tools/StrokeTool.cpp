@@ -16,3 +16,11 @@ void StrokeTool::onMousePress(
     AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
     scene->addOperation(op);
 }
+
+void StrokeTool::onMouseMove(
+    QGraphicsSceneMouseEvent *event,
+    PageScene *scene) {
+    if (!_draft || !_item) return;  // nije zapoceto crtanje
+    _draft->update(event->scenePos()); // if ((dx * dx + dy * dy) < kvadrat)
+    _item->sync(_draft->data());
+}
