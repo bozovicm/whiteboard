@@ -1,6 +1,10 @@
 #include "PageScene.hpp"
 #include "Document.hpp"
 #include "DrawableFactory.hpp"
+#include "Controller.hpp"
+#include "ToolManager.hpp"
+#include "Operation.hpp"
+#include "Tool.hpp"
 
 PageScene::PageScene(QObject* parent)
     : QGraphicsScene(parent) {
@@ -12,7 +16,7 @@ PageScene::PageScene(
     initialize();
 }
 PageScene::~PageScene() {
-    delete controller;
+    delete _controller;
     disconnect(
         Document::instance(), &Document::sendAddItemResponse,
         this, &PageScene::receiveAddItemResponse);
@@ -38,7 +42,7 @@ void PageScene::initialize() {
         Document::instance(), &Document::sendRemoveItemResponse,
         this, &PageScene::receiveRemoveItemResponse);
 }
-void PageScene::pageIdx(qint32 id) {
+void PageScene::pageIdx(qint32 pageIdx) {
     _pageIdx = pageIdx;
 }
 qint32 PageScene::pageIdx() const {

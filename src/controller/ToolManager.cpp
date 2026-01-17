@@ -1,0 +1,27 @@
+#include "ToolManager.hpp"
+#include "Tool.hpp"
+
+/**
+ * @brief Koordinise funkcionisanje, prati trenutni tool.
+ * Singleton da sve komponente interaguju sa istim tool-stateom.
+ * @todo default aktivan tool kada se implementira neki.
+ */
+
+ToolManager* ToolManager::_instance = nullptr;
+ToolManager::ToolManager() {}
+
+ToolManager* ToolManager::instance() {
+    if (_instance == nullptr) {
+        _instance = new ToolManager();
+    }
+
+    return _instance;
+}
+
+Tool& ToolManager::activeTool() const {
+    return *_activeTool;
+}
+
+void ToolManager::activeTool(Tool* tool) {
+    _activeTool = tool;
+}

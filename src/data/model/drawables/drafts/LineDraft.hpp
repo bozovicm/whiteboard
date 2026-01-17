@@ -1,0 +1,20 @@
+#pragma once
+
+#include "DrawableDraft.hpp"
+
+class LineDraft final: public DrawableDraft {
+private:
+    QVector<QPointF> _points;
+    QPointF _start;
+    QPointF _end;
+    QColor _color;
+    qreal _thickness;
+
+public:
+    LineDraft(QColor color, qreal thickness);
+    void update(const QPointF &scenePos) override;
+    void begin(const QPointF& start);
+
+    LineData data() const;
+    DrawableElement toElement() const override;
+};
