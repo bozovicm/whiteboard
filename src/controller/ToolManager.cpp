@@ -23,5 +23,8 @@ Tool& ToolManager::activeTool() const {
 }
 
 void ToolManager::activeTool(Tool* tool) {
+	if (_activeTool != nullptr) {
+        delete _activeTool; 
+    }
     _activeTool = tool;
 }
