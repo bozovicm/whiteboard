@@ -1,13 +1,14 @@
 #pragma once
 
 #include <QGraphicsScene>
+#include <QGraphicsSceneMouseEvent>
 #include <QHash>
 #include <QUuid>
 #include "PageSize.hpp"
+#include "Response.hpp"
 
 class DrawableItem;
 class Operation;
-class Response;
 class Controller;
 /**
  * @brief The PageScene class
@@ -56,7 +57,7 @@ public:
     ~PageScene();
 
     qint32 pageIdx() const;
-    void pageIdx(qint32 id) { _pageIdx = id; }
+    void pageIdx(qint32 id);
     /**
      * @brief addOperation
      * @param op
