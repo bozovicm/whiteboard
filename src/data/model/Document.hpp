@@ -7,6 +7,9 @@
 #include <QDebug>
 #include "AddItemResponse.hpp"
 #include "RemoveItemResponse.hpp"
+#include "AddPageResponse.hpp"
+#include "RemovePageResponse.hpp"
+
 #include <QUndoStack>
 
 class Page;
@@ -37,6 +40,8 @@ public:
 
     void addPage(QUuid pendingOpId, Page* page);
     void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
+    void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
+    std::optional<DrawableElement> getElement(qint32 pageIdx, QUuid elementId) const;
     void removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds);
     void removePage(QUuid pendingOpId, qint32 pageIdx);
 

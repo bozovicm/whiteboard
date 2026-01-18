@@ -44,15 +44,21 @@ void Document::removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId)
     RemoveItemResponse response(pendingOpId, pageIdx, true, elementId);
     emit sendRemoveItemResponse(response);
 }
+std::optional<DrawableElement> Document::getElement(qint32 pageIdx, QUuid elementId) const {
+    return _pages[pageIdx]->getElement(elementId);
+}
 void Document::removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds) {
     _pages[pageIdx]->removeElements(listIds);
-    Response response(requestId, pageIdx, true);
-    emit sendSceneResponse(response);
+    RemoveItemResponse response(requestId, pageIdx, true, QUuid());
+    emit sendRemoveItemResponse(response);
 }
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.push_back(page);
-    Response response(requestId, true);
-    emit sendViewResponse(response);
+    AddPageResponse response(requestId, page->id(), true);
+    emit sendAddPageResponse(response);
+}
+void Document::removePage(QUuid pendingOpId, qint32 pageIdx) {
+    /** todo */
 }
 void Document::initialize() {
     Page* page = new Page();
