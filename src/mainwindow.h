@@ -19,5 +19,10 @@ public:
 
 private:
     Ui::MainWindow *ui;
+    View* _view;
+    PageScene* _scene;
+    Toolbar* _toolbar = nullptr;
+    QToolBar* _toolbarBar = nullptr;
+    void createToolbarToggleButton();
 };
 #endif // MAINWINDOW_H
