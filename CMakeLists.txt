@@ -32,11 +32,13 @@ set(DATA_SOURCES
     src/data/model/drawables/drafts/DrawableDraft.hpp
     src/data/model/drawables/drafts/StrokeDraft.hpp    src/data/model/drawables/drafts/StrokeDraft.cpp
     src/data/model/drawables/drafts/RectangleDraft.hpp src/data/model/drawables/drafts/RectangleDraft.cpp
+    src/data/model/drawables/drafts/LineDraft.hpp      src/data/model/drawables/drafts/LineDraft.cpp
 
     ## items
     src/data/model/drawables/items/DrawableItem.hpp
     src/data/model/drawables/items/StrokeItem.hpp    src/data/model/drawables/items/StrokeItem.cpp
     src/data/model/drawables/items/RectangleItem.hpp src/data/model/drawables/items/RectangleItem.cpp
+    src/data/model/drawables/items/LineItem.hpp      src/data/model/drawables/items/LineItem.cpp
 
     # backend
     src/data/backend/Backend.hpp
@@ -69,6 +71,8 @@ set(CONTROLLER_SOURCES
     src/controller/tools/Tool.hpp
     src/controller/tools/StrokeTool.hpp    src/controller/tools/StrokeTool.cpp
     src/controller/tools/RectangleTool.hpp src/controller/tools/RectangleTool.cpp
+    src/controller/tools/LineTool.hpp      src/controller/tools/LineTool.cpp
+
 
     # requests
     src/controller/communication/Request.hpp
@@ -79,6 +83,8 @@ set(CONTROLLER_SOURCES
     #dodato 2 linije
     src/controller/communication/RemoveItemsRequestModel.hpp
     src/controller/communication/RemoveItemsRequestModel.cpp
+
+
 
 )
 
@@ -108,6 +114,12 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/controller/tools/Export.hpp src/controller/tools/Export.cpp
         src/view/CursorFactory.hpp src/view/CursorFactory.cpp
         src/view/Exporter.hpp src/view/Exporter.cpp
+        src/controller/communication/MoveItemRequestModel.hpp
+        src/view/operations/MoveItemOperation.hpp
+        src/controller/tools/MoveTool.hpp
+        src/controller/tools/MoveTool.cpp
+
+
 
     )
 # Define target properties for Android with Qt 6 as:

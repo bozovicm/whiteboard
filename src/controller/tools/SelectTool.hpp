@@ -10,6 +10,9 @@ private:
     DrawableItem* _selected = nullptr;
     DrawableElement* _element = nullptr;
     QPointF _lastPos;
+    QPointF _pressPos;
+    QPointF _originalItemPos;
+    bool _selecting = false;
 
 public:
     void onMousePress(QGraphicsSceneMouseEvent* event, PageScene* scene) override;

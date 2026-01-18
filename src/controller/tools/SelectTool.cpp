@@ -1,42 +1,51 @@
 #include "SelectTool.hpp"
 #include "PageScene.hpp"
+#include "Controller.hpp"
 #include "DrawableItem.hpp"
+#include "Request.hpp"
 
 void SelectTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
     QGraphicsItem* item = scene->itemAt(event->scenePos(), QTransform());
+    auto* drawable = dynamic_cast<DrawableItem*>(item);
 
-    if (_selected) {
-        _selected->setSelected(false);
-        _selected = nullptr;
+    if(!item) {
+        scene->clearSelection();
     }
 
-    auto* drawable = dynamic_cast<DrawableItem*>(item);
-    if (!drawable) return;
+    if (drawable) {
+        drawable->setSelected(!drawable->isSelected());
+    }
 
-    _selected = drawable;
-    _selected->setSelected(true);
+    _selecting = true;
 
-    _lastPos = event->scenePos();
 }
 
 void SelectTool::onMouseMove(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-    if (!_selected) return;
+    if (!_selecting) return;
 
-    //test
-    QPointF delta = event->scenePos() - _lastPos;
-    _selected->moveBy(delta.x(), delta.y());
-    _lastPos = event->scenePos();
+
+    QGraphicsItem* item = scene->itemAt(event->scenePos(), QTransform());
+    auto* drawable = dynamic_cast<DrawableItem*>(item);
+
+
+    if (drawable) {
+        drawable->setSelected(true);
+    }
+
+
 }
 
 void SelectTool::onMouseRelease(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-    _selected = nullptr;
+
+    _selecting = false;
+
 }

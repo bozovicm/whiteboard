@@ -43,6 +43,13 @@ void Document::removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> li
     Response response(requestId, pageIdx, true);
     emit sendSceneResponse(response);
 }
+
+void Document::moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta) {
+    _pages[pageIdx]->moveElement(elementId, delta);
+    //Response response(requestId, pageIdx, elementId, delta)
+}
+
+
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.push_back(page);
     Response response(requestId, true);

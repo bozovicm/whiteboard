@@ -26,6 +26,14 @@ struct RectangleData {
     qreal strokeThickness;
 };
 
+struct LineData {
+    QVector<QPointF> points;
+    QColor color;
+    qreal thickness;
+    QPointF start;
+    QPointF end;
+};
+
 /**
  * std::variant je neka c++-ova pametna unija.
  * DrawableData je samo ime za tu uniju, i to samo da bi
@@ -50,5 +58,6 @@ struct RectangleData {
  */
 using DrawableData = std::variant<
     StrokeData,
-    RectangleData
+    RectangleData,
+    LineData
     >;

@@ -12,9 +12,16 @@ private:
 public:
     explicit LineItem(const LineData& data);
     QRectF boundingRect() const override;
-    void sync(LineData data);
+    //void sync(const LineData& data);
     void paint(
         QPainter *painter,
         const QStyleOptionGraphicsItem *option,
         QWidget *widget) override;
+
+    //DrawableData getData() const override;
+    //QPainterPath shape() const override;
+
+    void sync(const DrawableData& data)override;//promena
+    DrawableData getData() const override;
+    QPainterPath shape() const override;
 };

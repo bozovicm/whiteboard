@@ -24,7 +24,12 @@ void LineTool::onMousePress(
         _draft = new LineDraft(Qt::black, 10.);
         _draft->begin(event->scenePos());
         _item = new LineItem(_draft->data());
+
         _pendingOpId = QUuid::createUuid();
+        _currentId = QUuid::createUuid();
+
+        _item->elementId = _currentId;
+
         AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
         qDebug() << "Added ID" << _pendingOpId;
         scene->addOperation(op);
@@ -39,7 +44,10 @@ void LineTool::onMousePress(
         _draft->update(event->scenePos());
         this->_item->sync(_draft->data());
 
-        AddItemRequestModel requestModel(scene->pageIdx(), _draft->toElement());
+        DrawableElement _elementFromDraft = _draft->toElement();
+        _elementFromDraft.id = _currentId;
+
+        AddItemRequestModel requestModel(scene->pageIdx(), _elementFromDraft);
         Request<AddItemRequestModel> request(_pendingOpId, requestModel);
         scene->controller().addElement(request);
 
