@@ -68,3 +68,10 @@ void Toolbar::selectRectangle() {
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
 }
+
+void Toolbar::chooseColor() {
+    _colorDialog->exec();
+    auto manager = ToolManager::instance();
+    manager->lineColor(_colorDialog->currentColor());
+    updateColorButtonStyle();
+}
