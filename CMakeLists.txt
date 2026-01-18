@@ -118,7 +118,7 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/data/commands
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/items
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/drafts
