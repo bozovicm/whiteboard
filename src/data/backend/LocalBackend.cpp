@@ -7,14 +7,13 @@
 #include "AddItemOperation.hpp"
 #include "AddPageOperation.hpp"
 #include "EditItemOperation.hpp"
+#include "AddElementCmd.hpp"
 
 void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     auto element = requestModel.element;
-    auto no_elements = (*Document::instance())[pageIdx].size();
-    element.id = no_elements;
-    Document::instance()->addElement(request.pendingOpId(), pageIdx, element);
+    Document::instance()->history.push(new AddElementCmd(request.pendingOpId(), pageIdx, element));
 }
 void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
     auto newPage = new Page();
