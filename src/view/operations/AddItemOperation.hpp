@@ -20,6 +20,7 @@ public:
 
     void commit(PageScene* scene) override {
         scene->addItem(item);
+        scene->items().push_back(item);
     }
     void rollback(PageScene* scene) override {
         scene->removeItem(item);
