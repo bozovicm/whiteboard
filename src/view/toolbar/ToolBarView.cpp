@@ -47,6 +47,8 @@ Toolbar::Toolbar(QWidget* parent)
     _thicknessSpinBox->setValue(2);
     layout->addWidget(_thicknessSpinBox);
 
+    layout->addStretch();
+
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
     connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
