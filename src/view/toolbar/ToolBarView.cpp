@@ -1,0 +1,60 @@
+#include "ToolBarView.hpp"
+#include <QToolButton>
+#include <QVBoxLayout>
+#include <QButtonGroup>
+#include <QColorDialog>
+#include <QSpinBox>
+#include <QLabel>
+#include "ToolManager.hpp"
+#include "controller/tools/StrokeTool.hpp"
+#include "controller/tools/RectangleTool.hpp"
+
+Toolbar::Toolbar(QWidget* parent)
+    : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
+      _colorButton(nullptr), _thicknessSpinBox(nullptr), _colorDialog(nullptr) {
+    auto layout = new QVBoxLayout(this);
+
+    _strokeButton = new QToolButton(this);
+    _strokeButton->setText("Stroke");
+    _strokeButton->setCheckable(true);
+    
+    _rectButton = new QToolButton(this);
+    _rectButton->setText("Rectangle");
+    _rectButton->setCheckable(true);
+    
+    auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
+    group->setExclusive(true);
+    group->addButton(_strokeButton);
+    group->addButton(_rectButton);
+
+    layout->addWidget(_strokeButton);
+    layout->addWidget(_rectButton);
+
+    layout->addSpacing(12);
+
+    layout->addWidget(new QLabel(tr("Color:"), this));
+    _colorButton = new QToolButton(this);
+    _colorButton->setMinimumHeight(30);
+    _colorDialog = new QColorDialog(this);
+    _colorDialog->setOption(QColorDialog::NoButtons);
+    updateColorButtonStyle();
+    layout->addWidget(_colorButton);
+
+    layout->addWidget(new QLabel(tr("Thickness:"), this));
+    _thicknessSpinBox = new QSpinBox(this);
+    _thicknessSpinBox->setMinimum(1);
+    _thicknessSpinBox->setMaximum(20);
+    _thicknessSpinBox->setValue(2);
+    layout->addWidget(_thicknessSpinBox);
+
+    connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
+    connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
+    connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
+    connect(_thicknessSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &Toolbar::updateThickness);
+    
+    _strokeButton->setChecked(true);
+    selectStroke();
+}
+
+Toolbar::~Toolbar() {
+}
