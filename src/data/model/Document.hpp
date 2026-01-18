@@ -7,6 +7,7 @@
 #include <QDebug>
 #include "AddItemResponse.hpp"
 #include "RemoveItemResponse.hpp"
+#include <QUndoStack>
 
 class Page;
 class Response;
@@ -25,15 +26,19 @@ private:
     Document& operator =(Document&& other) = delete;
 
     QVector<Page *> _pages;
+
 public:
     static Document* instance();
     Page& operator[](int idx);
     const Page& operator[](int idx) const;
     qint32 size() const;
 
+    QUndoStack history;
+
     void addPage(QUuid pendingOpId, Page* page);
     void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
     void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
+    void removePage(QUuid pendingOpId, qint32 pageIdx);
     void initialize();
 
 signals:
