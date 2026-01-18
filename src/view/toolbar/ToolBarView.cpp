@@ -75,3 +75,16 @@ void Toolbar::chooseColor() {
     manager->lineColor(_colorDialog->currentColor());
     updateColorButtonStyle();
 }
+
+void Toolbar::updateThickness(int value) {
+    auto manager = ToolManager::instance();
+    manager->lineThickness(static_cast<qreal>(value));
+}
+
+void Toolbar::updateColorButtonStyle() {
+    auto manager = ToolManager::instance();
+    QColor color = manager->lineColor();
+    QString style = QString("background-color: rgb(%1, %2, %3);")
+                        .arg(color.red()).arg(color.green()).arg(color.blue());
+    _colorButton->setStyleSheet(style);
+}
