@@ -12,8 +12,11 @@ View::View(QWidget *parent)
     refitScene();
 
     connect(
-        Document::instance(), &Document::sendViewResponse,
-        this, &View::receiveResponse);
+        Document::instance(), &Document::sendAddPageResponse,
+        this, &View::receiveAddPageResponse);
+    connect(
+        Document::instance(), &Document::sendRemovePageResponse,
+        this, &View::receiveRemovePageResponse);
 
     setDragMode(QGraphicsView::NoDrag);
     setMouseTracking(true);
@@ -28,8 +31,11 @@ View::View(QWidget *parent)
 }
 View::~View() {
     disconnect(
-        Document::instance(), &Document::sendViewResponse,
-        this, &View::receiveResponse);
+        Document::instance(), &Document::sendAddPageResponse,
+        this, &View::receiveAddPageResponse);
+    disconnect(
+        Document::instance(), &Document::sendRemovePageResponse,
+        this, &View::receiveRemovePageResponse);
 
     for (int i = 0; i < _pageScenes.size(); ++i)
         delete _pageScenes[i];
@@ -55,7 +61,10 @@ void View::previousPage() {
         fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
     }
 }
-void View::receiveResponse(const Response& response) {
+void View::receiveAddPageResponse(const AddPageResponse& response) {
+
+}
+void View::receiveRemovePageResponse(const RemovePageResponse& response) {
 
 }
 void View::resizeEvent(QResizeEvent* event) {

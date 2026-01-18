@@ -4,7 +4,8 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QMouseEvent>
 #include <QResizeEvent>
-#include "Response.hpp"
+#include "AddPageResponse.hpp"
+#include "RemovePageResponse.hpp"
 
 class PageScene;
 
@@ -38,15 +39,9 @@ public:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
-
-    //dodato
     void wheelEvent(QWheelEvent* event) override;
-    //kraj
 
 public slots:
-    void receiveResponse(const Response& response);
-    // protected:
-    //     void mousePressEvent(QMouseEvent* event) override;
-    //     void mouseMoveEvent(QMouseEvent* event) override;
-    //     void mouseReleaseEvent(QMouseEvent* event) override;
+    void receiveAddPageResponse(const AddPageResponse& response);
+    void receiveRemovePageResponse(const RemovePageResponse& response);
 };
