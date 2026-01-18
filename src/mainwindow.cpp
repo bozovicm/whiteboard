@@ -17,9 +17,35 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
     _view = new View(this);
     setCentralWidget(_view);
+
+    _toolbar = new Toolbar(this);
+    _toolbarBar = new QToolBar(tr("Tools"), this);
+    _toolbarBar->setOrientation(Qt::Vertical);
+    _toolbarBar->setAllowedAreas(Qt::LeftToolBarArea | Qt::RightToolBarArea);
+    _toolbarBar->setMovable(false);
+    _toolbarBar->setFloatable(false);
+    _toolbarBar->setMinimumWidth(100);
+    _toolbarBar->addWidget(_toolbar);
+
+    addToolBar(Qt::LeftToolBarArea, _toolbarBar);
+    
+    createToolbarToggleButton();
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::createToolbarToggleButton() {
+    QPushButton* toggleBtn = new QPushButton(tr("Show Tools"), this);
+    toggleBtn->setMaximumWidth(100);
+    
+    connect(toggleBtn, &QPushButton::clicked, [this, toggleBtn]() {
+        bool visible = !_toolbarBar->isVisible();
+        _toolbarBar->setVisible(visible);
+        toggleBtn->setText(visible ? tr("Hide Tools") : tr("Show Tools"));
+    });
+
+    statusBar()->addPermanentWidget(toggleBtn);
 }
