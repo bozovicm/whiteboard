@@ -1,5 +1,5 @@
 #pragma once
-
+#include <QColor>
 class Tool;
 
 /**
@@ -16,6 +16,8 @@ class ToolManager {
         ~ToolManager() = default;
 
         Tool* _activeTool;
+        QColor _lineColor = Qt::black;
+        qreal _lineThickness = 2.0;
 
     public:
         static ToolManager* instance();
@@ -26,4 +28,10 @@ class ToolManager {
 
         Tool& activeTool() const;
         void activeTool(Tool* tool);
+        // toolovi koji koriste ignorisu ove parametre
+        QColor lineColor() const { return _lineColor; }
+        void lineColor(const QColor& color) { _lineColor = color; } 
+
+        qreal lineThickness() const { return _lineThickness; }
+        void lineThickness(qreal thickness) { _lineThickness = thickness; }
 };
