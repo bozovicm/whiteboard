@@ -58,3 +58,13 @@ Toolbar::Toolbar(QWidget* parent)
 
 Toolbar::~Toolbar() {
 }
+
+void Toolbar::selectStroke() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new StrokeTool());
+}
+
+void Toolbar::selectRectangle() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new RectangleTool());
+}
