@@ -1,14 +1,15 @@
+#pragma once
+
 #include <QUndoCommand>
 #include "Document.hpp"
 
 class AddPageCmd: public QUndoCommand {
-    Q_OBJECT
 private:
     QUuid _pendingOpId;
     Page* _page;
 
 public:
-    AddElementCmd(QUuid pendingOpId, Page* page)
+    AddPageCmd(QUuid pendingOpId, Page* page)
         : _pendingOpId(pendingOpId), _page(page) {}
 
     void redo() override {
@@ -16,6 +17,6 @@ public:
     }
 
     void undo() override {
-        Document::instance()->removePage(nullptr, _pageIdx);
+        Document::instance()->removePage(QUuid(), _page->id());
     }
 };

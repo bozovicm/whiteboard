@@ -3,7 +3,6 @@
 #include "Document.hpp"
 
 class AddElementCmd: public QUndoCommand {
-    Q_OBJECT
 private:
     QUuid _pendingOpId;
     qint32 _pageIdx;
@@ -18,6 +17,6 @@ public:
     }
 
     void undo() override {
-        Document::instance()->removeElement(nullptr, _pageIdx, _element.id);
+        Document::instance()->removeElement(QUuid(), _pageIdx, _element.id);
     }
 };
