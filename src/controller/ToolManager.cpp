@@ -8,8 +8,9 @@
  */
 
 ToolManager* ToolManager::_instance = nullptr;
-ToolManager::ToolManager() {}
-
+ToolManager::ToolManager()
+    : _activeTool(nullptr) {}
+    
 ToolManager* ToolManager::instance() {
     if (_instance == nullptr) {
         _instance = new ToolManager();
