@@ -22,7 +22,7 @@ void StrokeTool::onMouseMove(
     PageScene *scene) {
     if (!_draft || !_item) return;  // nije zapoceto crtanje
     _draft->update(event->scenePos()); // if ((dx * dx + dy * dy) < kvadrat)
-    _item->sync(_draft->data());
+    scene->getOperation(_pendingOpId)->update(_draft->data());
 }
 
 void StrokeTool::onMouseRelease(

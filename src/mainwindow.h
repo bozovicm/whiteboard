@@ -2,6 +2,13 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "View.hpp"
+#include "PageScene.hpp"
+#include <QToolButton>    // Eraser
+#include "EraserTool.hpp" // Eraser
+#include "Export.hpp"// Export
+
+
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -17,7 +24,14 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+
 private:
     Ui::MainWindow *ui;
+    View* _view;
+    PageScene* _scene;
+    EraserTool* _eraserTool; //Dodato Eraser
+    QToolButton* _eraseButton; //Dodato Eraser
+    Export* _export; //Eksport
+
 };
 #endif // MAINWINDOW_H

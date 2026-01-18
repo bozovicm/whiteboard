@@ -14,6 +14,10 @@ public:
         : Operation(id), pageIdx(pageIdx), item(item) {}
     DrawableItem* item;
 
+    void update(const DrawableData& data) override {
+        item->sync(data);
+    }
+
     void commit(PageScene* scene) override {
         scene->addItem(item);
     }
