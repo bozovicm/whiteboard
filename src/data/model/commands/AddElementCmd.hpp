@@ -2,7 +2,7 @@
 #include "DrawableElement.hpp"
 #include "Document.hpp"
 
-class AddItemCmd: public QUndoCommand {
+class AddElementCmd: public QUndoCommand {
     Q_OBJECT
 private:
     QUuid _pendingOpId;
@@ -10,6 +10,9 @@ private:
     DrawableElement _element;
 
 public:
+    AddElementCmd(QUuid pendingOpId, qint32 pageIdx, DrawableElement element)
+        : _pendingOpId(pendingOpId), _pageIdx(pageIdx), _element(element) {}
+
     void redo() override {
         Document::instance()->addElement(_pendingOpId, _pageIdx, _element);
     }
