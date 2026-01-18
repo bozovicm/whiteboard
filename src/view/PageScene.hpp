@@ -86,20 +86,6 @@ protected:
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* e) override;
 
 public slots:
-    /**
-     * @brief receiveResponse
-     * @param response
-     * prima signale od dokumenta. ti signali imaju veze sa dodavanjem, menjanjem i brisanjem
-     * itema.
-     * ukoliko dokument kaze da operacija nije validna, ovde se radi rollback
-     * operacije i oslobadjanje njene memorije.
-     * ako jeste validna, onda se samo oslobadja njena memorija.
-     * ako je opracija sadrzala pokazivac na neki Item, njegova memorija se ne oslobadja.
-     * njega sada own-uje scena.
-     * verovatno bi bilo dobro da cuvamo kolekciju itema koji su na sceni.
-     */
-    void receiveResponse(const Response& response);
-
     void receiveAddItemResponse(const AddItemResponse& response);
     void receiveRemoveItemResponse(const RemoveItemResponse& response);
 };

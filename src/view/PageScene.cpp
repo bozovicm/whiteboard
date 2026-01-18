@@ -79,10 +79,10 @@ void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
 }
 void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
     /* ignore release events if there was no mouse press event prior to this */
-    if (e->buttons() == Qt::NoButton) {
-        e->ignore();
-        return;
-    }
+    // if (e->buttons() == Qt::NoButton) {
+    //     e->ignore();
+    //     return;
+    // }
 
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMouseRelease(e, this);
@@ -101,12 +101,10 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    if (response.pendingOpId() != nullptr) {
+    if (response.pendingOpId() != QUuid()) {
         Operation* operation = _stash[response.pendingOpId()];
         if (!response.valid())
             operation->rollback(this);
-        else
-            _items.insert(response.element().id, item);
 
         delete _stash[response.pendingOpId()];
         _stash.remove(response.pendingOpId());
@@ -122,7 +120,7 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    if (response.pendingOpId() != nullptr) {
+    if (response.pendingOpId() != QUuid()) {
         Operation* operation = _stash[response.pendingOpId()];
         if (!response.valid())
             operation->rollback(this);
