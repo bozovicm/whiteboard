@@ -1,3 +1,4 @@
+#include <QPair>
 #include "PageScene.hpp"
 #include "Document.hpp"
 #include "DrawableFactory.hpp"
@@ -5,6 +6,11 @@
 #include "ToolManager.hpp"
 #include "Operation.hpp"
 #include "Tool.hpp"
+#include "PageSize.hpp"
+#include "DrawableItem.hpp"
+#include "Request.hpp"
+#include "Response.hpp"
+#include "Operation.hpp"
 
 PageScene::PageScene(QObject* parent)
     : QGraphicsScene(parent) {
@@ -42,9 +48,9 @@ void PageScene::initialize() {
         Document::instance(), &Document::sendRemoveItemResponse,
         this, &PageScene::receiveRemoveItemResponse);
 }
-void PageScene::pageIdx(qint32 pageIdx) {
-    _pageIdx = pageIdx;
-}
+// void PageScene::pageIdx(qint32 pageIdx) {
+//     _pageIdx = pageIdx;
+// }
 qint32 PageScene::pageIdx() const {
     return _pageIdx;
 }
@@ -54,9 +60,14 @@ void PageScene::mousePressEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMousePress(e, this);
 }
 void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
-    QPointF pos = e->scenePos();
+    /* ignore move events if there was no mouse press event prior to this */
+    if (e->buttons() == Qt::NoButton) {
+        e->ignore();
+        return;
+    }
 
-    /* ne dozvoli kursoru da ispadne iz stranice */
+    QPointF pos = e->scenePos();
+    /* don't allow the cursor to escape page */
     QRectF bounds = this->sceneRect();
     if (pos.x() < bounds.left()) pos.setX(bounds.left());
     if (pos.y() < bounds.top()) pos.setY(bounds.top());
@@ -67,12 +78,23 @@ void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMouseMove(e, this);
 }
 void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
+    /* ignore release events if there was no mouse press event prior to this */
+    if (e->buttons() == Qt::NoButton) {
+        e->ignore();
+        return;
+    }
+
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMouseRelease(e, this);
 }
+
 void PageScene::addOperation(Operation* op) {
     _stash.insert(op->id, op);
     op->commit(this);
+}
+
+Operation* PageScene::getOperation(QUuid pendingOpId) {
+    return _stash[pendingOpId];
 }
 
 void PageScene::receiveAddItemResponse(const AddItemResponse& response) {

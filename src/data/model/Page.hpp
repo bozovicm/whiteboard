@@ -2,13 +2,15 @@
 
 #include <QtTypes>
 #include <QVector>
+#include <QHash>
+#include <QUuid>
 
 class DrawableElement;
 
 class Page {
 private:
     qint32 _id;
-    QVector<DrawableElement> _elements;
+    QHash<QUuid, DrawableElement> _elements;
 
 public:
     Page() = default;
@@ -22,8 +24,8 @@ public:
 
     qint32 size() const;
 
-    QVector<DrawableElement>& elements();
+    QHash<QUuid, DrawableElement>& elements();
     void addElement(DrawableElement element);
-    // removeElement
-    const DrawableElement& operator[](int idx);
+    void removeElements(QVector<QUuid> listIds);
+//const DrawableElement& operator[](int idx);//ostavila
 };

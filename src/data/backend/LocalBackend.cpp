@@ -20,3 +20,9 @@ void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
     newPage->id(Document::instance()->size());
     Document::instance()->addPage(request.pendingOpId(), newPage);
 }
+void LocalBackend::removeElements(const Request<RemoveItemsRequestModel> &request) {
+    auto requestModel = request.payload();
+    auto pageIdx = requestModel.pageIdx;
+    auto listIds = requestModel.listIds;
+    Document::instance()->removeElements(request.pendingOpId(), pageIdx, listIds);
+}

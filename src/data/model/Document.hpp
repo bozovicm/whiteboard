@@ -37,8 +37,9 @@ public:
 
     void addPage(QUuid pendingOpId, Page* page);
     void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
-    void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
+    void removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds);
     void removePage(QUuid pendingOpId, qint32 pageIdx);
+
     void initialize();
 
 signals:

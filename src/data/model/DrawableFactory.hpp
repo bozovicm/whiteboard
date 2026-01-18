@@ -48,11 +48,11 @@ public:
             if constexpr (std::is_same_v<ElementDataType, StrokeData>) {
                 return new StrokeItem(data);
             }
-            else if constexpr (std::is_save_v<ElementDataType, RectangleData>) {
+            else if constexpr (std::is_same_v<ElementDataType, RectangleData>) {
                 return new RectangleItem(data);
             }
             else {
-                static_assert(always_false<T>, "Nonexisting DrawableData type");
+                static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");
             }
         }, element.data);
     }

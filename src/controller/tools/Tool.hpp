@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QGraphicsSceneMouseEvent>
+#include <QUuid>
 
 class PageScene;
 class DrawableItem;
@@ -18,9 +19,15 @@ class Controller;
  */
 
 
-class Tool {
+class Tool: public QObject{
+    Q_OBJECT
+protected:
+    DrawableItem* _draft;
+    QUuid _pendingOpId;
+
 public:
-    explicit Tool() = default;
+    explicit Tool(QObject* parent = nullptr)
+        : QObject(parent) {}
     virtual ~Tool() = default;
 
     virtual void onMousePress(

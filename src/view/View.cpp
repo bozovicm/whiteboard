@@ -1,6 +1,8 @@
 #include "View.hpp"
 #include "PageScene.hpp"
 #include "Document.hpp"
+#include <QImage>//export
+#include <QPainter>//export
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
@@ -63,3 +65,53 @@ void View::resizeEvent(QResizeEvent* event) {
 void View::refitScene() {
     if (scene()) fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
 }
+
+
+
+//dodato
+void View::wheelEvent(QWheelEvent* event)
+{
+    if (event->angleDelta().y() == 0)
+        return;
+
+    qreal factor = (event->angleDelta().y() > 0)
+                       ? _zoomStep
+                       : 1.0 / _zoomStep;
+
+    qreal newZoom = _currentZoom * factor;
+
+    if (newZoom < _minZoom || newZoom > _maxZoom)
+        return;
+
+    scale(factor, factor);
+    _currentZoom = newZoom;
+}
+//kraj
+
+
+//export
+void View::exportCurrentPageAsImage(const QString& filePath)
+{
+    if (!scene())
+        return;
+
+    QRectF sceneRect = scene()->sceneRect();
+
+    QImage image(
+        sceneRect.size().toSize(),
+        QImage::Format_ARGB32
+        );
+    image.fill(Qt::white); // bela pozadina
+
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+
+    scene()->render(
+        &painter,
+        QRectF(),
+        sceneRect
+        );
+
+    image.save(filePath);
+}
+//kraj

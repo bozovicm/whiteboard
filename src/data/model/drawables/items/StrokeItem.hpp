@@ -18,7 +18,8 @@ public:
     explicit StrokeItem(const StrokeData& data);
 
     QRectF boundingRect() const override;
-    void sync(StrokeData data);
+    void sync(const DrawableData& data)override;//promena
+    DrawableData getData() const override;
     QPainterPath shape() const override;
     void paint(
         QPainter *painter,

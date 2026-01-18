@@ -11,6 +11,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+# find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
+# find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 set(DATA_SOURCES
     # models
@@ -49,6 +51,7 @@ set(DATA_SOURCES
 set(VIEW_SOURCES
     src/view/View.hpp         src/view/View.cpp
     src/view/PageScene.hpp    src/view/PageScene.cpp
+   # src/view/PageSize.hpp
 
     # operations
     src/view/operations/Operation.hpp
@@ -56,6 +59,10 @@ set(VIEW_SOURCES
     src/view/operations/EditItemOperation.hpp
     src/view/operations/RemoveItemOperation.hpp
     src/view/operations/AddPageOperation.hpp
+
+    src/view/Exporter.cpp
+    src/view/Exporter.hpp
+
 )
 
 set(CONTROLLER_SOURCES
@@ -78,6 +85,8 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemResponse.hpp
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
+    src/controller/communication/RemoveItemsRequestModel.hpp
+    src/controller/communication/RemoveItemsRequestModel.cpp
 )
 
 set(PROJECT_SOURCES
@@ -88,12 +97,17 @@ set(PROJECT_SOURCES
         ${DATA_SOURCES}
         ${VIEW_SOURCES}
         ${CONTROLLER_SOURCES}
+       # ${COMMANDS_SOURCES}
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(whiteboard
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        src/controller/tools/EraserTool.hpp src/controller/tools/EraserTool.cpp
+        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
+        src/view/CursorFactory.hpp src/view/CursorFactory.cpp
+        src/view/Exporter.hpp src/view/Exporter.cpp
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET whiteboard APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

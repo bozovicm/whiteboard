@@ -16,4 +16,5 @@ public:
 
     void addElement(const Request<AddItemRequestModel>& request) override;
     void addPage(const Request<AddPageRequestModel>& request) override;
+    void removeElements(const Request<RemoveItemsRequestModel>& request) override;
 };

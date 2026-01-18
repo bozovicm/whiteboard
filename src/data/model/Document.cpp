@@ -44,6 +44,11 @@ void Document::removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId)
     RemoveItemResponse response(pendingOpId, pageIdx, true, elementId);
     emit sendRemoveItemResponse(response);
 }
+void Document::removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds) {
+    _pages[pageIdx]->removeElements(listIds);
+    Response response(requestId, pageIdx, true);
+    emit sendSceneResponse(response);
+}
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.push_back(page);
     Response response(requestId, true);
