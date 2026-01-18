@@ -1,0 +1,66 @@
+#include "LineTool.hpp"
+#include "LineItem.hpp"
+#include "Controller.hpp"
+#include "Request.hpp"
+#include "AddItemOperation.hpp"
+#include "AddItemRequestModel.hpp"
+
+LineTool::~LineTool() {
+    if (_draft != nullptr) delete _draft;
+
+}
+
+void LineTool::onMousePress(
+    QGraphicsSceneMouseEvent *event,
+    PageScene *scene) {
+
+
+    _drawing = !_drawing;
+
+
+    if (_drawing) {
+
+
+        _draft = new LineDraft(Qt::black, 10.);
+        _draft->begin(event->scenePos());
+        _item = new LineItem(_draft->data());
+        _pendingOpId = QUuid::createUuid();
+        AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
+        qDebug() << "Added ID" << _pendingOpId;
+        scene->addOperation(op);
+    }
+
+
+    if (!_drawing) {
+
+
+        _drawing = false;
+
+        _draft->update(event->scenePos());
+        this->_item->sync(_draft->data());
+
+        AddItemRequestModel requestModel(scene->pageIdx(), _draft->toElement());
+        Request<AddItemRequestModel> request(_pendingOpId, requestModel);
+        scene->controller().addElement(request);
+
+        delete _draft;
+        _draft = nullptr;
+
+
+    }
+
+}
+void LineTool::onMouseMove(
+    QGraphicsSceneMouseEvent *event,
+    PageScene *scene) {
+    if (!_draft) return;
+
+
+    _draft->update(event->scenePos());
+    this->_item->sync(_draft->data());
+}
+void LineTool::onMouseRelease(
+    QGraphicsSceneMouseEvent *event,
+    PageScene *scene) {
+    //Nista//
+}

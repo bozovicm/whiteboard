@@ -44,4 +44,6 @@ public:
     }
 
     QUuid elementId;
+    virtual void sync(const DrawableData& data) = 0;
+    virtual DrawableData getData() const = 0;
 };

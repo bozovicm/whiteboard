@@ -1,14 +1,19 @@
 #pragma once
 
 #include <QGraphicsScene>
+#include <QGraphicsSceneMouseEvent>
 #include <QHash>
 #include <QUuid>
 #include "PageSize.hpp"
+#include "Response.hpp"
 
 class DrawableItem;
+class ToolManager;
 class Operation;
-class Response;
 class Controller;
+class Response;
+class Document;
+class Tool;
 /**
  * @brief The PageScene class
  * ovde se radi renderovanje.
@@ -50,6 +55,9 @@ private:
      */
     void configureScene();
 
+    bool filterMouseMoveEvents(QObject *object, QEvent *event);
+    bool filterMouseReleaseEvents(QObject *object, QEvent *event);
+
 public:
     explicit PageScene(QObject* parent = nullptr);
     explicit PageScene(PageSize pageSize, qint32 pageIdx, QObject* parent = nullptr);
@@ -65,6 +73,7 @@ public:
      * (to ce da promeni scenu u skladu sa operacijom).
      */
     void addOperation(Operation* op);
+    Operation* getOperation(QUuid pendingOpId);
 
     Controller& controller() const;
 

@@ -1,6 +1,16 @@
 #pragma once
 
+#include <QPair>
+#include <QtTypes>
+
 #include "Request.hpp"
+#include "DrawableItem.hpp"
+#include "BackendManager.hpp"
+#include "Backend.hpp"
+#include "AddItemRequestModel.hpp"
+#include "AddPageRequestModel.hpp"
+#include "communication/RemoveItemsRequestModel.hpp"
+
 
 class AddItemRequestModel;
 class AddPageRequestModel;
@@ -21,5 +31,6 @@ public:
     ~Controller() = default;
 
     void addElement(const Request<AddItemRequestModel>& request);
+    void removeElements(const Request<RemoveItemsRequestModel>& request);
     void addPage(const Request<AddPageRequestModel>& request);
 };
