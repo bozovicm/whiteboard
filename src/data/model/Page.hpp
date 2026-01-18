@@ -26,6 +26,8 @@ public:
 
     QHash<QUuid, DrawableElement>& elements();
     void addElement(DrawableElement element);
+    std::optional<DrawableElement> getElement(QUuid id) const;
     void removeElements(QVector<QUuid> listIds);
+    void removeElement(QUuid id);
 //const DrawableElement& operator[](int idx);//ostavila
 };
