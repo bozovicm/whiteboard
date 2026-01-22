@@ -42,6 +42,8 @@ protected:
     //dodato
     void wheelEvent(QWheelEvent* event) override;
     //kraj
+    void keyPressEvent(QKeyEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
 
 public slots:
     void receiveResponse(const Response& response);

@@ -3,6 +3,10 @@
 #include "Document.hpp"
 #include <QImage>//export
 #include <QPainter>//export
+#include <QKeyEvent>
+#include "ToolManager.hpp"
+#include "TextTool.hpp"
+#include <QMouseEvent>
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
@@ -25,6 +29,8 @@ View::View(QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setDragMode(QGraphicsView::NoDrag);
+
+    setFocusPolicy(Qt::StrongFocus); // Omogućava da View prima tastaturu
 }
 View::~View() {
     disconnect(
@@ -113,5 +119,33 @@ void View::exportCurrentPageAsImage(const QString& filePath)
         );
 
     image.save(filePath);
+}
+//kraj
+
+//dodato za TextTool
+void View::mousePressEvent(QMouseEvent* event)
+{
+    // DAJ FOKUS View-u svaki put kada klikneš scenu
+    setFocus(Qt::FocusReason::MouseFocusReason);
+    QGraphicsView::mousePressEvent(event);
+}
+
+void View::keyPressEvent(QKeyEvent* event)
+{
+    Tool* tool = &ToolManager::instance()->activeTool();
+
+    if (auto* textTool = dynamic_cast<TextTool*>(tool)) {
+        if (event->key() == Qt::Key_Backspace) {
+            textTool->onBackspace();
+        } else {
+            const QString text = event->text();
+            if (!text.isEmpty())
+                textTool->onTextInput(text);
+        }
+        event->accept();
+        return;
+    }
+
+    QGraphicsView::keyPressEvent(event);
 }
 //kraj
