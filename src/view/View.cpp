@@ -1,16 +1,18 @@
 #include "View.hpp"
 #include "PageScene.hpp"
 #include "Document.hpp"
+#include "UiManager.hpp"
+#include "AddPageOperation.hpp"
 #include <QImage>//export
 #include <QPainter>//export
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
-    /* TODO: page size dovuci iz UiManager-a */
-    PageScene* scene = new PageScene(PageSize::A4(), _currentPageIdx, this);
+    PageScene* scene = new PageScene(UiManager::instance()->defaultSize, UiManager::instance()->defaultTheme, _currentPageIdx, this);
     _pageScenes.push_back(scene);
     setScene(scene);
-    refitScene();
+    centerOn(scene->pageRect().center());
+    scale(3.5*_zoomStep, 3.5*_zoomStep);
 
     connect(
         Document::instance(), &Document::sendAddPageResponse,
@@ -21,14 +23,14 @@ View::View(QWidget *parent)
 
     setDragMode(QGraphicsView::NoDrag);
     setMouseTracking(true);
-    setRenderHint(QPainter::Antialiasing);
-    setRenderHint(QPainter::Antialiasing);
-    setAlignment(Qt::AlignCenter);
-    setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
-    setResizeAnchor(QGraphicsView::AnchorViewCenter);
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setDragMode(QGraphicsView::NoDrag);
+    setRenderHint(
+        QPainter::Antialiasing);
+    // setAlignment(Qt::AlignCenter);
+    // setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
+    // setResizeAnchor(QGraphicsView::AnchorViewCenter);
+    // setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // setDragMode(QGraphicsView::NoDrag);
 }
 View::~View() {
     disconnect(
@@ -48,18 +50,21 @@ qint32 View::currentPageIdx() const {
 void View::currentPageIdx(qint32 pageIdx) {
     _currentPageIdx = pageIdx;
     setScene(_pageScenes[_currentPageIdx]);
-    fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+    centerOn(currentPageScene()->pageRect().center());
+}
+PageScene* View::currentPageScene() {
+    return _pageScenes[_currentPageIdx];
 }
 void View::nextPage() {
     if (_currentPageIdx + 1 < _pageScenes.size()) {
         setScene(_pageScenes[++_currentPageIdx]);
-        fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+        centerOn(currentPageScene()->pageRect().center());
     }
 }
 void View::previousPage() {
     if (_currentPageIdx - 1 >= 0) {
         setScene(_pageScenes[--_currentPageIdx]);
-        fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+        centerOn(currentPageScene()->pageRect().center());
     }
 }
 void View::receiveAddPageResponse(const AddPageResponse& response) {
@@ -70,15 +75,9 @@ void View::receiveRemovePageResponse(const RemovePageResponse& response) {
 }
 void View::resizeEvent(QResizeEvent* event) {
     QGraphicsView::resizeEvent(event);
-    refitScene();
-}
-void View::refitScene() {
-    if (scene()) fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+    centerOn(currentPageScene()->pageRect().center());
 }
 
-
-
-//dodato
 void View::wheelEvent(QWheelEvent* event)
 {
     if (event->angleDelta().y() == 0)
@@ -96,10 +95,7 @@ void View::wheelEvent(QWheelEvent* event)
     scale(factor, factor);
     _currentZoom = newZoom;
 }
-//kraj
 
-
-//export
 void View::exportCurrentPageAsImage(const QString& filePath)
 {
     if (!scene())
@@ -124,4 +120,9 @@ void View::exportCurrentPageAsImage(const QString& filePath)
 
     image.save(filePath);
 }
-//kraj
+
+void View::drawBackground(QPainter *painter, const QRectF &rect) {
+    setBackgroundBrush(currentPageScene()->theme().backgroundColor);
+    QGraphicsView::drawBackground(painter, rect);
+    painter->fillRect(currentPageScene()->pageRect(), currentPageScene()->theme().pageColor);
+}

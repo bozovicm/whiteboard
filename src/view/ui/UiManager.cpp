@@ -1,5 +1,7 @@
 #include "UiManager.hpp"
 
+UiManager* UiManager::_instance = nullptr;
+
 UiManager::UiManager() {
     _pageSizes = {
         PageSize::A4(),
@@ -10,6 +12,12 @@ UiManager::UiManager() {
         PageTheme::Dark(),
         PageTheme::EasyReader()
     };
+}
+
+UiManager* UiManager::instance() {
+    if (_instance == nullptr)
+        _instance = new UiManager();
+    return _instance;
 }
 
 const QVector<PageSize>& UiManager::pageSizes() const {

@@ -11,14 +11,15 @@
 #include "Request.hpp"
 #include "Response.hpp"
 #include "Operation.hpp"
+#include "UiManager.hpp"
 
 PageScene::PageScene(QObject* parent)
-    : QGraphicsScene(parent) {
+    : QGraphicsScene(parent), _pageTheme(UiManager::instance()->defaultTheme), _pageSize(UiManager::instance()->defaultSize) {
     initialize();
 }
 PageScene::PageScene(
-    PageSize pageSize, qint32 pageIdx, QObject* parent)
-    : QGraphicsScene(parent), _pageSize(pageSize), _pageIdx(pageIdx) {
+    PageSize pageSize, PageTheme theme, qint32 pageIdx, QObject* parent)
+    : QGraphicsScene(parent), _pageSize(pageSize), _pageIdx(pageIdx), _pageTheme(theme) {
     initialize();
 }
 PageScene::~PageScene() {
@@ -36,11 +37,16 @@ void PageScene::configureScene() {
         setSceneRect(-extent, -extent, extent*2, extent*2);
     }
     else {
-        setSceneRect(QRectF(QPointF(0,0), _pageSize.size));
+        QRectF page(pageRect());
+        setSceneRect(
+            page.adjusted(-_margin, -_margin, _margin, _margin));
     }
 }
 void PageScene::initialize() {
     _controller = new Controller();
+
+    configureScene();
+
     connect(
         Document::instance(), &Document::sendAddItemResponse,
         this, &PageScene::receiveAddItemResponse);
@@ -56,17 +62,21 @@ qint32 PageScene::pageIdx() const {
 }
 
 void PageScene::mousePressEvent(QGraphicsSceneMouseEvent *e) {
+    if (!isInsidePage(e->scenePos())) {
+        e->ignore();
+        return;
+    }
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMousePress(e, this);
 }
 void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
+    QPointF pos = e->scenePos();
     /* ignore move events if there was no mouse press event prior to this */
-    if (e->buttons() == Qt::NoButton) {
+    if (e->buttons() == Qt::NoButton || !isInsidePage(pos)) {
         e->ignore();
         return;
     }
 
-    QPointF pos = e->scenePos();
     /* don't allow the cursor to escape page */
     QRectF bounds = this->sceneRect();
     if (pos.x() < bounds.left()) pos.setX(bounds.left());
@@ -78,12 +88,6 @@ void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMouseMove(e, this);
 }
 void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
-    /* ignore release events if there was no mouse press event prior to this */
-    // if (e->buttons() == Qt::NoButton) {
-    //     e->ignore();
-    //     return;
-    // }
-
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMouseRelease(e, this);
 }
@@ -145,4 +149,14 @@ void PageScene::removeItem(DrawableItem* item) {
 void PageScene::addItem(DrawableItem* item) {
     _items.insert(item->elementId(), item);
     QGraphicsScene::addItem(item);
+}
+
+QRectF PageScene::pageRect() const {
+    return QRectF(QPointF(0,0), _pageSize.size);
+}
+bool PageScene::isInsidePage(const QPointF &point) {
+    return pageRect().contains(point);
+}
+PageTheme PageScene::theme() const {
+    return _pageTheme;
 }

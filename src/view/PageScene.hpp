@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QUuid>
 #include "PageSize.hpp"
+#include "PageTheme.hpp"
 #include "AddItemResponse.hpp"
 #include "RemoveItemResponse.hpp"
 #include "Response.hpp"
@@ -28,12 +29,16 @@ class Tool;
 class PageScene: public QGraphicsScene {
     Q_OBJECT
 private:
+    // temp
+    qreal _margin = 10.;
+
     qint32 _pageIdx;
     /**
      * @brief _pageSize
      * opisuje format stranice
      */
     PageSize _pageSize;
+    PageTheme _pageTheme;
     /**
      * @brief _stash
      * kolekcija koja sadrzi operacije za optimisticno crtanje
@@ -57,13 +62,14 @@ private:
      * postavlja scene rectangle
      */
     void configureScene();
+    bool isInsidePage(const QPointF& point);
 
     bool filterMouseMoveEvents(QObject *object, QEvent *event);
     bool filterMouseReleaseEvents(QObject *object, QEvent *event);
 
 public:
     explicit PageScene(QObject* parent = nullptr);
-    explicit PageScene(PageSize pageSize, qint32 pageIdx, QObject* parent = nullptr);
+    explicit PageScene(PageSize pageSize, PageTheme theme, qint32 pageIdx, QObject* parent = nullptr);
     ~PageScene();
 
     qint32 pageIdx() const;
@@ -82,6 +88,8 @@ public:
 
     void removeItem(DrawableItem* item);
     void addItem(DrawableItem* item);
+    QRectF pageRect() const;
+    PageTheme theme() const;
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* e) override;

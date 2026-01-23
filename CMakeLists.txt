@@ -141,6 +141,7 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/backend
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller/communication
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/view/ui
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller/tools
         ${CMAKE_CURRENT_SOURCE_DIR}/src/commands
