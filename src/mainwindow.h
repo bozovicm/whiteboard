@@ -30,7 +30,7 @@ private:
     Ui::MainWindow *ui;
     View* _view;
     PageScene* _scene;
-    ToolBarView* _toolbar = nullptr;
+    Toolbar* _toolbar = nullptr;
     void createToolbarToggleButton();
     EraserTool* _eraserTool; //Dodato Eraser
     QToolButton* _eraseButton; //Dodato Eraser
