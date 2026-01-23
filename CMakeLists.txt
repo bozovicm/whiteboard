@@ -49,9 +49,8 @@ set(DATA_SOURCES
 )
 
 set(VIEW_SOURCES
-    src/view/View.hpp         src/view/View.cpp
-    src/view/PageScene.hpp    src/view/PageScene.cpp
-   # src/view/PageSize.hpp
+    src/view/View.hpp      src/view/View.cpp
+    src/view/PageScene.hpp src/view/PageScene.cpp
 
     # operations
     src/view/operations/Operation.hpp
@@ -63,6 +62,9 @@ set(VIEW_SOURCES
     src/view/Exporter.cpp
     src/view/Exporter.hpp
 
+    # ui
+    src/view/ui/UiManager.hpp    src/view/ui/UiManager.cpp
+    src/view/ui/PageTheme.hpp
 )
 
 set(CONTROLLER_SOURCES

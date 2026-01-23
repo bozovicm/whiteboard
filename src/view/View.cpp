@@ -6,6 +6,7 @@
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
+    /* TODO: page size dovuci iz UiManager-a */
     PageScene* scene = new PageScene(PageSize::A4(), _currentPageIdx, this);
     _pageScenes.push_back(scene);
     setScene(scene);
