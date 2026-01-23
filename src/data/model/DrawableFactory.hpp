@@ -26,7 +26,8 @@ public:
                 return new ImageItem(data);
             }
             else if constexpr (std::is_same_v<ElementDataType, LineData>) {
-                return new LineItem(data);
+                //return new LineItem(data);
+                return nullptr;
             }
 
 
