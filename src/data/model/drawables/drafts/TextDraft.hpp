@@ -18,9 +18,14 @@ public:
 
     const TextData& data() const { return _data; }
 
+    void insertNewLine();
+    void setCaretPos(int pos);// postavlja caret
+    int getCaretPos() const { return _caretPos; }
+
 private:
     TextData _data;
     void updateRect();
+     int _caretPos = 0;
 };
 
 
