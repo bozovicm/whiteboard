@@ -67,5 +67,5 @@ using DrawableData = std::variant<
     StrokeData,
     RectangleData,
     ImageData,
-    TextData
+    LineData // zamena za tekst jer nije na ovoj grani
     >;
