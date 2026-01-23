@@ -6,8 +6,8 @@
 #include <QSpinBox>
 #include <QLabel>
 #include "ToolManager.hpp"
-#include "controller/tools/StrokeTool.hpp"
-#include "controller/tools/RectangleTool.hpp"
+#include "StrokeTool.hpp"
+#include "RectangleTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
