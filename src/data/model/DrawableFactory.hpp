@@ -6,6 +6,7 @@
 #include "RectangleItem.hpp"
 #include "ImageItem.hpp"
 //#include "TextItem.hpp"
+#include "LineItem.hpp"
 
 
 class DrawableFactory {
@@ -24,13 +25,14 @@ public:
             else if constexpr (std::is_same_v<ElementDataType, ImageData>) {
                 return new ImageItem(data);
             }
-            else if constexpr (std::is_same_v<ElementDataType, TextData>) {
-                //return new TextItem(data);
+            else if constexpr (std::is_same_v<ElementDataType, LineData>) {
+                return new LineItem(data);
             }
 
 
             else {
                 static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");
+                return nullptr;
             }
         }, element.data);
     }
