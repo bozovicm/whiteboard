@@ -33,14 +33,16 @@ struct ImageData {
     QRectF rect;          // pozicija + veličina u scene
 };
 
-struct TextData {
-    QString text;     // tekst koji se prikazuje
-    QRectF rect;      // bounding box teksta (pozicija + veličina)
-    QFont font;       // font (veličina, stil itd.)
-    QColor color;     // boja teksta
+//struct TextData {
+//QString text;     // tekst koji se prikazuje
+//    QRectF rect;      // bounding box teksta (pozicija + veličina)
+//    QFont font;       // font (veličina, stil itd.)
+//    QColor color;     // boja teksta
+//};
+
+struct LineData {
+    int dummy = 0; // samo da radi program dok se ne implementira TODO TODO TODO 
 };
-
-
 /**
  * std::variant je neka c++-ova pametna unija.
  * DrawableData je samo ime za tu uniju, i to samo da bi
