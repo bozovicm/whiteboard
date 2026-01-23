@@ -3,14 +3,12 @@
 #include "DrawableDraft.hpp"
 #include <QFont>
 #include <QColor>
+#include <QRectF>
+#include <QString>
 
 class TextDraft final : public DrawableDraft {
 public:
-    TextDraft(
-        const QPointF& pos,
-        const QFont& font,
-        const QColor& color
-        );
+    TextDraft(const QPointF& pos, const QFont& font, const QColor& color);
 
     void update(const QPointF&) override {}
     DrawableElement toElement() const override;
@@ -24,3 +22,10 @@ private:
     TextData _data;
     void updateRect();
 };
+
+
+
+
+
+
+

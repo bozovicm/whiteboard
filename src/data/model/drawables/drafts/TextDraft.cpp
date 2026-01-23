@@ -1,16 +1,13 @@
 #include "TextDraft.hpp"
-#include <QFontMetricsF>
+#include <QTextDocument>
 
-TextDraft::TextDraft(
-    const QPointF& pos,
-    const QFont& font,
-    const QColor& color
-    ) {
+TextDraft::TextDraft(const QPointF& pos, const QFont& font, const QColor& color) {
     _data.text = "";
     _data.font = font;
     _data.color = color;
-    _data.rect = QRectF(pos, QSizeF(1, 1));
+    _data.rect = QRectF(pos, QSizeF(1,1));
 }
+
 
 void TextDraft::append(const QString& str) {
     _data.text += str;
@@ -25,8 +22,12 @@ void TextDraft::backspace() {
 }
 
 void TextDraft::updateRect() {
-    QFontMetricsF fm(_data.font);
-    QSizeF size = fm.size(Qt::TextSingleLine, _data.text);
+    QTextDocument doc;
+    doc.setDefaultFont(_data.font);
+    doc.setPlainText(_data.text);
+    doc.setTextWidth(500); // max širina za wrap
+    QSizeF size(doc.idealWidth(), doc.size().height());
+    size += QSizeF(4,4); // padding
     _data.rect.setSize(size);
 }
 

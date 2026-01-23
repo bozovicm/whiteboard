@@ -7,7 +7,8 @@
 #include <QToolButton>    // Eraser
 #include "EraserTool.hpp" // Eraser
 #include "Export.hpp"// Export
-
+#include "ImageTool.hpp"//Image
+#include "TextTool.hpp"
 
 
 QT_BEGIN_NAMESPACE
@@ -32,6 +33,9 @@ private:
     EraserTool* _eraserTool; //Dodato Eraser
     QToolButton* _eraseButton; //Dodato Eraser
     Export* _export; //Eksport
+    ImageTool* _imageTool = nullptr;//Image
+    TextTool* _textTool=nullptr;
+
 
 };
 #endif // MAINWINDOW_H

@@ -1,13 +1,11 @@
 #include "TextItem.hpp"
-#include <QPainter>
+#include <QTextOption>
+#include <QTextDocument>
 
-TextItem::TextItem(const TextData& data)
-    : _data(data)
-{
-}
+TextItem::TextItem(const TextData& data) : _data(data) {}
 
 QRectF TextItem::boundingRect() const {
-    return _data.rect;
+    return _data.rect.adjusted(-2,-2,2,2); // padding
 }
 
 DrawableData TextItem::getData() const {
@@ -19,24 +17,22 @@ void TextItem::sync(const DrawableData& data) {
         prepareGeometryChange();
         _data = *textData;
 
-        // update bounding rect prema trenutnom tekstu i fontu
-        QFontMetricsF metrics(_data.font);
-        QRectF textRect = metrics.boundingRect(_data.text);
-        _data.rect.setSize(textRect.size());
+        QTextDocument doc;
+        doc.setDefaultFont(_data.font);
+        doc.setPlainText(_data.text);
+        doc.setTextWidth(500); // wrap width
+        QSizeF newSize(doc.idealWidth(), doc.size().height());
+        newSize += QSizeF(4,4);
+        _data.rect.setSize(newSize);
 
         update();
     }
 }
 
-void TextItem::paint(
-    QPainter* painter,
-    const QStyleOptionGraphicsItem* option,
-    QWidget* widget)
-{
-    Q_UNUSED(option)
-    Q_UNUSED(widget)
-
+void TextItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget*) {
     painter->setFont(_data.font);
     painter->setPen(_data.color);
-    painter->drawText(_data.rect.topLeft(), _data.text);
+    QTextOption option;
+    option.setWrapMode(QTextOption::WordWrap);
+    painter->drawText(_data.rect, _data.text, option);
 }

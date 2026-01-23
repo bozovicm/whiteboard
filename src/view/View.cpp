@@ -4,6 +4,7 @@
 #include <QImage>//export
 #include <QPainter>//export
 #include <QKeyEvent>
+#include "TextItem.hpp"
 #include "ToolManager.hpp"
 #include "TextTool.hpp"
 #include <QMouseEvent>
@@ -123,29 +124,34 @@ void View::exportCurrentPageAsImage(const QString& filePath)
 //kraj
 
 //dodato za TextTool
-void View::mousePressEvent(QMouseEvent* event)
-{
-    // DAJ FOKUS View-u svaki put kada klikneš scenu
-    setFocus(Qt::FocusReason::MouseFocusReason);
+void View::mousePressEvent(QMouseEvent* event) {
+    Tool* tool = &ToolManager::instance()->activeTool();
+    if (auto* textTool = dynamic_cast<TextTool*>(tool)) {
+        // commit samo ako klikneš van TextItem
+        QGraphicsItem* clickedItem = itemAt(event->pos());
+        if (!clickedItem) {
+            textTool->commit(static_cast<PageScene*>(scene()));
+        }
+    }
+    setFocus(Qt::MouseFocusReason);
     QGraphicsView::mousePressEvent(event);
 }
 
-void View::keyPressEvent(QKeyEvent* event)
-{
+void View::keyPressEvent(QKeyEvent* event) {
     Tool* tool = &ToolManager::instance()->activeTool();
-
+    PageScene* currentScene = static_cast<PageScene*>(scene());
     if (auto* textTool = dynamic_cast<TextTool*>(tool)) {
         if (event->key() == Qt::Key_Backspace) {
             textTool->onBackspace();
         } else {
             const QString text = event->text();
-            if (!text.isEmpty())
-                textTool->onTextInput(text);
+            if (!text.isEmpty()) textTool->onTextInput(text, currentScene);
         }
         event->accept();
         return;
     }
-
     QGraphicsView::keyPressEvent(event);
 }
+
+
 //kraj
