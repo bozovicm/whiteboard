@@ -7,6 +7,17 @@
 
 class DrawableFactory {
 public:
+    static DrawableItem* create(const DrawableElement& element) {
+        auto item = DrawableFactory::createFromData(element.data);
+        item->elementId(element.id);
+        return item;
+    }
+    static DrawableItem* create(QUuid elementId, const DrawableData& data) {
+        auto item = DrawableFactory::createFromData(data);
+        item->elementId(elementId);
+        return item;
+    }
+private:
     /**
      * @brief create
      * @param element
@@ -41,7 +52,7 @@ public:
      * tad bi se u response-u poslao DrawableElement i u slot-u scene bi se
      * pozvala ova factory funkcija da napravi drawable item.
      */
-    static DrawableItem* create(const DrawableElement& element) {
+    static DrawableItem* createFromData(const DrawableData& data) {
         return std::visit([](auto&& data) -> DrawableItem* {
             using ElementDataType = std::decay_t<decltype(data)>;
 
@@ -54,10 +65,9 @@ public:
             else {
                 static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");
             }
-        }, element.data);
+        }, data);
     }
 
-private:
     template <typename>
     static constexpr bool always_false = false;
 };
