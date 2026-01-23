@@ -5,6 +5,7 @@
 #include <QtTypes>
 #include <QPointF>
 #include <QRectF>
+#include <QFont>
 /**
  * @brief The StrokeData class
  * podaci neophodni za pravljenje StrokeItem (ili
@@ -25,6 +26,20 @@ struct RectangleData {
     QColor fillColor;
     qreal strokeThickness;
 };
+
+
+struct ImageData {
+    QString filePath;     // originalna slika
+    QRectF rect;          // pozicija + veličina u scene
+};
+
+struct TextData {
+    QString text;     // tekst koji se prikazuje
+    QRectF rect;      // bounding box teksta (pozicija + veličina)
+    QFont font;       // font (veličina, stil itd.)
+    QColor color;     // boja teksta
+};
+
 
 /**
  * std::variant je neka c++-ova pametna unija.
@@ -50,5 +65,7 @@ struct RectangleData {
  */
 using DrawableData = std::variant<
     StrokeData,
-    RectangleData
+    RectangleData,
+    ImageData,
+    TextData
     >;

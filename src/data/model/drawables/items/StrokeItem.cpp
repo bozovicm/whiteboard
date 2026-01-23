@@ -12,25 +12,33 @@ QRectF StrokeItem::boundingRect() const {
     return _cachedBoundingRect;
 }
 
-void StrokeItem::sync(StrokeData data) {
+void StrokeItem::sync(const DrawableData& data){
 
-    prepareGeometryChange();
-    int oldSize = _data.points.size();
-    _data = data;
-    int newSize = _data.points.size();
+    if (const auto* strokeData = std::get_if<StrokeData>(&data)) {
 
-    if (newSize > oldSize && newSize >= 3) {
-        const auto& pts = _data.points;
-        QPointF p1 = pts[newSize - 2];
-        QPointF mid = (p1 + pts[newSize - 1]) * 0.5;
-        _path.quadTo(p1, mid);
-        growBoundingRect(mid);
-    } else {
-        rebuildPath();
+
+        prepareGeometryChange();
+        int oldSize = _data.points.size();
+        _data = *strokeData;
+        int newSize = _data.points.size();
+
+        if (newSize > oldSize && newSize >= 3) {
+            const auto& pts = _data.points;
+            QPointF p1 = pts[newSize - 2];
+            QPointF mid = (p1 + pts[newSize - 1]) * 0.5;
+            _path.quadTo(p1, mid);
+            growBoundingRect(mid);
+        } else {
+            rebuildPath();
+        }
+
+        _shapeModified = true;
+        update();
+
     }
-
-    _shapeModified = true;
-    update();
+    else {
+        Q_ASSERT(false);
+    }
 }
 
 void StrokeItem::rebuildPath() {
@@ -93,4 +101,8 @@ void StrokeItem::paint(
     painter->setRenderHint(QPainter::Antialiasing, true);
     painter->setPen(pen);
     painter->drawPath(_path);
+}
+
+DrawableData StrokeItem::getData()const{
+    return _data;
 }

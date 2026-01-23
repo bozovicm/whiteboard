@@ -1,0 +1,41 @@
+#pragma once
+
+#include "DrawableItem.hpp"
+#include "DrawableElement.hpp"
+#include "StrokeItem.hpp"
+#include "RectangleItem.hpp"
+#include "ImageItem.hpp"
+//#include "TextItem.hpp"
+
+
+class DrawableFactory {
+public:
+    static DrawableItem* create(const DrawableElement& element) {
+        return std::visit([](auto&& data) -> DrawableItem* {
+
+            using ElementDataType = std::decay_t<decltype(data)>;
+
+            if constexpr (std::is_same_v<ElementDataType, StrokeData>) {
+                return new StrokeItem(data);
+            }
+            else if constexpr (std::is_same_v<ElementDataType, RectangleData>) {
+                return new RectangleItem(data);
+            }
+            else if constexpr (std::is_same_v<ElementDataType, ImageData>) {
+                return new ImageItem(data);
+            }
+            else if constexpr (std::is_same_v<ElementDataType, TextData>) {
+                //return new TextItem(data);
+            }
+
+
+            else {
+                static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");
+            }
+        }, element.data);
+    }
+
+private:
+    template <typename>
+    static constexpr bool always_false = false;
+};

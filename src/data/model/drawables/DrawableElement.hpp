@@ -19,7 +19,7 @@
  * dokumenta, struct je ovde jasniji izbor.
  */
 struct DrawableElement {
-    qint32 id;
+    QUuid id;
     DrawableData data;
 
     DrawableElement(DrawableData data)
