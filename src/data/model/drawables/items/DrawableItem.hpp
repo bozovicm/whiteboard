@@ -22,6 +22,8 @@ class DrawableElement;
  * sync() na kraju mora da pozove update() metodu.
  */
 class DrawableItem: public QGraphicsItem {
+private:
+    QUuid _elementId;
 public:
     virtual ~DrawableItem() = default;
     /**
@@ -34,7 +36,12 @@ public:
      * mozda za to nema potrebe doduse, jer ce redosled dodavanja da bude odrzan
      * u command history verovatno.
      */
-    QUuid elementId;
+    QUuid elementId() const {
+        return _elementId;
+    }
+    void elementId(QUuid elementId) {
+        _elementId = elementId;
+    }
     virtual void sync(const DrawableData& data) = 0;
     virtual DrawableData getData() const = 0;
 };

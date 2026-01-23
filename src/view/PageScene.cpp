@@ -111,7 +111,7 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
     }
     else {
         auto item = DrawableFactory::create(response.element());
-        _items.insert(response.element().id, item);
+        _items.insert(item->elementId(), item);
         addItem(item);
     }
 }
@@ -136,4 +136,13 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
 }
 Controller& PageScene::controller() const {
     return *_controller;
+}
+
+void PageScene::removeItem(DrawableItem* item) {
+    QGraphicsScene::removeItem(item);
+    _items.remove(item->elementId());
+}
+void PageScene::addItem(DrawableItem* item) {
+    _items.insert(item->elementId(), item);
+    QGraphicsScene::addItem(item);
 }

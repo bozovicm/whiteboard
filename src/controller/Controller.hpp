@@ -9,7 +9,7 @@
 #include "Backend.hpp"
 #include "AddItemRequestModel.hpp"
 #include "AddPageRequestModel.hpp"
-#include "communication/RemoveItemsRequestModel.hpp"
+#include "RemoveItemRequestModel.hpp"
 
 
 class AddItemRequestModel;
@@ -31,6 +31,6 @@ public:
     ~Controller() = default;
 
     void addElement(const Request<AddItemRequestModel>& request);
-    void removeElements(const Request<RemoveItemsRequestModel>& request);
+    void removeElement(const Request<RemoveItemRequestModel>& request);
     void addPage(const Request<AddPageRequestModel>& request);
 };

@@ -2,7 +2,7 @@
 #include "PageScene.hpp"
 #include "DrawableItem.hpp"
 #include "Controller.hpp"
-#include "RemoveItemsRequestModel.hpp"
+#include "RemoveItemRequestModel.hpp"
 #include "RemoveItemOperation.hpp"
 #include "Request.hpp"
 
@@ -18,36 +18,47 @@ DrawableItem* EraserTool::itemAt(PageScene* scene, const QPointF& pos) {
 
 
 void EraserTool::onMousePress(QGraphicsSceneMouseEvent* event,PageScene* scene) {
+    DrawableItem* item = itemAt(scene, event->scenePos());
+    if (!item) return;
     _pendingOpId = QUuid::createUuid();
     RemoveItemOperation* op = new RemoveItemOperation(_pendingOpId, scene->pageIdx());
     scene->addOperation(op);
 
-    DrawableItem* item = itemAt(scene, event->scenePos());
-    if (!item) return;
-    /* ovo je okej, zato sto sam item ovde brisemo; operacija cuva
-     * set itema koje kasnije treba da nacrta ispocetka. problem koji treba resiti
-     * je ocuvavanje id-jeva elemenata u tim itemima */
-    scene->getOperation(_pendingOpId)->update(item->getData());
+    /* okej je proslediti elementId i data; na osnovu toga, trenutno stanje
+     * item-a ce biti rekonstruisano preko DrawableFactory u RemoveItemOperation.
+     * to NECE biti ISTA INSTANCA, ali ce biti potpuno isti item po podacima.
+     * to je okej, jer se ovaj item svejedno brise sa scene; ovo nam je potrebno
+     * za rollback, kad se item-i iscrtavaju ispocetka i tad nam nije bitno da bude
+     * ista instanca objekta. */
+    scene->getOperation(_pendingOpId)->update(item->elementId(), item->getData());
     scene->removeItem(item);
-    _listIds.push_back(item->elementId);
+
+    RemoveItemRequestModel requestModel(scene->pageIdx(), item->elementId());
+    Request<RemoveItemRequestModel> request(_pendingOpId, requestModel);
+    scene->controller().removeElement(request);
 }
 
 void EraserTool::onMouseMove(QGraphicsSceneMouseEvent* event, PageScene* scene) {
-    qInfo() << "a";
     DrawableItem* item = itemAt(scene, event->scenePos());
     if (!item) return;
-    /* ovo je okej, zato sto sam item ovde brisemo; operacija cuva
-     * set itema koje kasnije treba da nacrta ispocetka. problem koji treba resiti
-     * je ocuvavanje id-jeva elemenata u tim itemima */
-    scene->getOperation(_pendingOpId)->update(item->getData());
+    _pendingOpId = QUuid::createUuid();
+    RemoveItemOperation* op = new RemoveItemOperation(_pendingOpId, scene->pageIdx());
+    scene->addOperation(op);
+
+    /* okej je proslediti elementId i data; na osnovu toga, trenutno stanje
+     * item-a ce biti rekonstruisano preko DrawableFactory u RemoveItemOperation.
+     * to NECE biti ISTA INSTANCA, ali ce biti potpuno isti item po podacima.
+     * to je okej, jer se ovaj item svejedno brise sa scene; ovo nam je potrebno
+     * za rollback, kad se item-i iscrtavaju ispocetka i tad nam nije bitno da bude
+     * ista instanca objekta. */
+    scene->getOperation(_pendingOpId)->update(item->elementId(), item->getData());
     scene->removeItem(item);
-    _listIds.push_back(item->elementId);
+
+    RemoveItemRequestModel requestModel(scene->pageIdx(), item->elementId());
+    Request<RemoveItemRequestModel> request(_pendingOpId, requestModel);
+    scene->controller().removeElement(request);
 }
 
 void EraserTool::onMouseRelease(QGraphicsSceneMouseEvent* /*event*/, PageScene* scene) {
-    if (_listIds.empty())
-        return;
-    RemoveItemsRequestModel requestModel(scene->pageIdx(), _listIds);
-    Request<RemoveItemsRequestModel> request(_pendingOpId, requestModel);
-    scene->controller().removeElements(request);
+
 }

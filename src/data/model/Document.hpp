@@ -42,7 +42,6 @@ public:
     void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
     void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
     std::optional<DrawableElement> getElement(qint32 pageIdx, QUuid elementId) const;
-    void removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds);
     void removePage(QUuid pendingOpId, qint32 pageIdx);
 
     void initialize();

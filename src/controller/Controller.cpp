@@ -10,7 +10,7 @@ void Controller::addPage(const Request<AddPageRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.addPage(request);
 }
-void Controller::removeElements(const Request<RemoveItemsRequestModel>& request) {
+void Controller::removeElement(const Request<RemoveItemRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
-    backend.removeElements(request);
+    backend.removeElement(request);
 }

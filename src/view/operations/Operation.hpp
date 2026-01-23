@@ -12,5 +12,5 @@ public:
     virtual ~Operation() = default;
     virtual void commit(PageScene* scene) = 0;
     virtual void rollback(PageScene* scene) = 0;
-    virtual void update(const DrawableData& data) = 0;
+    virtual void update(QUuid elementId, const DrawableData& data) = 0;
 };

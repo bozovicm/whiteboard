@@ -47,11 +47,6 @@ void Document::removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId)
 std::optional<DrawableElement> Document::getElement(qint32 pageIdx, QUuid elementId) const {
     return _pages[pageIdx]->getElement(elementId);
 }
-void Document::removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds) {
-    _pages[pageIdx]->removeElements(listIds);
-    RemoveItemResponse response(requestId, pageIdx, true, QUuid());
-    emit sendRemoveItemResponse(response);
-}
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.push_back(page);
     AddPageResponse response(requestId, page->id(), true);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RemoveItemsRequestModel.hpp"
+#include "RemoveItemRequestModel.hpp"
 #include <QtTypes>
 #include <QPair>
 #include "Request.hpp"
@@ -16,5 +16,5 @@ public:
 
     virtual void addElement(const Request<AddItemRequestModel>& request) = 0;
     virtual void addPage(const Request<AddPageRequestModel>& request) = 0;
-    virtual void removeElements(const Request<RemoveItemsRequestModel>& request) = 0;
+    virtual void removeElement(const Request<RemoveItemRequestModel>& request) = 0;
 };

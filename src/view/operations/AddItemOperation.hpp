@@ -14,13 +14,13 @@ public:
         : Operation(id), pageIdx(pageIdx), item(item) {}
     DrawableItem* item;
 
-    void update(const DrawableData& data) override {
+    void update(QUuid elementId, const DrawableData& data) override {
+        Q_UNUSED(elementId);
         item->sync(data);
     }
 
     void commit(PageScene* scene) override {
         scene->addItem(item);
-        scene->items().push_back(item);
     }
     void rollback(PageScene* scene) override {
         scene->removeItem(item);

@@ -80,6 +80,9 @@ public:
 
     Controller& controller() const;
 
+    void removeItem(DrawableItem* item);
+    void addItem(DrawableItem* item);
+
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* e) override;
     void mouseMoveEvent(QGraphicsSceneMouseEvent* e) override;

@@ -2,6 +2,7 @@
 
 StrokeDraft::StrokeDraft(QColor color, qreal thickness, qreal minDistance)
     : _color(color), _thickness(thickness), _minDistance(minDistance) {
+    _id = QUuid::createUuid();
 }
 
 void StrokeDraft::update(const QPointF& pos) {
@@ -17,6 +18,7 @@ void StrokeDraft::update(const QPointF& pos) {
 
 DrawableElement StrokeDraft::toElement() const {
     return DrawableElement(
+        _id,
         StrokeData {
             _points, _color, _thickness
         }); //cs goes brrrr
@@ -26,4 +28,8 @@ StrokeData StrokeDraft::data() const {
     return StrokeData {
         _points, _color, _thickness
     };
+}
+
+QUuid StrokeDraft::id() const {
+    return _id;
 }

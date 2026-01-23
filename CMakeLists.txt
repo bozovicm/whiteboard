@@ -85,8 +85,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemResponse.hpp
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
-    src/controller/communication/RemoveItemsRequestModel.hpp
-    src/controller/communication/RemoveItemsRequestModel.cpp
+    src/controller/communication/RemoveItemRequestModel.hpp
 )
 
 set(PROJECT_SOURCES

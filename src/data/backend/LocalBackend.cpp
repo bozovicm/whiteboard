@@ -9,7 +9,7 @@
 #include "EditItemOperation.hpp"
 #include "AddElementCmd.hpp"
 #include "AddPageCmd.hpp"
-#include "RemoveElementsCmd.hpp"
+#include "RemoveElementCmd.hpp"
 
 void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     auto requestModel = request.payload();
@@ -22,15 +22,15 @@ void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
     newPage->id(Document::instance()->size());
     Document::instance()->history.push(new AddPageCmd(request.pendingOpId(), newPage));
 }
-void LocalBackend::removeElements(const Request<RemoveItemsRequestModel> &request) {
+void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request) {
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
-    auto listIds = requestModel.listIds;
-    QVector<DrawableElement> elements;
-    for (auto id: listIds) {
-        if (auto el = Document::instance()->getElement(pageIdx, id)) {
-            elements.push_back(el.value());
-        }
+    auto elementId = requestModel.elementId;
+
+    if (auto el = Document::instance()->getElement(pageIdx, elementId)) {
+        Document::instance()->history.push(new RemoveElementCmd(request.pendingOpId(), pageIdx, el.value()));
     }
-    Document::instance()->history.push(new RemoveElementsCmd(request.pendingOpId(), pageIdx, elements));
+    else {
+        qDebug() << "ERROR: element with id " << elementId << " on page " << pageIdx << " doesn't exist";
+    }
 }
