@@ -8,7 +8,7 @@
 
 class DrawableItem;
 
-class RemoveItemOperation: public Operation {
+class RemoveItemOperation: public Operation<PageScene> {
 public:
     qint32 pageIdx;
     RemoveItemOperation(QUuid id, qint32 pageIdx)

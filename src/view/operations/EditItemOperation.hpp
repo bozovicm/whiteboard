@@ -4,7 +4,7 @@
 
 class DrawableItem;
 
-class EditItemOperation: public Operation {
+class EditItemOperation: public Operation<PageScene> {
 public:
     DrawableItem* original;
     DrawableItem* modified;

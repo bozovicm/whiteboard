@@ -7,7 +7,7 @@
 
 class DrawableItem;
 
-class AddItemOperation: public Operation {
+class AddItemOperation: public Operation<PageScene> {
 public:
     qint32 pageIdx;
     AddItemOperation(QUuid id, qint32 pageIdx, DrawableItem* item)
