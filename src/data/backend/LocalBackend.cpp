@@ -9,7 +9,9 @@
 #include "EditItemOperation.hpp"
 #include "AddElementCmd.hpp"
 #include "AddPageCmd.hpp"
+#include "RemovePageCmd.hpp"
 #include "RemoveElementCmd.hpp"
+#include "RemovePageRequestModel.hpp"
 
 void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     auto requestModel = request.payload();
@@ -18,8 +20,8 @@ void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     Document::instance()->history.push(new AddElementCmd(request.pendingOpId(), pageIdx, element));
 }
 void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
-    auto newPage = new Page();
-    newPage->id(Document::instance()->size());
+    auto requestModel = request.payload();
+    auto newPage = new Page(requestModel.pageIdx, requestModel.size, requestModel.theme);
     Document::instance()->history.push(new AddPageCmd(request.pendingOpId(), newPage));
 }
 void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request) {
@@ -33,4 +35,11 @@ void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request)
     else {
         qDebug() << "ERROR: element with id " << elementId << " on page " << pageIdx << " doesn't exist";
     }
+}
+void LocalBackend::removePage(const Request<RemovePageRequestModel> &request) {
+    auto requestModel = request.payload();
+    auto pageIdx = requestModel.pageIdx;
+
+    auto page = Document::instance()->getPage(pageIdx);
+    Document::instance()->history.push(new RemovePageCmd(request.pendingOpId(), page));
 }
