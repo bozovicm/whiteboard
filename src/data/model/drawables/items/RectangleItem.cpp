@@ -30,8 +30,8 @@ void RectangleItem::paint(
 
     QPen pen(_data.strokeColor);
     pen.setWidthF(_data.strokeWidth);
-
+    pen.setJoinStyle(Qt::MiterJoin); // za debele linije da se lepo povezu uglovi
     painter->setPen(pen);
-    painter->setBrush(_data.fillColor);
+    painter->setBrush(_data.fillColor); 
     painter->drawRect(_data.rect);
 }
