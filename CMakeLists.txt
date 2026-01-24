@@ -58,6 +58,7 @@ set(VIEW_SOURCES
     src/view/operations/EditItemOperation.hpp
     src/view/operations/RemoveItemOperation.hpp
     src/view/operations/AddPageOperation.hpp
+    src/view/operations/RemovePageOperation.hpp
 
     src/view/Exporter.cpp
     src/view/Exporter.hpp
@@ -80,6 +81,8 @@ set(CONTROLLER_SOURCES
     src/controller/communication/Request.hpp
     src/controller/communication/AddItemRequestModel.hpp
     src/controller/communication/AddPageRequestModel.hpp
+    src/controller/communication/RemoveItemRequestModel.hpp
+    src/controller/communication/RemovePageRequestModel.hpp
 
     # responses
     src/controller/communication/Response.hpp
@@ -87,7 +90,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemResponse.hpp
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
-    src/controller/communication/RemoveItemRequestModel.hpp
+
 )
 
 set(PROJECT_SOURCES
