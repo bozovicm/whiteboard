@@ -28,10 +28,5 @@ public:
 private:
     Ui::MainWindow *ui;
     View* _view;
-    PageScene* _scene;
-    EraserTool* _eraserTool; //Dodato Eraser
-    QToolButton* _eraseButton; //Dodato Eraser
-    Export* _export; //Eksport
-
 };
 #endif // MAINWINDOW_H
