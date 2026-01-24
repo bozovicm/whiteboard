@@ -4,7 +4,6 @@
 #include "DrawableFactory.hpp"
 #include "Controller.hpp"
 #include "ToolManager.hpp"
-#include "Operation.hpp"
 #include "Tool.hpp"
 #include "PageSize.hpp"
 #include "DrawableItem.hpp"
@@ -24,6 +23,7 @@ PageScene::PageScene(
 }
 PageScene::~PageScene() {
     delete _controller;
+    /* TODO: delete all items */
     disconnect(
         Document::instance(), &Document::sendAddItemResponse,
         this, &PageScene::receiveAddItemResponse);
@@ -92,12 +92,12 @@ void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMouseRelease(e, this);
 }
 
-void PageScene::addOperation(Operation* op) {
+void PageScene::addOperation(Operation<PageScene>* op) {
     _stash.insert(op->id, op);
     op->commit(this);
 }
 
-Operation* PageScene::getOperation(QUuid pendingOpId) {
+Operation<PageScene>* PageScene::getOperation(QUuid pendingOpId) {
     return _stash[pendingOpId];
 }
 
@@ -106,7 +106,7 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
         return;
 
     if (response.pendingOpId() != QUuid()) {
-        Operation* operation = _stash[response.pendingOpId()];
+        Operation<PageScene>* operation = _stash[response.pendingOpId()];
         if (!response.valid())
             operation->rollback(this);
 
@@ -125,7 +125,7 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
         return;
 
     if (response.pendingOpId() != QUuid()) {
-        Operation* operation = _stash[response.pendingOpId()];
+        Operation<PageScene>* operation = _stash[response.pendingOpId()];
         if (!response.valid())
             operation->rollback(this);
 
@@ -159,4 +159,7 @@ bool PageScene::isInsidePage(const QPointF &point) {
 }
 PageTheme PageScene::theme() const {
     return _pageTheme;
+}
+PageSize PageScene::size() const {
+    return _pageSize;
 }

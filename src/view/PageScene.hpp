@@ -4,6 +4,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QHash>
 #include <QUuid>
+#include "Operation.hpp"
 #include "PageSize.hpp"
 #include "PageTheme.hpp"
 #include "AddItemResponse.hpp"
@@ -12,7 +13,6 @@
 
 class DrawableItem;
 class ToolManager;
-class Operation;
 class Controller;
 class Response;
 class Document;
@@ -43,7 +43,7 @@ private:
      * @brief _stash
      * kolekcija koja sadrzi operacije za optimisticno crtanje
      */
-    QHash<QUuid, Operation *> _stash;
+    QHash<QUuid, Operation<PageScene> *> _stash;
     QHash<QUuid, DrawableItem *> _items;
     /**
      * @brief _controller
@@ -81,8 +81,8 @@ public:
      * prilikom dodavanja operacije u stash, odmah se radi i commit
      * (to ce da promeni scenu u skladu sa operacijom).
      */
-    void addOperation(Operation* op);
-    Operation* getOperation(QUuid pendingOpId);
+    void addOperation(Operation<PageScene>* op);
+    Operation<PageScene>* getOperation(QUuid pendingOpId);
 
     Controller& controller() const;
 
@@ -90,6 +90,7 @@ public:
     void addItem(DrawableItem* item);
     QRectF pageRect() const;
     PageTheme theme() const;
+    PageSize size() const;
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* e) override;
