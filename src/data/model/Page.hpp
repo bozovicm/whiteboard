@@ -4,16 +4,20 @@
 #include <QVector>
 #include <QHash>
 #include <QUuid>
+#include "PageSize.hpp"
+#include "PageTheme.hpp"
 
 class DrawableElement;
 
 class Page {
 private:
     qint32 _id;
+    PageSize _size;
+    PageTheme _theme;
     QHash<QUuid, DrawableElement> _elements;
 
 public:
-    Page() = default;
+    Page(qint32 id, PageSize size, PageTheme theme);
     ~Page() = default;
 
     Page(const Page& other) = delete;
@@ -22,7 +26,10 @@ public:
     qint32 id() const;
     void id(qint32 id);
 
-    qint32 size() const;
+    PageSize size() const;
+    void size(PageSize size);
+    PageTheme theme() const;
+    void theme(PageTheme theme);
 
     QHash<QUuid, DrawableElement>& elements();
     void addElement(DrawableElement element);

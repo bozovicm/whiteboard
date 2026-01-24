@@ -1,14 +1,14 @@
 #include "Page.hpp"
 #include "DrawableElement.hpp"
 
+Page::Page(qint32 id, PageSize size, PageTheme theme)
+    : _id(id), _size(size), _theme(theme) {}
+
 qint32 Page::id() const {
     return _id;
 }
 void Page::id(qint32 id) {
     _id = id;
-}
-qint32 Page::size() const {
-    return _elements.size();
 }
 QHash<QUuid, DrawableElement>& Page::elements() {
     return _elements;
