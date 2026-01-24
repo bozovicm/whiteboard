@@ -42,9 +42,8 @@ public:
     void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
     void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
     std::optional<DrawableElement> getElement(qint32 pageIdx, QUuid elementId) const;
+    Page* getPage(qint32 pageIdx) const;
     void removePage(QUuid pendingOpId, qint32 pageIdx);
-
-    void initialize();
 
 signals:
     void sendAddPageResponse(const AddPageResponse& response);

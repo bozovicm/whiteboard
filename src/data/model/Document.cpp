@@ -48,15 +48,22 @@ std::optional<DrawableElement> Document::getElement(qint32 pageIdx, QUuid elemen
     return _pages[pageIdx]->getElement(elementId);
 }
 void Document::addPage(QUuid requestId, Page* page) {
-    _pages.push_back(page);
+    _pages.insert(page->id(), page);
     AddPageResponse response(requestId, page->id(), true);
     emit sendAddPageResponse(response);
 }
-void Document::removePage(QUuid pendingOpId, qint32 pageIdx) {
-    /** todo */
+Page* Document::getPage(qint32 pageIdx) const {
+    // if (pageIdx < 0 || pageIdx > _pages.size())
+        /* TODO */
+    // else
+    return _pages[pageIdx];
 }
-void Document::initialize() {
-    Page* page = new Page();
-    page->id(0);
-    _pages.append(page);
+void Document::removePage(QUuid pendingOpId, qint32 pageIdx) {
+    RemovePageResponse response(pendingOpId, pageIdx, true);
+    if (_pages.size() - 1 < 0)
+        response.valid(false);
+    else
+        _pages.removeAt(pageIdx);
+
+    emit sendRemovePageResponse(response);
 }
