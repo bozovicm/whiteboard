@@ -10,7 +10,7 @@
 #include "AddItemRequestModel.hpp"
 #include "AddPageRequestModel.hpp"
 #include "RemoveItemRequestModel.hpp"
-
+#include "RemovePageRequestModel.hpp"
 
 class AddItemRequestModel;
 class AddPageRequestModel;
@@ -33,4 +33,5 @@ public:
     void addElement(const Request<AddItemRequestModel>& request);
     void removeElement(const Request<RemoveItemRequestModel>& request);
     void addPage(const Request<AddPageRequestModel>& request);
+    void removePage(const Request<RemovePageRequestModel>& request);
 };

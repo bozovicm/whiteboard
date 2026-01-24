@@ -14,3 +14,7 @@ void Controller::removeElement(const Request<RemoveItemRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.removeElement(request);
 }
+void Controller::removePage(const Request<RemovePageRequestModel>& request) {
+    auto& backend = BackendManager::instance()->backend();
+    backend.removePage(request);
+}
