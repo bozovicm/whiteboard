@@ -4,7 +4,7 @@
 #include "Controller.hpp"
 #include "Request.hpp"
 #include <QGraphicsSceneMouseEvent>
-
+#include "ToolManager.hpp"
 
 void RectangleTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
@@ -15,6 +15,9 @@ void RectangleTool::onMousePress(
 
     _draft = std::make_unique<RectangleDraft>(_startPos);
     _item = new RectangleItem(_draft->data());
+
+    auto manager = ToolManager::instance();
+    _draft->setStyle(manager->lineColor(), manager->lineThickness());
 
     scene->addOperation(
         new AddItemOperation(_pendingOpId, scene->pageIdx(), _item)
