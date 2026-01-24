@@ -6,7 +6,7 @@
 #include "RectangleItem.hpp"
 #include "ImageItem.hpp"
 //#include "TextItem.hpp"
-#include "LineItem.hpp"
+//#include "LineItem.hpp"
 
 
 class DrawableFactory {
@@ -27,7 +27,7 @@ public:
             }
             else if constexpr (std::is_same_v<ElementDataType, LineData>) {
                 //return new LineItem(data);
-                return nullptr;
+                return nullptr; // dok se ne namesti
             }
 
 
