@@ -20,12 +20,12 @@ struct StrokeData {
  * @brief The RectangleData class
  * podaci neophodni za pravljenje RectangleItem
  */
-struct RectangleData {
-    QRectF rect;
-    QColor strokeColor;
-    QColor fillColor;
-    qreal strokeThickness;
-};
+// struct RectangleData {
+//     QRectF rect;
+//     QColor strokeColor;
+//     QColor fillColor;
+//     qreal strokeThickness;
+// };
 
 
 struct ImageData {
@@ -40,6 +40,12 @@ struct TextData {
     QColor color;     // boja teksta
 };
 
+struct RectangleData {
+    QRectF rect;
+    QColor strokeColor = Qt::black;
+    QColor fillColor = Qt::transparent;
+    qreal strokeWidth = 2.0;
+};
 
 /**
  * std::variant je neka c++-ova pametna unija.
