@@ -5,6 +5,7 @@
 class QToolButton;
 class QColorDialog;
 class QSpinBox;
+class QSlider;
 
 class Toolbar : public QWidget {
     Q_OBJECT
@@ -25,7 +26,7 @@ private:
     QToolButton* _strokeButton;
     //QToolButton* _rectButton;
     QToolButton* _colorButton;
-    QSpinBox* _thicknessSpinBox;
+    QSlider* _thicknessSlider;
     QColorDialog* _colorDialog;
     QToolButton* _imageButton;
     QToolButton* _eraserButton;
