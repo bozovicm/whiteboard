@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QString>
 #include <QObject>
 #include <QGraphicsScene>
 
@@ -11,4 +12,12 @@ public:
 
     void exportPdf(QGraphicsScene* scene);
     void exportSvg(QGraphicsScene* scene);
+
+    // Export scene to PDF
+    static void exportToPdf(QGraphicsScene* scene, const QString& filePath);
+
+    // Export scene to SVG
+    static void exportToSvg(QGraphicsScene* scene, const QString& filePath);
+
+
 };

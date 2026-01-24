@@ -7,6 +7,8 @@
 #include <QToolButton>    // Eraser
 #include "EraserTool.hpp" // Eraser
 #include "Export.hpp"// Export
+#include <QToolBar>
+#include "toolbar/ToolBarView.hpp"
 
 
 
@@ -29,6 +31,9 @@ private:
     Ui::MainWindow *ui;
     View* _view;
     PageScene* _scene;
+    Toolbar* _toolbar = nullptr;
+    QToolBar* _toolbarBar = nullptr;
+    void createToolbarToggleButton();
     EraserTool* _eraserTool; //Dodato Eraser
     QToolButton* _eraseButton; //Dodato Eraser
     Export* _export; //Eksport

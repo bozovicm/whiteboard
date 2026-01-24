@@ -4,13 +4,15 @@
 #include "Request.hpp"
 #include "AddItemOperation.hpp"
 #include "AddItemRequestModel.hpp"
+#include "ToolManager.hpp"
 
 
 void StrokeTool::onMousePress(
     QGraphicsSceneMouseEvent *event,
     PageScene *scene) {
     _pendingOpId = QUuid::createUuid(); //svaki stoke svoj id
-    _draft = std::make_unique<StrokeDraft>(Qt::black, 2.0); // DEFAULT, TODO: UZMI OD TOOLA
+    auto manager = ToolManager::instance();
+    _draft = std::make_unique<StrokeDraft>(manager->lineColor(), manager->lineThickness()); // fixed
     _draft->update(event->scenePos());
     _item = new StrokeItem(_draft->data());
     AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);

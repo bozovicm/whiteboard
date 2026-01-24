@@ -1,0 +1,18 @@
+#include "RectangleDraft.hpp"
+
+RectangleDraft::RectangleDraft(const QPointF& startPos) {
+    _data.rect = QRectF(startPos, QSizeF(1, 1));
+}
+
+void RectangleDraft::updateRect(const QRectF& rect) {
+    _data.rect = rect;
+}
+
+DrawableElement RectangleDraft::toElement() const {
+    return DrawableElement{ _data };
+}
+
+void RectangleDraft::update(const QPointF& scenePos) {
+    QRectF newRect(_data.rect.topLeft(), scenePos);
+    _data.rect = newRect.normalized();
+}
