@@ -8,10 +8,15 @@
 #include "ToolManager.hpp"
 #include "StrokeTool.hpp"
 #include "RectangleTool.hpp"
+#include "ImageTool.hpp"
+#include "EraserTool.hpp"
+//#include "LineTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
-      _colorButton(nullptr), _thicknessSpinBox(nullptr), _colorDialog(nullptr) {
+      _colorButton(nullptr), _thicknessSpinBox(nullptr), _colorDialog(nullptr),
+      _imageButton(nullptr), _eraserButton(nullptr), // _lineButton(nullptr),
+      {
     auto layout = new QVBoxLayout(this);
 
     _strokeButton = new QToolButton(this);
@@ -22,6 +27,14 @@ Toolbar::Toolbar(QWidget* parent)
     _rectButton->setText("Rectangle");
     _rectButton->setCheckable(true);
     
+    _imageButton = new QToolButton(this);
+    _imageButton->setText("Image");
+    _imageButton->setCheckable(true);
+
+    _eraserButton = new QToolButton(this);
+    _eraserButton->setText("Eraser");
+    _eraserButton->setCheckable(true);
+
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
     group->addButton(_strokeButton);
@@ -29,6 +42,8 @@ Toolbar::Toolbar(QWidget* parent)
 
     layout->addWidget(_strokeButton);
     layout->addWidget(_rectButton);
+    layout->addWidget(_imageButton);
+    layout->addWidget(_eraserButton);
 
     layout->addSpacing(12);
 
@@ -53,6 +68,9 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &Toolbar::updateThickness);
+    connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
+    connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
+    //connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
     
     _strokeButton->setChecked(true);
     selectStroke();
@@ -69,6 +87,16 @@ void Toolbar::selectStroke() {
 void Toolbar::selectRectangle() {
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
+}
+
+void Toolbar::selectImage() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new ImageTool());
+}
+
+void Toolbar::selectEraser() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new EraserTool());
 }
 
 void Toolbar::chooseColor() {

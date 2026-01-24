@@ -17,6 +17,9 @@ private slots:
     void selectRectangle();
     void chooseColor();
     void updateThickness(int value);
+    void selectImage();
+    void selectEraser();
+    //void selectLine();
 
 private:
     QToolButton* _strokeButton;
@@ -24,6 +27,9 @@ private:
     QToolButton* _colorButton;
     QSpinBox* _thicknessSpinBox;
     QColorDialog* _colorDialog;
+    QToolButton* _imageButton;
+    QToolButton* _eraserButton;
+    //QToolButton* _lineButton;
 
     void updateColorButtonStyle();
 };
