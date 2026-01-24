@@ -3,16 +3,29 @@
 #include "Document.hpp"
 #include "UiManager.hpp"
 #include "AddPageOperation.hpp"
+#include "AddPageRequestModel.hpp"
+#include "RemovePageRequestModel.hpp"
+#include "RemovePageOperation.hpp"
 #include <QImage>//export
 #include <QPainter>//export
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
-    PageScene* scene = new PageScene(UiManager::instance()->defaultSize, UiManager::instance()->defaultTheme, _currentPageIdx, this);
-    _pageScenes.push_back(scene);
-    setScene(scene);
-    centerOn(scene->pageRect().center());
+    PageScene* scene = new PageScene(
+        UiManager::instance()->defaultSize,
+        UiManager::instance()->defaultTheme,
+        _currentPageIdx, this);
     scale(3.5*_zoomStep, 3.5*_zoomStep);
+
+    _controller = new Controller();
+
+    auto pendingOpId = QUuid::createUuid();
+    AddPageOperation* op = new AddPageOperation(pendingOpId, scene);
+    addOperation(op);
+
+    AddPageRequestModel requestModel(scene->pageIdx(), scene->size(), scene->theme());
+    Request<AddPageRequestModel> request(pendingOpId, requestModel);
+    _controller->addPage(request);
 
     connect(
         Document::instance(), &Document::sendAddPageResponse,
@@ -23,8 +36,7 @@ View::View(QWidget *parent)
 
     setDragMode(QGraphicsView::NoDrag);
     setMouseTracking(true);
-    setRenderHint(
-        QPainter::Antialiasing);
+    setRenderHint(QPainter::Antialiasing);
     // setAlignment(Qt::AlignCenter);
     // setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     // setResizeAnchor(QGraphicsView::AnchorViewCenter);
@@ -33,6 +45,8 @@ View::View(QWidget *parent)
     // setDragMode(QGraphicsView::NoDrag);
 }
 View::~View() {
+    delete _controller;
+    /* TODO: delete all page scenes */
     disconnect(
         Document::instance(), &Document::sendAddPageResponse,
         this, &View::receiveAddPageResponse);
@@ -47,7 +61,7 @@ View::~View() {
 qint32 View::currentPageIdx() const {
     return _currentPageIdx;
 }
-void View::currentPageIdx(qint32 pageIdx) {
+void View::setCurrentPage(qint32 pageIdx) {
     _currentPageIdx = pageIdx;
     setScene(_pageScenes[_currentPageIdx]);
     centerOn(currentPageScene()->pageRect().center());
@@ -57,21 +71,75 @@ PageScene* View::currentPageScene() {
 }
 void View::nextPage() {
     if (_currentPageIdx + 1 < _pageScenes.size()) {
-        setScene(_pageScenes[++_currentPageIdx]);
-        centerOn(currentPageScene()->pageRect().center());
+        setCurrentPage(_currentPageIdx + 1);
     }
 }
 void View::previousPage() {
     if (_currentPageIdx - 1 >= 0) {
-        setScene(_pageScenes[--_currentPageIdx]);
-        centerOn(currentPageScene()->pageRect().center());
+        setCurrentPage(_currentPageIdx - 1);
     }
 }
-void View::receiveAddPageResponse(const AddPageResponse& response) {
 
+void View::addPage(PageScene* page) {
+    if (_pageScenes.empty())
+        _pageScenes.push_back(page);
+    else
+        _pageScenes.insert(page->pageIdx(), page);
+}
+void View::removePage(qint32 pageIdx) {
+    _pageScenes.removeAt(pageIdx);
+}
+
+void View::receiveAddPageRequest() {
+    PageScene* scene = new PageScene(
+        UiManager::instance()->defaultSize,
+        UiManager::instance()->defaultTheme,
+        _currentPageIdx+1, this);
+
+    auto pendingOpId = QUuid::createUuid();
+    AddPageOperation* op = new AddPageOperation(pendingOpId, scene);
+    addOperation(op);
+
+    AddPageRequestModel requestModel(scene->pageIdx(), scene->size(), scene->theme());
+    Request<AddPageRequestModel> request(pendingOpId, requestModel);
+    _controller->addPage(request);
+}
+
+void View::receiveRemovePageRequest() {
+    auto pendingOpId = QUuid::createUuid();
+    RemovePageOperation* op = new RemovePageOperation(pendingOpId, _pageScenes[_currentPageIdx]);
+    addOperation(op);
+
+    RemovePageRequestModel requestModel(_currentPageIdx);
+    Request<RemovePageRequestModel> request(pendingOpId, requestModel);
+    _controller->removePage(request);
+}
+
+void View::receiveAddPageResponse(const AddPageResponse& response) {
+    if (response.pendingOpId() != QUuid()) {
+        Operation<View>* operation = _stash[response.pendingOpId()];
+        if (!response.valid())
+            operation->rollback(this);
+
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+    }
+    else {
+        /* TODO */
+    }
 }
 void View::receiveRemovePageResponse(const RemovePageResponse& response) {
+    if (response.pendingOpId() != QUuid()) {
+        Operation<View>* operation = _stash[response.pendingOpId()];
+        if (!response.valid())
+            operation->rollback(this);
 
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+    }
+    else {
+        /* TODO */
+    }
 }
 void View::resizeEvent(QResizeEvent* event) {
     QGraphicsView::resizeEvent(event);
@@ -125,4 +193,19 @@ void View::drawBackground(QPainter *painter, const QRectF &rect) {
     setBackgroundBrush(currentPageScene()->theme().backgroundColor);
     QGraphicsView::drawBackground(painter, rect);
     painter->fillRect(currentPageScene()->pageRect(), currentPageScene()->theme().pageColor);
+}
+
+const QVector<PageScene *>& View::pages() {
+    return _pageScenes;
+}
+
+void View::addOperation(Operation<View>* op) {
+    _stash.insert(op->id, op);
+    op->commit(this);
+}
+Operation<View>* View::getOperation(QUuid pendingOpId) const {
+    if (_stash.find(pendingOpId) != _stash.end())
+        return _stash[pendingOpId];
+    else
+        return nullptr;
 }

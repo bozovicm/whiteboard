@@ -16,23 +16,33 @@ class View: public QGraphicsView {
     Q_OBJECT
 private:
     qint32 _currentPageIdx;
+    QVector<PageScene *> _pageScenes;
 
     qreal _currentZoom = 3.;
     const qreal _zoomStep = 1.15;
     const qreal _minZoom = 1.;
     const qreal _maxZoom = 8.;
 
+    QHash<QUuid, Operation<View> *> _stash;
+
+    Controller* _controller;
+
 public:
-    // temp
-    QVector<PageScene *> _pageScenes;
     explicit View(QWidget* parent = nullptr);
     ~View();
 
+    const QVector<PageScene *>& pages();
+
     qint32 currentPageIdx() const;
-    void currentPageIdx(qint32 pageIdx);
+    void setCurrentPage(qint32 pageIdx);
     PageScene* currentPageScene();
     void nextPage();
     void previousPage();
+    void addPage(PageScene* page);
+    void removePage(qint32 pageIdx);
+
+    void addOperation(Operation<View>* op);
+    Operation<View>* getOperation(QUuid pendingOpId) const;
 
     void exportCurrentPageAsImage(const QString& filePath);//export
 
@@ -42,6 +52,9 @@ protected:
     void drawBackground(QPainter* painter, const QRectF& rect) override;
 
 public slots:
+    void receiveAddPageRequest();
+    void receiveRemovePageRequest();
+
     void receiveAddPageResponse(const AddPageResponse& response);
     void receiveRemovePageResponse(const RemovePageResponse& response);
 };
