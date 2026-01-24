@@ -5,6 +5,7 @@
 #include "DrawableData.hpp"
 #include <QRectF>
 #include <QString>
+#include <QPixmap>
 
 class ImageDraft final : public DrawableDraft {
 public:
@@ -17,4 +18,6 @@ public:
 
 private:
     ImageData _data;
+    QPixmap _pixmap;
+    qreal _aspectRatio = 1.0;
 };

@@ -20,12 +20,12 @@ struct StrokeData {
  * @brief The RectangleData class
  * podaci neophodni za pravljenje RectangleItem
  */
-struct RectangleData {
-    QRectF rect;
-    QColor strokeColor;
-    QColor fillColor;
-    qreal strokeThickness;
-};
+// struct RectangleData {
+//     QRectF rect;
+//     QColor strokeColor;
+//     QColor fillColor;
+//     qreal strokeThickness;
+// };
 
 
 struct ImageData {
@@ -43,6 +43,16 @@ struct ImageData {
 struct LineData {
     int dummy = 0; // samo da radi program dok se ne implementira TODO TODO TODO 
 };
+
+
+struct RectangleData {
+    QRectF rect;
+    QColor strokeColor = Qt::black;
+    QColor fillColor = Qt::transparent;
+    qreal strokeWidth = 2.0;
+};
+
+
 /**
  * std::variant je neka c++-ova pametna unija.
  * DrawableData je samo ime za tu uniju, i to samo da bi
