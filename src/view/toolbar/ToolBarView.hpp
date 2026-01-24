@@ -14,7 +14,7 @@ public:
 
 private slots:
     void selectStroke();
-    void selectRectangle();
+    //void selectRectangle();
     void chooseColor();
     void updateThickness(int value);
     void selectImage();
@@ -23,7 +23,7 @@ private slots:
 
 private:
     QToolButton* _strokeButton;
-    QToolButton* _rectButton;
+    //QToolButton* _rectButton;
     QToolButton* _colorButton;
     QSpinBox* _thicknessSpinBox;
     QColorDialog* _colorDialog;

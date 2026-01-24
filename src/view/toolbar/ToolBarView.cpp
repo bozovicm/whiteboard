@@ -13,9 +13,9 @@
 //#include "LineTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
-    : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
+    : QWidget(parent), _strokeButton(nullptr),/* _rectButton(nullptr),*/
       _colorButton(nullptr), _thicknessSpinBox(nullptr), _colorDialog(nullptr),
-      _imageButton(nullptr), _eraserButton(nullptr), // _lineButton(nullptr),
+      _imageButton(nullptr), _eraserButton(nullptr) // _lineButton(nullptr),
       {
     auto layout = new QVBoxLayout(this);
 
@@ -23,9 +23,9 @@ Toolbar::Toolbar(QWidget* parent)
     _strokeButton->setText("Stroke");
     _strokeButton->setCheckable(true);
     
-    _rectButton = new QToolButton(this);
-    _rectButton->setText("Rectangle");
-    _rectButton->setCheckable(true);
+    //_rectButton = new QToolButton(this);
+    //_rectButton->setText("Rectangle");
+    //_rectButton->setCheckable(true);
     
     _imageButton = new QToolButton(this);
     _imageButton->setText("Image");
@@ -38,10 +38,12 @@ Toolbar::Toolbar(QWidget* parent)
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
     group->addButton(_strokeButton);
-    group->addButton(_rectButton);
+    //group->addButton(_rectButton);
+    group->addButton(_imageButton);
+    group->addButton(_eraserButton);
 
     layout->addWidget(_strokeButton);
-    layout->addWidget(_rectButton);
+    //layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
     layout->addWidget(_eraserButton);
 
@@ -65,7 +67,7 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addStretch();
 
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
-    connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
+    //connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &Toolbar::updateThickness);
     connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
@@ -84,10 +86,10 @@ void Toolbar::selectStroke() {
     manager->activeTool(new StrokeTool());
 }
 
-void Toolbar::selectRectangle() {
+/*void Toolbar::selectRectangle() {
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
-}
+}*/
 
 void Toolbar::selectImage() {
     auto manager = ToolManager::instance();
