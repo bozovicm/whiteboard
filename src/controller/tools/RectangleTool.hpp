@@ -7,6 +7,7 @@
 
 class RectangleTool final : public Tool {
 public:
+    ~RectangleTool() override=default;
     void onMousePress(QGraphicsSceneMouseEvent*, PageScene*) override;
     void onMouseMove(QGraphicsSceneMouseEvent*, PageScene*) override;
     void onMouseRelease(QGraphicsSceneMouseEvent*, PageScene*) override;

@@ -6,13 +6,11 @@
 class RectangleDraft final : public DrawableDraft {
 public:
     RectangleDraft(const QPointF& startPos);
-
-    void updateRect(const QRectF& rect);   // već postoji
-    DrawableElement toElement() const override;
-
-    const RectangleData& data() const { return _data; }
-
     void update(const QPointF& scenePos) override;
+    const RectangleData& data() const { return _data; }
+    DrawableElement toElement() const override;
+    void updateRect(const QRectF& rect);
+
 
 private:
     RectangleData _data;

@@ -5,6 +5,7 @@
 #include "Request.hpp"
 #include <QGraphicsSceneMouseEvent>
 
+
 void RectangleTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene) {
