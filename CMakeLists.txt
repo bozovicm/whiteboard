@@ -59,8 +59,8 @@ set(VIEW_SOURCES
     src/view/operations/RemoveItemOperation.hpp
     src/view/operations/AddPageOperation.hpp
 
-    src/view/Exporter.cpp
-    src/view/Exporter.hpp
+   # src/view/Exporter.cpp
+   #  src/view/Exporter.hpp
 
 )
 
@@ -108,11 +108,12 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
         src/controller/tools/EraserTool.hpp src/controller/tools/EraserTool.cpp
-        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
+
         src/view/CursorFactory.hpp src/view/CursorFactory.cpp
-        src/view/Exporter.hpp src/view/Exporter.cpp
+       # src/view/Exporter.hpp src/view/Exporter.cpp
         src/data/model/drawables/items/ImageItem.hpp src/data/model/drawables/items/ImageItem.cpp
         src/controller/tools/ImageTool.hpp src/controller/tools/ImageTool.cpp
+        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
 
     )
 # Define target properties for Android with Qt 6 as:
