@@ -27,6 +27,9 @@ public:
     bool valid() const {
         return _valid;
     }
+    void valid(bool value) {
+        _valid = value;
+    }
     qint32 pageIdx() const {
         return _pageIdx;
     }
