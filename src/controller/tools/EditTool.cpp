@@ -197,7 +197,7 @@ DrawableData EditTool::changeDrawableDataWidth(const DrawableData& data, const q
         }
         else if constexpr (std::is_same_v<T, RectangleData>) {
             RectangleData newData = arg;
-            //newData.thickness = width;
+            newData.strokeWidth = width;
             return newData;
         }
         else if constexpr (std::is_same_v<T, LineData>) {

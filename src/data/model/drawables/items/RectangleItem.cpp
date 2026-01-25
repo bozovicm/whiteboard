@@ -25,8 +25,19 @@ DrawableData RectangleItem::getData() const {
 
 void RectangleItem::paint(
     QPainter* painter,
-    const QStyleOptionGraphicsItem*,
+    const QStyleOptionGraphicsItem* option,
     QWidget*) {
+
+    if (option->state & QStyle::State_Selected) {
+        QPen penSelect;
+
+        penSelect.setStyle(Qt::DashLine);
+        penSelect.setColor(Qt::blue);
+        penSelect.setWidthF(2);
+        //painter->setPen(penSelect);
+        painter->drawRect(boundingRect());
+    }
+
 
     QPen pen(_data.strokeColor);
     pen.setWidthF(_data.strokeWidth);
