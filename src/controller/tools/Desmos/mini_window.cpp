@@ -10,13 +10,15 @@ MiniWindow::MiniWindow(QWidget* parent, QString tekst_prozora,int prozor_width ,
     setAttribute(Qt::WA_StyledBackground, true);
 
     setStyleSheet(R"(
+    MiniWindow {
         background-color: #1e1e1e;
-        border: 2px solid #555;
-        border-radius: 6px;
-    )");
+        border: 3px solid #555;
+        border-radius: 4px;
+    }
+)");
 
     label = new QLabel(tekst_prozora, this);
-    label->move(12, 6);
+    label->move(12, 0);
     label->setStyleSheet("color: white; font-weight: bold;");
 
     // Podesava estatiku butona

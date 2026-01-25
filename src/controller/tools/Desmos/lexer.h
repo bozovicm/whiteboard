@@ -17,6 +17,7 @@ public:
 };
 
 std::string tokenTypeToString(TokenType t);
+std::string nonTerminalToString(NonTerminal nt);
 
 
 #endif // LEXER_H

@@ -4,6 +4,7 @@
 #include "token.h"
 #include "string"
 #include "stdio.h"
+#include"iostream"
 lexer::lexer() {
         _tokeni_fiksne_velicine = {{
         {TokenType::SIN, "sin"},
@@ -75,6 +76,10 @@ void lexer::numberMatch(const std::string & trenutna_rec,bool & stillPossible,to
 
     }
     stillPossible = true;
+
+    std::setlocale(LC_ALL, "C");
+    std::cout << "\n";
+    std::cout<<  std::stof(trenutna_rec) <<std::endl;
     bestMatch = token(TokenType::NUMBER,std::stof(trenutna_rec));
 }
 
@@ -132,6 +137,7 @@ std::vector<token> lexer::tokenizeString(const std::string& text)
 }
 
 
+
 std::string tokenTypeToString(TokenType t) {
     switch(t) {
     case TokenType::SIN: return "SIN";
@@ -159,5 +165,28 @@ std::string tokenTypeToString(TokenType t) {
     default: return "UNKNOWN";
     }
 }
+
+std::string nonTerminalToString(NonTerminal nt)
+{
+    switch (nt)
+    {
+    case NonTerminal::S:          return "S";
+
+    case NonTerminal::EQ_PRIME:         return "EQ'";
+
+    case NonTerminal::E:          return "E";
+    case NonTerminal::E_PRIME:    return "E'";
+
+    case NonTerminal::T:          return "T";
+    case NonTerminal::T_PRIME:    return "T'";
+
+    case NonTerminal::F:          return "F";
+
+    case NonTerminal::FUNC:       return "FUNC";
+
+    default:                      return "UNKNOWN_NONTERMINAL";
+    }
+}
+
 
 

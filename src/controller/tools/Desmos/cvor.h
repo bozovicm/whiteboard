@@ -17,9 +17,14 @@ public:
 
     std::vector<Cvor*> deca;
 
+    float vrednost;
     // terminal constructor
     Cvor(token t)
-        : tip_cvora(TIP_CVORA::TERMINAL), Terminal(t) {}
+        : tip_cvora(TIP_CVORA::TERMINAL), Terminal(t)
+    {
+        if (t.tip == TokenType::NUMBER)
+            vrednost = t.vrednost;
+    }
 
     // non-terminal constructor
     Cvor(NonTerminal nt)

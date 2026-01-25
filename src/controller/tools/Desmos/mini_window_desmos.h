@@ -5,6 +5,8 @@
 #include <QLineEdit>
 #include <QGraphicsView>
 #include <QGraphicsScene>
+#include "desmos_function_box.h"
+#include "desmos_qgraphics_view.h"
 // gotovo
 class DesmosWindow : public MiniWindow
 {
@@ -12,14 +14,14 @@ class DesmosWindow : public MiniWindow
 
 public:
     explicit DesmosWindow(QWidget* parent = nullptr,const QString tekst_prozora = "");
-
-private slots:
-    void onFormulaEntered(); // kad se pritisne enter se pozove
+    void redrawFunctions();
 
 private:
     QLineEdit* _input;          // input onaj formula
-    QGraphicsView* _view;       // qgraphicsview
+    GraphView* _view;       // qgraphicsview
     QGraphicsScene* _scene;     // scena glavna
+    QVector<desmos_function_box*> Vektor_function_boxeva;
+
 };
 
 #endif // DESMOS_WINDOW_H
