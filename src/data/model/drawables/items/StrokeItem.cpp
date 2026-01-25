@@ -88,24 +88,10 @@ void StrokeItem::paint(
     QPainter *painter,
     const QStyleOptionGraphicsItem *option,
     QWidget *widget) {
-        Q_UNUSED(option)
-        Q_UNUSED(widget)
-        
-        QPen pen(_data.color, _data.thickness);
-        pen.setCapStyle(Qt::RoundCap);
-        pen.setJoinStyle(Qt::RoundJoin);
+    Q_UNUSED(option)
+    Q_UNUSED(widget)
 
-<<<<<<< HEAD
-    if (option->state & QStyle::State_Selected) {
-        QPen penSelect;
-
-        penSelect.setStyle(Qt::DashLine);
-        penSelect.setColor(Qt::blue);
-        penSelect.setWidthF(2);
-        //painter->setPen(penSelect);
-        painter->drawRect(boundingRect());
-    }
-
+    QPen pen(_data.color, _data.thickness);
     pen.setCapStyle(Qt::RoundCap);
     pen.setJoinStyle(Qt::RoundJoin);
 
@@ -113,12 +99,6 @@ void StrokeItem::paint(
     painter->setPen(pen);
     painter->drawPath(_path);
 }
-=======
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        painter->setPen(pen);
-        painter->drawPath(_path);
-    }
->>>>>>> toolbar
 
 DrawableData StrokeItem::getData()const{
     return _data;
