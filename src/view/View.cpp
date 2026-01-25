@@ -26,7 +26,7 @@ View::View(QWidget *parent)
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setDragMode(QGraphicsView::NoDrag);
     //setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
-    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+    //setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 }
 View::~View() {
     disconnect(

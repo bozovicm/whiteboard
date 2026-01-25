@@ -18,7 +18,7 @@
 #include "LineTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
-    : QWidget(parent), _strokeButton(nullptr),/* _rectButton(nullptr),*/
+    : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
       _imageButton(nullptr), _eraserButton(nullptr) // _lineButton(nullptr),
 {
@@ -80,6 +80,10 @@ Toolbar::Toolbar(QWidget* parent)
     //_rectButton = new QToolButton(this);
     //_rectButton->setText("Rectangle");
     //_rectButton->setCheckable(true);
+    _rectButton = new QToolButton(this);
+    _rectButton->setText("Rectangle");
+    _rectButton->setCheckable(true);
+
 
     _imageButton = new QToolButton(this);
     _imageButton->setText("Image");
@@ -117,8 +121,10 @@ Toolbar::Toolbar(QWidget* parent)
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
     group->addButton(_strokeButton);
+
     group->addButton(_lineButton);
     //group->addButton(_rectButton);
+    group->addButton(_rectButton);
     group->addButton(_imageButton);
     group->addButton(_eraserButton);
     group->addButton(_selectButton);
@@ -129,8 +135,10 @@ Toolbar::Toolbar(QWidget* parent)
 
 
     layout->addWidget(_strokeButton);
+
     layout->addWidget(_lineButton);
     //layout->addWidget(_rectButton);
+    layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
     layout->addWidget(_eraserButton);
     layout->addWidget(_selectButton);
@@ -162,6 +170,7 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
     connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
     //connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
+    connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
     connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
@@ -186,10 +195,10 @@ void Toolbar::selectStroke() {
     manager->activeTool(new StrokeTool());
 }
 
-/*void Toolbar::selectRectangle() {
+void Toolbar::selectRectangle() {
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
-}*/
+}
 
 void Toolbar::selectImage() {
     QString filePath = QFileDialog::getOpenFileName(this, "Select Image", "", "Image Files (*.png *.jpg *.jpeg *.bmp *.svg)");

@@ -16,3 +16,8 @@ void RectangleDraft::update(const QPointF& scenePos) {
     QRectF newRect(_data.rect.topLeft(), scenePos);
     _data.rect = newRect.normalized();
 }
+
+void RectangleDraft::setStyle(const QColor& color, qreal thickness) {
+    _data.strokeColor = color;
+    _data.strokeWidth = thickness;
+} // boja i debljina ivice
