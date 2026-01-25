@@ -6,17 +6,20 @@
 #include <QFileDialog>
 #include <QSpinBox>
 #include <QLabel>
+#include <QGridLayout>
 #include "ToolManager.hpp"
 #include "StrokeTool.hpp"
 #include "RectangleTool.hpp"
 #include "ImageTool.hpp"
 #include "EraserTool.hpp"
+#include "MarkerTool.hpp"
 //#include "LineTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
-      _imageButton(nullptr), _eraserButton(nullptr) // _lineButton(nullptr),
+      _imageButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
+      _colorButtons() // _lineButton(nullptr),
 {
     this->setFixedWidth(70);
     this->setStyleSheet(
@@ -26,12 +29,12 @@ Toolbar::Toolbar(QWidget* parent)
         "}"
         "QLabel { "
         "   color: #555555; "
-        "   font-size: 9px; "
+        "   font-size: 10px; "
         "   font-weight: bold; "
         "   letter-spacing: 1px; "
         "}"
         "QToolButton { "
-        "   background-color: #1e1e1e; "
+        "   background-color: #013944; "
         "   color: #e0e0e0; "
         "   border: none; "
         "   border-radius: 40px; "
@@ -68,6 +71,10 @@ Toolbar::Toolbar(QWidget* parent)
     _strokeButton = new QToolButton(this);
     _strokeButton->setText("Stroke");
     _strokeButton->setCheckable(true);
+    
+    _markerButton = new QToolButton(this);
+    _markerButton->setText("Marker");
+    _markerButton->setCheckable(true);
 
     _rectButton = new QToolButton(this);
     _rectButton->setText("Rectangle");
@@ -84,16 +91,29 @@ Toolbar::Toolbar(QWidget* parent)
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
     group->addButton(_strokeButton);
+    group->addButton(_markerButton);
     group->addButton(_rectButton);
     group->addButton(_imageButton);
     group->addButton(_eraserButton);
 
     layout->addWidget(_strokeButton);
+    layout->addWidget(_markerButton);
     layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
     layout->addWidget(_eraserButton);
 
     layout->addSpacing(12);
+
+    layout->addWidget(new QLabel(tr("Palette"), this));
+    auto paletteGrid = new QGridLayout();
+    paletteGrid->setSpacing(4);
+    for (int i = 0; i < 6; ++i) {
+        auto btn = new QToolButton(this);
+        btn->setFixedSize(24, 24);
+        _colorButtons.append(btn);
+        paletteGrid->addWidget(btn, i / 2, i % 2);
+    }
+    layout->addLayout(paletteGrid);
 
     layout->addWidget(new QLabel(tr("Color:"), this));
     _colorButton = new QToolButton(this);
@@ -114,6 +134,7 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addStretch();
 
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
+    connect(_markerButton, &QToolButton::clicked, this, &Toolbar::selectMarker);
     connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
@@ -132,11 +153,27 @@ Toolbar::~Toolbar() {
 void Toolbar::selectStroke() {
     auto manager = ToolManager::instance();
     manager->activeTool(new StrokeTool());
+    updatePalette(false);
+}
+
+void Toolbar::selectMarker() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new MarkerTool());
+    
+    manager->lineThickness(15.0);
+    _thicknessSlider->setValue(20);
+
+    QColor yellowMarker("#f4f487");
+    yellowMarker.setAlpha(120); 
+    manager->lineColor(yellowMarker);
+    
+    updatePalette(true); 
 }
 
 void Toolbar::selectRectangle() {
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
+    updatePalette(false);
 }
 
 void Toolbar::selectImage() {
@@ -152,10 +189,12 @@ void Toolbar::selectImage() {
     imageTool->resetImagePlaced();
     auto manager = ToolManager::instance();
     manager->activeTool(imageTool);
+    updatePalette(false);
 }
 void Toolbar::selectEraser() {
     auto manager = ToolManager::instance();
     manager->activeTool(new EraserTool());
+    updatePalette(false);
 }
 
 void Toolbar::chooseColor() {
@@ -173,7 +212,52 @@ void Toolbar::updateThickness(int value) {
 void Toolbar::updateColorButtonStyle() {
     auto manager = ToolManager::instance();
     QColor color = manager->lineColor();
-    QString style = QString("background-color: rgb(%1, %2, %3);")
-                        .arg(color.red()).arg(color.green()).arg(color.blue());
+    QString style = QString("background-color: rgba(%1, %2, %3, %4); border-radius: 4px; border: 1px solid #333;")
+                        .arg(color.red()).arg(color.green()).arg(color.blue()).arg(color.alpha());
     _colorButton->setStyleSheet(style);
+}
+void Toolbar::updatePalette(bool isMarker) {
+    const QList<QString> normalColors = {"#000000", "#FF0000", "#056705", "#0000FF", "#FFA500", "#b208b2"};
+    const QList<QString> markerColors = {"#f4f487", "#76ff76", "#fa88fa", "#9cf5f5", "#f9d188", "#d1b0f2"};
+    
+    const auto& colors = isMarker ? markerColors : normalColors;
+
+    auto manager = ToolManager::instance();
+    QColor currentColor = manager->lineColor();
+
+    for (int i = 0; i < _colorButtons.size(); ++i) {
+        QString hex = colors[i];
+        auto btn = _colorButtons[i];
+        
+        bool isActive = (QColor(hex).name().toUpper() == currentColor.name().toUpper());
+        QString borderStyle = isActive ? "3px solid #57d4fa" : "1px solid #ffffff";
+
+        btn->setStyleSheet(QString(
+            "QToolButton {"
+            "   background-color: %1;"
+            "   border-radius: 12px;"
+            "   border: %2;"
+            "}"
+            "QToolButton:hover {"
+            "   border: 2px solid white;"
+            "}"
+        ).arg(hex, borderStyle));
+        
+        btn->disconnect();
+        connect(btn, &QToolButton::clicked, this, [this, hex, isMarker]() {
+            QColor c(hex);
+            auto manager = ToolManager::instance();
+        
+            if (isMarker) {
+                c.setAlpha(120);
+            } else {
+                c.setAlpha(255);
+            }
+            
+            manager->lineColor(c);
+            updateColorButtonStyle();
+            
+            updatePalette(isMarker); 
+        });
+    }
 }

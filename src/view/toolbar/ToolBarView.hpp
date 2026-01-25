@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QWidget>
+#include <QList>
 
 class QToolButton;
 class QColorDialog;
@@ -20,6 +21,8 @@ private slots:
     void updateThickness(int value);
     void selectImage();
     void selectEraser();
+    void selectMarker();
+    void updatePalette(bool isMarker);   
     //void selectLine();
 
 private:
@@ -30,7 +33,9 @@ private:
     QColorDialog* _colorDialog;
     QToolButton* _imageButton;
     QToolButton* _eraserButton;
-    //QToolButton* _lineButton;
+    QToolButton* _markerButton;        
+    QList<QToolButton*> _colorButtons; 
+
 
     void updateColorButtonStyle();
 };
