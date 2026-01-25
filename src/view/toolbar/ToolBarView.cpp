@@ -26,6 +26,7 @@ Toolbar::Toolbar(QWidget* parent)
       _colorButtons() // _lineButton(nullptr),
 {
     this->setFixedWidth(70);
+    this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
     this->setStyleSheet(
         "Toolbar { "
         "   background-color: #121212; "
@@ -41,8 +42,7 @@ Toolbar::Toolbar(QWidget* parent)
         "   background-color: #013944; "
         "   color: #e0e0e0; "
         "   border: none; "
-        "   border-radius: 40px; "
-        "   padding: 10px; "
+        "   border-radius: 25px; "
         "   font-size: 10px; "
         "   font-weight: bold; "
         "}"
@@ -84,13 +84,9 @@ Toolbar::Toolbar(QWidget* parent)
     _lineButton->setText("Line");
     _lineButton->setCheckable(true);
 
-    //_rectButton = new QToolButton(this);
-    //_rectButton->setText("Rectangle");
-    //_rectButton->setCheckable(true);
     _rectButton = new QToolButton(this);
     _rectButton->setText("Rectangle");
     _rectButton->setCheckable(true);
-
 
     _imageButton = new QToolButton(this);
     _imageButton->setText("Image");
@@ -130,7 +126,6 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_strokeButton);
 
     group->addButton(_lineButton);
-    //group->addButton(_rectButton);
     group->addButton(_markerButton);
     group->addButton(_rectButton);
     group->addButton(_imageButton);
@@ -143,6 +138,8 @@ Toolbar::Toolbar(QWidget* parent)
 
 
     layout->addWidget(_strokeButton);
+    layout->addWidget(_markerButton);
+    layout->addWidget(_lineButton);
     layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
     layout->addWidget(_eraserButton);
@@ -182,6 +179,7 @@ Toolbar::Toolbar(QWidget* parent)
 
     layout->addWidget(_thicknessSlider, 0, Qt::AlignHCenter);
     layout->addStretch();
+
 
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
     connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
