@@ -44,9 +44,6 @@ void StrokeItem::sync(const DrawableData& data){
 void StrokeItem::rebuildPath() {
     _path = QPainterPath();
 
-    if (!_data.points.isEmpty()) {
-        qDebug() << "First Point:" << _data.points[0];
-    }
 
     const auto &pts = _data.points;
     if (pts.isEmpty()) {
@@ -91,10 +88,14 @@ void StrokeItem::paint(
     QPainter *painter,
     const QStyleOptionGraphicsItem *option,
     QWidget *widget) {
-    Q_UNUSED(option)
-    Q_UNUSED(widget)
-    QPen pen(_data.color, _data.thickness);
+        Q_UNUSED(option)
+        Q_UNUSED(widget)
+        
+        QPen pen(_data.color, _data.thickness);
+        pen.setCapStyle(Qt::RoundCap);
+        pen.setJoinStyle(Qt::RoundJoin);
 
+<<<<<<< HEAD
     if (option->state & QStyle::State_Selected) {
         QPen penSelect;
 
@@ -112,6 +113,12 @@ void StrokeItem::paint(
     painter->setPen(pen);
     painter->drawPath(_path);
 }
+=======
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(pen);
+        painter->drawPath(_path);
+    }
+>>>>>>> toolbar
 
 DrawableData StrokeItem::getData()const{
     return _data;

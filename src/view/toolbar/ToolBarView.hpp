@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QWidget>
+#include <QList>
 
 class QToolButton;
 class QColorDialog;
@@ -24,12 +25,18 @@ private slots:
     void updateThickness(int value);
     void selectImage();
     void selectEraser();
+<<<<<<< HEAD
     void selectMove();
     void selectSelect();
     void selectResize();
     void editElementColor();
     void editElementThickness();
     void selectLine();
+=======
+    void selectMarker();
+    void updatePalette(bool isMarker);   
+    //void selectLine();
+>>>>>>> toolbar
 
 private:
     QToolButton* _strokeButton;
@@ -39,6 +46,7 @@ private:
     QColorDialog* _colorDialog;
     QToolButton* _imageButton;
     QToolButton* _eraserButton;
+<<<<<<< HEAD
     QToolButton* _moveButton;
     QToolButton* _resizeButton;
     QToolButton* _selectButton;
@@ -47,6 +55,11 @@ private:
 
 
     QToolButton* _lineButton;
+=======
+    QToolButton* _markerButton;        
+    QList<QToolButton*> _colorButtons; 
+
+>>>>>>> toolbar
 
     void updateColorButtonStyle();
 };
