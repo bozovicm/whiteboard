@@ -31,6 +31,7 @@ set(DATA_SOURCES
     ## drafts
     src/data/model/drawables/drafts/DrawableDraft.hpp
     src/data/model/drawables/drafts/StrokeDraft.hpp    src/data/model/drawables/drafts/StrokeDraft.cpp
+    src/data/model/drawables/drafts/MarkerDraft.hpp    src/data/model/drawables/drafts/MarkerDraft.cpp
     src/data/model/drawables/drafts/RectangleDraft.hpp src/data/model/drawables/drafts/RectangleDraft.cpp
     src/data/model/drawables/drafts/ImageDraft.hpp     src/data/model/drawables/drafts/ImageDraft.cpp
 
@@ -40,6 +41,7 @@ set(DATA_SOURCES
     ## items
     src/data/model/drawables/items/DrawableItem.hpp
     src/data/model/drawables/items/StrokeItem.hpp    src/data/model/drawables/items/StrokeItem.cpp
+    src/data/model/drawables/items/MarkerItem.hpp    src/data/model/drawables/items/MarkerItem.cpp
     src/data/model/drawables/items/RectangleItem.hpp src/data/model/drawables/items/RectangleItem.cpp
     src/data/model/drawables/items/ImageItem.hpp      src/data/model/drawables/items/ImageItem.cpp
     #src/data/model/drawables/items/TextItem.hpp       src/data/model/drawables/items/TextItem.cpp
@@ -77,6 +79,7 @@ set(CONTROLLER_SOURCES
     # tools
     src/controller/tools/Tool.hpp
     src/controller/tools/StrokeTool.hpp    src/controller/tools/StrokeTool.cpp
+    src/controller/tools/MarkerTool.hpp    src/controller/tools/MarkerTool.cpp
     src/controller/tools/RectangleTool.hpp src/controller/tools/RectangleTool.cpp
     src/controller/tools/ImageTool.hpp     src/controller/tools/ImageTool.cpp
     #src/controller/tools/TextTool.hpp      src/controller/tools/TextTool.cpp
