@@ -7,9 +7,7 @@
 #include "ToolManager.hpp"
 
 
-void StrokeTool::onMousePress(
-    QGraphicsSceneMouseEvent *event,
-    PageScene *scene) {
+void StrokeTool::onMousePress(QGraphicsSceneMouseEvent *event,PageScene *scene) {
     _pendingOpId = QUuid::createUuid(); //svaki stoke svoj id
     auto manager = ToolManager::instance();
     _draft = std::make_unique<StrokeDraft>(manager->lineColor(), manager->lineThickness()); // fixed
@@ -19,17 +17,13 @@ void StrokeTool::onMousePress(
     scene->addOperation(op);
 }
 
-void StrokeTool::onMouseMove(
-    QGraphicsSceneMouseEvent *event,
-    PageScene *scene) {
+void StrokeTool::onMouseMove(QGraphicsSceneMouseEvent *event,PageScene *scene) {
     if (!_draft || !_item) return;  // nije zapoceto crtanje
     _draft->update(event->scenePos()); // if ((dx * dx + dy * dy) < kvadrat)
     scene->getOperation(_pendingOpId)->update(_draft->data());
 }
 
-void StrokeTool::onMouseRelease(
-    QGraphicsSceneMouseEvent *event,
-    PageScene *scene) {
+void StrokeTool::onMouseRelease(QGraphicsSceneMouseEvent *event, PageScene *scene) {
     if (!_draft) return;
     AddItemRequestModel requestModel(scene->pageIdx(), _draft->toElement());
     Request<AddItemRequestModel> request(_pendingOpId, requestModel);
