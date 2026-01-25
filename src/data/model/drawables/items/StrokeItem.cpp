@@ -88,17 +88,17 @@ void StrokeItem::paint(
     QPainter *painter,
     const QStyleOptionGraphicsItem *option,
     QWidget *widget) {
-    Q_UNUSED(option)
-    Q_UNUSED(widget)
-    QPen pen(_data.color, _data.thickness);
+        Q_UNUSED(option)
+        Q_UNUSED(widget)
+        
+        QPen pen(_data.color, _data.thickness);
+        pen.setCapStyle(Qt::RoundCap);
+        pen.setJoinStyle(Qt::RoundJoin);
 
-    pen.setCapStyle(Qt::RoundCap);
-    pen.setJoinStyle(Qt::RoundJoin);
-
-    painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(pen);
-    painter->drawPath(_path);
-}
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(pen);
+        painter->drawPath(_path);
+    }
 
 DrawableData StrokeItem::getData()const{
     return _data;
