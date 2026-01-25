@@ -5,8 +5,10 @@
 #include <QHash>
 #include <QUuid>
 #include <QPointF>
+#include "DrawableData.hpp"
 
 class DrawableElement;
+
 
 class Page {
 private:
@@ -29,6 +31,10 @@ public:
     void addElement(DrawableElement element);
     void removeElements(QVector<QUuid> listIds);
     void moveElement(QUuid elementId, QPointF delta);
+    void editElement(QUuid elementId, DrawableData newData);
+
+    void moveElements(const QHash<QUuid, QPointF>& elementsDelta);
+    void editElements(const QHash<QUuid, DrawableData>& elementsNewData);
 
     DrawableElement* findById(const QUuid& id);
 //const DrawableElement& operator[](int idx);//ostavila

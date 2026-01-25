@@ -49,6 +49,16 @@ void Document::moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPo
     //Response response(requestId, pageIdx, elementId, delta)
 }
 
+void Document::editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableData newData) {
+    _pages[pageIdx]->editElement(elementId, newData);
+}
+
+void Document::moveElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, QPointF>& elementsDelta) {
+    _pages[pageIdx]->moveElements(elementsDelta);
+}
+void Document::editElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, DrawableData>& elementsNewData) {
+    _pages[pageIdx]->editElements(elementsNewData);
+}
 
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.push_back(page);

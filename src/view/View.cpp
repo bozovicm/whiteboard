@@ -25,6 +25,8 @@ View::View(QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setDragMode(QGraphicsView::NoDrag);
+    //setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
+    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 }
 View::~View() {
     disconnect(
@@ -113,5 +115,9 @@ void View::exportCurrentPageAsImage(const QString& filePath)
         );
 
     image.save(filePath);
+}
+
+PageScene* View::currentPageScene() const {
+    return _pageScenes[_currentPageIdx];
 }
 //kraj

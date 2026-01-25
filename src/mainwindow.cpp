@@ -3,6 +3,7 @@
 #include "Controller.hpp"
 #include "AddPageRequestModel.hpp"
 #include "view/toolbar/ToolBarView.hpp"
+#include "EditTool.hpp"
 #include <QToolBar>
 #include <QDebug>
 #include <QPushButton>
@@ -18,6 +19,7 @@ MainWindow::MainWindow(QWidget *parent)
     _view = new View(this);
     setCentralWidget(_view);
 
+
     _toolbar = new Toolbar(this);
     _toolbarBar = new QToolBar(tr("Tools"), this);
     _toolbarBar->setOrientation(Qt::Vertical);
@@ -30,6 +32,9 @@ MainWindow::MainWindow(QWidget *parent)
     addToolBar(Qt::LeftToolBarArea, _toolbarBar);
     
     createToolbarToggleButton();
+
+    connect(_toolbar, &Toolbar::requestColorChange, this, &MainWindow::changeElementColor);
+    connect(_toolbar, &Toolbar::requestThicknessChange, this, &MainWindow::changeElementThickness);
 }
 
 MainWindow::~MainWindow()
@@ -48,4 +53,24 @@ void MainWindow::createToolbarToggleButton() {
     });
 
     statusBar()->addPermanentWidget(toggleBtn);
+}
+
+
+void MainWindow::changeElementColor(QColor color) {
+    PageScene* scene = _view->currentPageScene();
+    if (!scene) return;
+
+
+    EditTool editTool;
+    editTool.setColor(color);
+    editTool.changeColor(scene);
+}
+
+void MainWindow::changeElementThickness(qreal thickness) {
+    PageScene* scene = _view->currentPageScene();
+    if (!scene) return;
+
+    EditTool editTool;
+    editTool.setWidth(thickness);
+    editTool.changeWidth(scene);
 }

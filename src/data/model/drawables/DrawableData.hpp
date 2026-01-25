@@ -28,6 +28,14 @@ struct StrokeData {
 // };
 
 
+struct LineData {
+    QVector<QPointF> points;
+    QColor color;
+    qreal thickness;
+    QPointF start;
+    QPointF end;
+};
+
 struct ImageData {
     QString filePath;     // originalna slika
     QRectF rect;          // pozicija + veličina u scene
@@ -51,13 +59,6 @@ struct RectangleData {
 };
 
 
-struct LineData {
-    QVector<QPointF> points;
-    QColor color;
-    qreal thickness;
-    QPointF start;
-    QPointF end;
-};
 
 /**
  * std::variant je neka c++-ova pametna unija.
@@ -86,5 +87,4 @@ using DrawableData = std::variant<
     RectangleData,
     LineData,
     ImageData
-
     >;

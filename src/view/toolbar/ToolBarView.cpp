@@ -6,12 +6,16 @@
 #include <QFileDialog>
 #include <QSpinBox>
 #include <QLabel>
+#include <QInputDialog>
 #include "ToolManager.hpp"
 #include "StrokeTool.hpp"
 #include "RectangleTool.hpp"
 #include "ImageTool.hpp"
 #include "EraserTool.hpp"
-//#include "LineTool.hpp"
+#include "MoveTool.hpp"
+#include "EditTool.hpp"
+#include "SelectTool.hpp"
+#include "LineTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr),/* _rectButton(nullptr),*/
@@ -69,6 +73,10 @@ Toolbar::Toolbar(QWidget* parent)
     _strokeButton->setText("Stroke");
     _strokeButton->setCheckable(true);
 
+    _lineButton = new QToolButton(this);
+    _lineButton->setText("Line");
+    _lineButton->setCheckable(true);
+
     //_rectButton = new QToolButton(this);
     //_rectButton->setText("Rectangle");
     //_rectButton->setCheckable(true);
@@ -77,21 +85,59 @@ Toolbar::Toolbar(QWidget* parent)
     _imageButton->setText("Image");
     _imageButton->setCheckable(true);
 
+
+
     _eraserButton = new QToolButton(this);
     _eraserButton->setText("Eraser");
     _eraserButton->setCheckable(true);
 
+    _selectButton = new QToolButton(this);
+    _selectButton->setText("Select");
+    _selectButton->setCheckable(true);
+
+    _moveButton = new QToolButton(this);
+    _moveButton->setText("Move");
+    _moveButton->setCheckable(true);
+
+    _resizeButton = new QToolButton(this);
+    _resizeButton->setText("Resize");
+    _resizeButton->setCheckable(true);
+
+    _elColorButton = new QToolButton(this);
+    _elColorButton->setText("Color");
+    _elColorButton->setCheckable(true);
+
+    _elThicknessButton = new QToolButton(this);
+    _elThicknessButton->setText("Width");
+    _elThicknessButton->setCheckable(true);
+
+
+
+
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
     group->addButton(_strokeButton);
+    group->addButton(_lineButton);
     //group->addButton(_rectButton);
     group->addButton(_imageButton);
     group->addButton(_eraserButton);
+    group->addButton(_selectButton);
+    group->addButton(_moveButton);
+    group->addButton(_resizeButton);
+    group->addButton(_elColorButton);
+    group->addButton(_elThicknessButton);
+
 
     layout->addWidget(_strokeButton);
+    layout->addWidget(_lineButton);
     //layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
     layout->addWidget(_eraserButton);
+    layout->addWidget(_selectButton);
+    layout->addWidget(_moveButton);
+    layout->addWidget(_resizeButton);
+    layout->addWidget(_elColorButton);
+    layout->addWidget(_elThicknessButton);
 
     layout->addSpacing(12);
 
@@ -114,12 +160,18 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addStretch();
 
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
+    connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
     //connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
     connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
     connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
-    //connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
+
+    connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
+    connect(_resizeButton, &QToolButton::clicked, this, &Toolbar::selectResize);
+    connect(_selectButton, &QToolButton::clicked, this, &Toolbar::selectSelect);
+    connect(_elColorButton, &QToolButton::clicked, this, &Toolbar::editElementColor);
+    connect(_elThicknessButton, &QToolButton::clicked, this, &Toolbar::editElementThickness);
 
     _strokeButton->setChecked(true);
     selectStroke();
@@ -156,6 +208,50 @@ void Toolbar::selectImage() {
 void Toolbar::selectEraser() {
     auto manager = ToolManager::instance();
     manager->activeTool(new EraserTool());
+}
+
+void Toolbar::selectLine() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new LineTool());
+}
+
+void Toolbar::selectMove() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new MoveTool());
+}
+void Toolbar::selectResize() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new EditTool());
+}
+
+void Toolbar::editElementColor() {
+    _colorDialog->exec();
+    QColor color = _colorDialog->currentColor();
+    updateColorButtonStyle();
+    emit requestColorChange(color);
+
+}
+
+void Toolbar::editElementThickness() {
+    qreal thickness;
+    bool ok = false;
+    thickness = QInputDialog::getDouble(
+        this,
+        "Thicnkess",
+        "Enter thickness (1-50):",
+        10, 1, 50, 1,
+        &ok
+        );
+
+    if (ok) {
+        emit requestThicknessChange(thickness);
+    }
+
+}
+
+void Toolbar::selectSelect() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new SelectTool());
 }
 
 void Toolbar::chooseColor() {

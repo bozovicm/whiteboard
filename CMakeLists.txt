@@ -138,6 +138,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
 
         src/controller/tools/Export.hpp src/controller/tools/Export.cpp
         src/controller/tools/EditTool.hpp
+        src/controller/communication/EditItemRequestModel.hpp
+        src/controller/tools/EditTool.cpp
 
 
     )

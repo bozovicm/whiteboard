@@ -17,6 +17,7 @@ void MoveTool::onMousePress(
 
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
+            //qDebug() << drawable->elementId;
             _items.push_back(drawable);
             _startPositions[drawable] = drawable->pos();
         }
@@ -40,7 +41,6 @@ void MoveTool::onMouseMove(
     QPointF delta = event->scenePos() - _lastScenePos;
 
     for (auto* item : _items) {
-        QPointF newPos = item->pos();
         item->moveBy(delta.x(), delta.y());
         //item->setPos(event->scenePos());
     }

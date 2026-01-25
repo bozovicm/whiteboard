@@ -5,6 +5,7 @@
 #include "AddItemOperation.hpp"
 #include "AddItemRequestModel.hpp"
 #include "ToolManager.hpp"
+#include <QDebug>
 
 
 void StrokeTool::onMousePress(

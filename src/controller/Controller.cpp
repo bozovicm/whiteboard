@@ -18,3 +18,8 @@ void Controller::moveElement(const Request<MoveItemRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.moveElement(request);
 }
+void Controller::editElement(const Request<EditItemRequestModel>& request) {
+    auto& backend = BackendManager::instance()->backend();
+    backend.editElement(request);
+}
+

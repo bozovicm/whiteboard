@@ -4,6 +4,7 @@
 #include "Request.hpp"
 #include "AddItemOperation.hpp"
 #include "AddItemRequestModel.hpp"
+#include "ToolManager.hpp"
 
 LineTool::~LineTool() {
     if (_draft != nullptr) delete _draft;
@@ -20,8 +21,8 @@ void LineTool::onMousePress(
 
     if (_drawing) {
 
-
-        _draft = new LineDraft(Qt::black, 10.);
+        auto manager = ToolManager::instance();
+        _draft = new LineDraft(manager->lineColor(), manager->lineThickness());
         _draft->begin(event->scenePos());
         _item = new LineItem(_draft->data());
 
@@ -31,7 +32,7 @@ void LineTool::onMousePress(
         _item->elementId = _currentId;
 
         AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
-        qDebug() << "Added ID" << _pendingOpId;
+        //qDebug() << "Added ID" << _pendingOpId;
         scene->addOperation(op);
     }
 

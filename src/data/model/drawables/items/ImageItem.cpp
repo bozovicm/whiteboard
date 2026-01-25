@@ -31,6 +31,16 @@ void ImageItem::paint(
 
     painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
 
+    if (option->state & QStyle::State_Selected) {
+        QPen penSelect;
+
+        //penSelect.setStyle(Qt::DashLine);
+        //penSelect.setColor(Qt::blue);
+        penSelect.setWidthF(2);
+        painter->setPen(penSelect);
+        painter->drawRect(boundingRect());
+    }
+
     painter->drawPixmap(
         _data.rect,
         _pixmap,

@@ -26,6 +26,9 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+private slots:
+    void changeElementColor(QColor color);
+    void changeElementThickness(qreal thickness);
 
 private:
     Ui::MainWindow *ui;
@@ -39,4 +42,7 @@ private:
     Export* _export; //Eksport
 
 };
+
+
+
 #endif // MAINWINDOW_H

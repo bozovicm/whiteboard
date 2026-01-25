@@ -13,6 +13,10 @@ public:
     explicit Toolbar(QWidget* parent = nullptr);
     ~Toolbar() override;
 
+signals:
+    void requestColorChange(QColor& color);
+    void requestThicknessChange(qreal thickness);
+
 private slots:
     void selectStroke();
     //void selectRectangle();
@@ -20,7 +24,12 @@ private slots:
     void updateThickness(int value);
     void selectImage();
     void selectEraser();
-    //void selectLine();
+    void selectMove();
+    void selectSelect();
+    void selectResize();
+    void editElementColor();
+    void editElementThickness();
+    void selectLine();
 
 private:
     QToolButton* _strokeButton;
@@ -30,7 +39,14 @@ private:
     QColorDialog* _colorDialog;
     QToolButton* _imageButton;
     QToolButton* _eraserButton;
-    //QToolButton* _lineButton;
+    QToolButton* _moveButton;
+    QToolButton* _resizeButton;
+    QToolButton* _selectButton;
+    QToolButton* _elColorButton;
+    QToolButton* _elThicknessButton;
+
+
+    QToolButton* _lineButton;
 
     void updateColorButtonStyle();
 };

@@ -30,10 +30,7 @@ public:
             else if constexpr (std::is_same_v<ElementDataType, ImageData>) {
                 return new ImageItem(data);
             }
-            else if constexpr (std::is_same_v<ElementDataType, LineData>) {
-                //return new LineItem(data);
-                return nullptr; // dok se ne namesti
-            }
+
 
             else {
                 static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");
