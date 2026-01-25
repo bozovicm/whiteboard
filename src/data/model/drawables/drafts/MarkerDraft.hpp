@@ -11,6 +11,6 @@ private:
 public:
     MarkerDraft(QColor color, qreal thickness);
     void update(const QPointF &scenePos) override;
-    StrokeData data() const; // slcno kao stroke samo sa deltom
+    StrokeData data() const; // slcno kao stroke samo sa transparency alfa
     DrawableElement toElement() const override;
 };
