@@ -17,6 +17,9 @@ class Backend {
 public:
     virtual ~Backend() = default;
 
+    virtual void undo() = 0;
+    virtual void redo() = 0;
+
     virtual void addElement(const Request<AddItemRequestModel>& request) = 0;
     virtual void addPage(const Request<AddPageRequestModel>& request) = 0;
     virtual void removeElement(const Request<RemoveItemRequestModel>& request) = 0;

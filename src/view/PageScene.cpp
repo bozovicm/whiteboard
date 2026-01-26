@@ -111,7 +111,7 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    if (response.pendingOpId() != QUuid()) {
+    if (response.pendingOpId() != QUuid() && _stash.find(response.pendingOpId()) != _stash.end()) {
         Operation<PageScene>* operation = _stash[response.pendingOpId()];
         if (!response.valid())
             operation->rollback(this);
@@ -130,7 +130,7 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    if (response.pendingOpId() != QUuid()) {
+        if (response.pendingOpId() != QUuid() && _stash.find(response.pendingOpId()) != _stash.end()) {
         Operation<PageScene>* operation = _stash[response.pendingOpId()];
         if (!response.valid())
             operation->rollback(this);

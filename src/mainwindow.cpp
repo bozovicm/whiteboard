@@ -33,6 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
     
     createToolbarToggleButton();
     createPageControlButtons();
+    createUndoRedoButtons();
 
     connect(_toolbar, &Toolbar::requestColorChange, this, &MainWindow::changeElementColor);
     connect(_toolbar, &Toolbar::requestThicknessChange, this, &MainWindow::changeElementThickness);
@@ -91,6 +92,22 @@ void MainWindow::createPageControlButtons() {
         b->setIconSize(QSize(16, 16));
         b->setFixedSize(22, 22);
     }
+}
+
+void MainWindow::createUndoRedoButtons() {
+    auto* separator = new QFrame(this);
+    separator->setFrameShape(QFrame::VLine);
+    separator->setFrameShadow(QFrame::Sunken);
+    separator->setLineWidth(1);
+    statusBar()->addWidget(separator);
+
+    QPushButton* undo = new QPushButton(tr("Undo"), this);
+    connect(undo, &QPushButton::clicked, _view, &View::receiveUndoRequest);
+    statusBar()->addWidget(undo);
+
+    QPushButton* redo = new QPushButton(tr("Redo"), this);
+    connect(redo, &QPushButton::clicked, _view, &View::receiveRedoRequest);
+    statusBar()->addWidget(redo);
 }
 
 void MainWindow::changeElementColor(QColor color) {

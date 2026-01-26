@@ -209,3 +209,9 @@ Operation<View>* View::getOperation(QUuid pendingOpId) const {
     else
         return nullptr;
 }
+void View::receiveUndoRequest() {
+    _controller->undo();
+}
+void View::receiveRedoRequest() {
+    _controller->redo();
+}

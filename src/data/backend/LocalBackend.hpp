@@ -14,6 +14,9 @@ public:
     LocalBackend() = default;
     ~LocalBackend() = default;
 
+    void undo() override;
+    void redo() override;
+
     void addElement(const Request<AddItemRequestModel>& request) override;
     void addPage(const Request<AddPageRequestModel>& request) override;
     void removeElement(const Request<RemoveItemRequestModel>& request) override;

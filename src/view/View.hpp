@@ -52,6 +52,9 @@ protected:
     void drawBackground(QPainter* painter, const QRectF& rect) override;
 
 public slots:
+    void receiveUndoRequest();
+    void receiveRedoRequest();
+
     void receiveAddPageRequest();
     void receiveRemovePageRequest();
 

@@ -32,6 +32,9 @@ public:
     Controller() = default;
     ~Controller() = default;
 
+    void undo();
+    void redo();
+
     void addElement(const Request<AddItemRequestModel>& request);
     void removeElement(const Request<RemoveItemRequestModel>& request);
     void addPage(const Request<AddPageRequestModel>& request);

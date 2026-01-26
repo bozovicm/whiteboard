@@ -61,3 +61,10 @@ void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
 
     Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newData);
 }
+
+void LocalBackend::undo() {
+    Document::instance()->history.undo();
+}
+void LocalBackend::redo() {
+    Document::instance()->history.redo();
+}

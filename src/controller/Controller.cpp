@@ -27,3 +27,11 @@ void Controller::editElement(const Request<EditItemRequestModel>& request) {
     backend.editElement(request);
 }
 
+void Controller::undo() {
+    auto& backend = BackendManager::instance()->backend();
+    backend.undo();
+}
+void Controller::redo() {
+    auto& backend = BackendManager::instance()->backend();
+    backend.redo();
+}
