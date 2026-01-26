@@ -6,6 +6,7 @@
 class RectangleDraft final : public DrawableDraft {
 public:
     RectangleDraft(const QPointF& startPos);
+    RectangleDraft(const RectangleData& data);
     void setStyle(const QColor& color, qreal thickness); // boja i debljina ivice
     void update(const QPointF& scenePos) override;
     const RectangleData& data() const { return _data; }

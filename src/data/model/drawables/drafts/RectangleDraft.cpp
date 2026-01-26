@@ -3,6 +3,8 @@
 RectangleDraft::RectangleDraft(const QPointF& startPos) {
     _data.rect = QRectF(startPos, QSizeF(1, 1));
 }
+RectangleDraft::RectangleDraft(const RectangleData &data)
+    : _data(data) {}
 
 void RectangleDraft::updateRect(const QRectF& rect) {
     _data.rect = rect;

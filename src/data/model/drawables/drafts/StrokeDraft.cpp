@@ -2,6 +2,11 @@
 
 StrokeDraft::StrokeDraft(QColor color, qreal thickness, qreal minDistance)
     : _color(color), _thickness(thickness), _minDistance(minDistance) {}
+StrokeDraft::StrokeDraft(const StrokeData& data) {
+    _color = data.color;
+    _thickness = data.thickness;
+    _points = data.points;
+}
 
 void StrokeDraft::update(const QPointF& pos) {
     if (!_points.isEmpty()) {

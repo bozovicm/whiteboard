@@ -1,4 +1,5 @@
 #include "StrokeItem.hpp"
+#include "StrokeDraft.hpp"
 #include <QPainter>
 #include <QPainterPathStroker>
 #include <algorithm>
@@ -106,4 +107,8 @@ void StrokeItem::paint(
 
 DrawableData StrokeItem::getData()const{
     return _data;
+}
+
+DrawableDraft* StrokeItem::getDraft() const {
+    return new StrokeDraft(this->_data);
 }

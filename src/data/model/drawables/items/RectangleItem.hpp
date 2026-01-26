@@ -11,6 +11,7 @@ public:
 
     void sync(const DrawableData& data) override;
     DrawableData getData() const override;
+    DrawableDraft* getDraft() const override;
 
 private:
     RectangleData _data;

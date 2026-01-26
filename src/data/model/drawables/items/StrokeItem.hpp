@@ -26,4 +26,5 @@ public:
         QPainter *painter,
         const QStyleOptionGraphicsItem *option,
         QWidget *widget) override;
+    DrawableDraft* getDraft() const override;
 };

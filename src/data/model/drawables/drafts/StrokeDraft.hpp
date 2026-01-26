@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DrawableDraft.hpp"
+#include "StrokeItem.hpp"
 
 class StrokeDraft final: public DrawableDraft {
 private:
@@ -11,6 +12,7 @@ private:
 
 public:
     StrokeDraft(QColor color, qreal thickness, qreal minDistance = 1.0);
+    StrokeDraft(const StrokeData& data);
     void update(const QPointF &scenePos) override;
     StrokeData data() const;
     DrawableElement toElement() const override;

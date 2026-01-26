@@ -1,4 +1,5 @@
 #include "LineItem.hpp"
+#include "LineDraft.hpp"
 #include "QPainterPath"
 
 LineItem::LineItem(QUuid elementId, const LineData& data)
@@ -59,4 +60,7 @@ QPainterPath LineItem::shape() const {
 
 DrawableData LineItem::getData()const{
     return _data;
+}
+DrawableDraft* LineItem::getDraft() const {
+    return new LineDraft(_data);
 }

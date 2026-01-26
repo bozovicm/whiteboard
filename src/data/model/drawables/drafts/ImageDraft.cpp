@@ -14,6 +14,17 @@ ImageDraft::ImageDraft(const QString& path, const QPointF& startPos) {
 
     _data.rect = QRectF(startPos, QSizeF(1, 1));
 }
+ImageDraft::ImageDraft(const ImageData &data) {
+    _data = data;
+    _pixmap = QPixmap(_data.filePath);
+
+    if(!_pixmap.isNull()) {
+        _aspectRatio = static_cast<qreal>(_pixmap.width()/_pixmap.height());
+    }
+    else {
+        _aspectRatio = 1.;
+    }
+}
 
 void ImageDraft::update(const QPointF& scenePos) {
     QRectF r(_data.rect.topLeft(), scenePos);

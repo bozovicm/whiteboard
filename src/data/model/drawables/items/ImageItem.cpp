@@ -1,4 +1,5 @@
 #include "ImageItem.hpp"
+#include "ImageDraft.hpp"
 #include <QPainter>
 
 ImageItem::ImageItem(QUuid elementId, const ImageData& data)
@@ -20,6 +21,9 @@ void ImageItem::sync(const DrawableData& data) {
 
 DrawableData ImageItem::getData() const {
     return _data;
+}
+DrawableDraft* ImageItem::getDraft() const {
+    return new ImageDraft(_data);
 }
 
 void ImageItem::paint(

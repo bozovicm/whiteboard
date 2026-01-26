@@ -24,5 +24,6 @@ public:
 
     void sync(const DrawableData& data)override;//promena
     DrawableData getData() const override;
+    DrawableDraft* getDraft() const override;
     QPainterPath shape() const override;
 };

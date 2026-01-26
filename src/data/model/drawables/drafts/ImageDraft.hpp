@@ -10,6 +10,7 @@
 class ImageDraft final : public DrawableDraft {
 public:
     ImageDraft(const QString& path, const QPointF& startPos);
+    ImageDraft(const ImageData& data);
     void update(const QPointF& scenePos) override;
     DrawableElement toElement() const override;
     const ImageData& data() const { return _data; }

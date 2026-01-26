@@ -12,6 +12,7 @@ public:
     QRectF boundingRect() const override;
     void sync(const DrawableData& data) override;
     DrawableData getData() const override;
+    DrawableDraft* getDraft() const override;
     void paint(
         QPainter* painter,
         const QStyleOptionGraphicsItem* option,

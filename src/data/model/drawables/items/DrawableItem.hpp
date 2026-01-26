@@ -7,6 +7,7 @@
 #include <QWidget>
 #include "DrawableData.hpp"
 
+class DrawableDraft;
 class DrawableElement;
 /**
  * @brief The DrawableItem class
@@ -56,4 +57,5 @@ public:
 
     virtual void sync(const DrawableData& data) = 0;
     virtual DrawableData getData() const = 0;
+    virtual DrawableDraft* getDraft() const = 0;
 };
