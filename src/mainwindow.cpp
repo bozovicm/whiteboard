@@ -32,6 +32,7 @@ MainWindow::MainWindow(QWidget *parent)
     addToolBar(Qt::LeftToolBarArea, _toolbarBar);
     
     createToolbarToggleButton();
+    createPageControlButtons();
 
     connect(_toolbar, &Toolbar::requestColorChange, this, &MainWindow::changeElementColor);
     connect(_toolbar, &Toolbar::requestThicknessChange, this, &MainWindow::changeElementThickness);
@@ -56,6 +57,41 @@ void MainWindow::createToolbarToggleButton() {
     statusBar()->addPermanentWidget(toggleBtn);
 }
 
+void MainWindow::createPageControlButtons() {
+    QStyle* style = QApplication::style();
+
+    QIcon prevIcon = style->standardIcon(QStyle::SP_ArrowLeft);
+    QIcon nextIcon = style->standardIcon(QStyle::SP_ArrowRight);
+    QIcon addIcon  = style->standardIcon(QStyle::SP_FileDialogNewFolder);
+    QIcon delIcon  = style->standardIcon(QStyle::SP_TrashIcon);
+
+    QPushButton* prevPage = new QPushButton(prevIcon, "", this);
+    connect(prevPage, &QPushButton::clicked, [this, prevPage]() {
+       _view->previousPage();
+    });
+    statusBar()->addWidget(prevPage);
+
+    QPushButton* nextPage = new QPushButton(nextIcon, "", this);
+    connect(nextPage, &QPushButton::clicked, [this, nextPage]() {
+        _view->nextPage();
+    });
+    statusBar()->addWidget(nextPage);
+
+    QPushButton* removePage = new QPushButton(delIcon, "", this);
+    connect(removePage, &QPushButton::clicked, _view, &View::receiveRemovePageRequest);
+    statusBar()->addWidget(removePage);
+
+    QPushButton* addPage = new QPushButton(addIcon, "", this);
+    connect(addPage, &QPushButton::clicked, _view, &View::receiveAddPageRequest);
+    statusBar()->addWidget(addPage);
+
+    for (QPushButton* b : { prevPage, nextPage, addPage, removePage }) {
+        b->setFlat(true);
+        b->setFocusPolicy(Qt::NoFocus);
+        b->setIconSize(QSize(16, 16));
+        b->setFixedSize(22, 22);
+    }
+}
 
 void MainWindow::changeElementColor(QColor color) {
     PageScene* scene = _view->currentPageScene();

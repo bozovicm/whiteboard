@@ -37,6 +37,7 @@ private:
     Toolbar* _toolbar = nullptr;
     QToolBar* _toolbarBar = nullptr;
     void createToolbarToggleButton();
+    void createPageControlButtons();
     EraserTool* _eraserTool; //Dodato Eraser
     QToolButton* _eraseButton; //Dodato Eraser
     Export* _export; //Eksport

@@ -92,8 +92,6 @@ Toolbar::Toolbar(QWidget* parent)
     _imageButton->setText("Image");
     _imageButton->setCheckable(true);
 
-
-
     _eraserButton = new QToolButton(this);
     _eraserButton->setText("Eraser");
     _eraserButton->setCheckable(true);
@@ -117,9 +115,6 @@ Toolbar::Toolbar(QWidget* parent)
     _elThicknessButton = new QToolButton(this);
     _elThicknessButton->setText("Width");
     _elThicknessButton->setCheckable(true);
-
-
-
 
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
