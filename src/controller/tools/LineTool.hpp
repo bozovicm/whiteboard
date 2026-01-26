@@ -10,6 +10,7 @@ private:
     LineDraft* _draft = nullptr;
     LineItem* _item = nullptr;
     QUuid _pendingOpId = QUuid::createUuid();
+    QUuid _currentId;
     bool _drawing = false;
 
 public:

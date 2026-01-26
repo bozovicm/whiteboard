@@ -4,6 +4,11 @@
 #include "DrawableElement.hpp"
 #include "StrokeItem.hpp"
 #include "RectangleItem.hpp"
+#include "LineItem.hpp"
+#include "ImageItem.hpp"
+//#include "TextItem.hpp"
+//#include "LineItem.hpp"
+
 
 class DrawableFactory {
 public:
@@ -62,8 +67,18 @@ private:
             else if constexpr (std::is_same_v<ElementDataType, RectangleData>) {
                 return new RectangleItem(data);
             }
+            else if constexpr (std::is_same_v<ElementDataType, LineData>) {
+                return new LineItem(data);
+            }
+
+            else if constexpr (std::is_same_v<ElementDataType, ImageData>) {
+                return new ImageItem(data);
+            }
+
+
             else {
                 static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");
+                return nullptr;
             }
         }, data);
     }

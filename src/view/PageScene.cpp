@@ -88,6 +88,12 @@ void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMouseMove(e, this);
 }
 void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
+    /* ignore release events if there was no mouse press event prior to this */
+    /*if (e->buttons() == Qt::NoButton) {
+        e->ignore();
+        return;
+    }*/
+
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMouseRelease(e, this);
 }

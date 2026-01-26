@@ -7,6 +7,8 @@
 #include <QToolButton>    // Eraser
 #include "EraserTool.hpp" // Eraser
 #include "Export.hpp"// Export
+#include <QToolBar>
+#include "toolbar/ToolBarView.hpp"
 
 
 
@@ -24,9 +26,22 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+private slots:
+    void changeElementColor(QColor color);
+    void changeElementThickness(qreal thickness);
 
 private:
     Ui::MainWindow *ui;
     View* _view;
+
+    Toolbar* _toolbar = nullptr;
+    QToolBar* _toolbarBar = nullptr;
+    void createToolbarToggleButton();
+    EraserTool* _eraserTool; //Dodato Eraser
+    QToolButton* _eraseButton; //Dodato Eraser
+    Export* _export; //Eksport
 };
+
+
+
 #endif // MAINWINDOW_H

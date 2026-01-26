@@ -1,21 +1,17 @@
 #pragma once
-
-#include "DrawableData.hpp"
 #include "DrawableItem.hpp"
 
-class RectangleDraft;
-
-class RectangleItem final: public DrawableItem {
-private:
-    RectangleData _data;
-
+class RectangleItem final : public DrawableItem {
 public:
-    explicit RectangleItem(const RectangleData& data);
+    RectangleItem(QUuid elementId, const RectangleData& data);
+    RectangleItem(const RectangleData& data);
+
     QRectF boundingRect() const override;
+    void paint(QPainter*, const QStyleOptionGraphicsItem*, QWidget*) override;
+
     void sync(const DrawableData& data) override;
     DrawableData getData() const override;
-    void paint(
-        QPainter *painter,
-        const QStyleOptionGraphicsItem *option,
-        QWidget *widget) override;
+
+private:
+    RectangleData _data;
 };

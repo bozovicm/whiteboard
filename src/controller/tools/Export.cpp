@@ -1,8 +1,12 @@
 #include "Export.hpp"
-#include "Exporter.hpp"
 
 #include <QFileDialog>
 #include <QWidget>
+
+#include <QPdfWriter>
+#include <QPainter>
+//SVGGGGGGGGGGGGGGGG  .TXT
+//#include <QSvgGenerator>
 
 Export::Export(QObject* parent)
     : QObject(parent)
@@ -24,7 +28,7 @@ void Export::exportPdf(QGraphicsScene* scene) {
     if (filePath.isEmpty())
         return;
 
-    Exporter::exportToPdf(scene, filePath);
+    exportToPdf(scene, filePath);
 }
 
 void Export::exportSvg(QGraphicsScene* scene) {
@@ -42,5 +46,33 @@ void Export::exportSvg(QGraphicsScene* scene) {
     if (filePath.isEmpty())
         return;
 
-    Exporter::exportToSvg(scene, filePath);
+    exportToSvg(scene, filePath);
 }
+
+
+void Export::exportToPdf(QGraphicsScene* scene, const QString& filePath) {
+    if (!scene) return;
+
+    QPdfWriter writer(filePath);
+    writer.setPageSize(QPageSize(QPageSize::A4));
+    writer.setResolution(300); // visoka rezolucija
+
+    QPainter painter(&writer);
+    scene->render(&painter);
+    painter.end();
+}
+
+ void Export::exportToSvg(QGraphicsScene* scene, const QString& filePath) {
+//     if (!scene) return;
+
+//     QSvgGenerator generator;
+//     generator.setFileName(filePath);
+//     generator.setSize(scene->sceneRect().size().toSize());
+//     generator.setViewBox(scene->sceneRect());
+//     generator.setTitle("Whiteboard Export");
+//     generator.setDescription("Exported from Whiteboard App");
+
+//     QPainter painter(&generator);
+//     scene->render(&painter);
+//     painter.end();
+ }

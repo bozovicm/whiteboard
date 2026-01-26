@@ -3,6 +3,10 @@
 #include <QPainterPathStroker>
 #include <algorithm>
 
+StrokeItem::StrokeItem(QUuid elementId, const StrokeData& data)
+    : DrawableItem(elementId), _data(data) {
+    rebuildPath();
+}
 StrokeItem::StrokeItem(const StrokeData& data)
     : _data(data) {
     rebuildPath();
@@ -44,9 +48,6 @@ void StrokeItem::sync(const DrawableData& data){
 void StrokeItem::rebuildPath() {
     _path = QPainterPath();
 
-    if (!_data.points.isEmpty()) {
-        qDebug() << "First Point:" << _data.points[0];
-    }
 
     const auto &pts = _data.points;
     if (pts.isEmpty()) {
@@ -93,8 +94,8 @@ void StrokeItem::paint(
     QWidget *widget) {
     Q_UNUSED(option)
     Q_UNUSED(widget)
-    QPen pen(_data.color, _data.thickness);
 
+    QPen pen(_data.color, _data.thickness);
     pen.setCapStyle(Qt::RoundCap);
     pen.setJoinStyle(Qt::RoundJoin);
 

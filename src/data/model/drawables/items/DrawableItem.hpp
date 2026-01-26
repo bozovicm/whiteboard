@@ -42,6 +42,18 @@ public:
     void elementId(QUuid elementId) {
         _elementId = elementId;
     }
+
+    DrawableItem() {
+        setFlags(QGraphicsItem::ItemIsSelectable |
+                 QGraphicsItem::ItemIsMovable);
+    }
+    DrawableItem(QUuid elementId)
+        : _elementId(elementId) {
+        setFlags(
+            QGraphicsItem::ItemIsSelectable |
+            QGraphicsItem::ItemIsMovable);
+    }
+
     virtual void sync(const DrawableData& data) = 0;
     virtual DrawableData getData() const = 0;
 };

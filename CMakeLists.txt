@@ -29,12 +29,22 @@ set(DATA_SOURCES
     ## drafts
     src/data/model/drawables/drafts/DrawableDraft.hpp
     src/data/model/drawables/drafts/StrokeDraft.hpp    src/data/model/drawables/drafts/StrokeDraft.cpp
+    src/data/model/drawables/drafts/MarkerDraft.hpp    src/data/model/drawables/drafts/MarkerDraft.cpp
     src/data/model/drawables/drafts/RectangleDraft.hpp src/data/model/drawables/drafts/RectangleDraft.cpp
+    src/data/model/drawables/drafts/LineDraft.hpp      src/data/model/drawables/drafts/LineDraft.cpp
+    src/data/model/drawables/drafts/ImageDraft.hpp     src/data/model/drawables/drafts/ImageDraft.cpp
+
+    #src/data/model/drawables/drafts/TextDraft.hpp      src/data/model/drawables/drafts/TextDraft.cpp
+
 
     ## items
     src/data/model/drawables/items/DrawableItem.hpp
     src/data/model/drawables/items/StrokeItem.hpp    src/data/model/drawables/items/StrokeItem.cpp
+    src/data/model/drawables/items/MarkerItem.hpp    src/data/model/drawables/items/MarkerItem.cpp
     src/data/model/drawables/items/RectangleItem.hpp src/data/model/drawables/items/RectangleItem.cpp
+    src/data/model/drawables/items/LineItem.hpp      src/data/model/drawables/items/LineItem.cpp
+    src/data/model/drawables/items/ImageItem.hpp     src/data/model/drawables/items/ImageItem.cpp
+    #src/data/model/drawables/items/TextItem.hpp      src/data/model/drawables/items/TextItem.cpp
 
     # backend
     src/data/backend/Backend.hpp
@@ -59,9 +69,8 @@ set(VIEW_SOURCES
     src/view/operations/RemoveItemOperation.hpp
     src/view/operations/AddPageOperation.hpp
     src/view/operations/RemovePageOperation.hpp
+    src/view/toolbar/ToolBarView.hpp            src/view/toolbar/ToolBarView.cpp
 
-    src/view/Exporter.cpp
-    src/view/Exporter.hpp
 
     # ui
     src/view/ui/UiManager.hpp    src/view/ui/UiManager.cpp
@@ -75,7 +84,11 @@ set(CONTROLLER_SOURCES
     # tools
     src/controller/tools/Tool.hpp
     src/controller/tools/StrokeTool.hpp    src/controller/tools/StrokeTool.cpp
+    src/controller/tools/MarkerTool.hpp    src/controller/tools/MarkerTool.cpp
     src/controller/tools/RectangleTool.hpp src/controller/tools/RectangleTool.cpp
+    src/controller/tools/LineTool.hpp      src/controller/tools/LineTool.cpp
+    src/controller/tools/ImageTool.hpp     src/controller/tools/ImageTool.cpp
+    #src/controller/tools/TextTool.hpp      src/controller/tools/TextTool.cpp
 
     # requests
     src/controller/communication/Request.hpp
@@ -90,6 +103,8 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemResponse.hpp
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
+
+
 
 )
 
@@ -108,10 +123,29 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(whiteboard
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        src/controller/tools/SelectTool.cpp
+        src/controller/tools/SelectTool.hpp
         src/controller/tools/EraserTool.hpp src/controller/tools/EraserTool.cpp
-        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
+
         src/view/CursorFactory.hpp src/view/CursorFactory.cpp
-        src/view/Exporter.hpp src/view/Exporter.cpp
+        #src/view/Exporter.hpp src/view/Exporter.cpp
+        src/controller/communication/MoveItemRequestModel.hpp
+        src/view/operations/MoveItemOperation.hpp
+        src/controller/tools/MoveTool.hpp
+        src/controller/tools/MoveTool.cpp
+
+       # src/view/Exporter.hpp src/view/Exporter.cpp
+        src/data/model/drawables/items/ImageItem.hpp src/data/model/drawables/items/ImageItem.cpp
+        src/controller/tools/ImageTool.hpp src/controller/tools/ImageTool.cpp
+
+        #src/data/model/drawables/drafts/TextDraft.hpp src/data/model/drawables/drafts/TextDraft.cpp
+
+        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
+        src/controller/tools/EditTool.hpp
+        src/controller/communication/EditItemRequestModel.hpp
+        src/controller/tools/EditTool.cpp
+
+
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET whiteboard APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
@@ -148,6 +182,7 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller/tools
         ${CMAKE_CURRENT_SOURCE_DIR}/src/commands
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/view/toolbar
 )
 target_link_libraries(whiteboard PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
 

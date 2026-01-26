@@ -18,6 +18,7 @@ void LineDraft::begin(const QPointF& pos) {
 
 DrawableElement LineDraft::toElement() const {
     return DrawableElement(
+        _elementId,
         LineData {
             _points, _color, _thickness, _start, _end
         });

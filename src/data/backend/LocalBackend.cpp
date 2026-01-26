@@ -12,6 +12,7 @@
 #include "RemovePageCmd.hpp"
 #include "RemoveElementCmd.hpp"
 #include "RemovePageRequestModel.hpp"
+#include "MoveItemRequestModel.hpp"
 
 void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     auto requestModel = request.payload();
@@ -42,4 +43,21 @@ void LocalBackend::removePage(const Request<RemovePageRequestModel> &request) {
 
     auto page = Document::instance()->getPage(pageIdx);
     Document::instance()->history.push(new RemovePageCmd(request.pendingOpId(), page));
+}
+void LocalBackend::moveElement(const Request<MoveItemRequestModel>& request) {
+
+    auto requestModel = request.payload();
+    auto pageIdx = requestModel.pageIdx;
+    auto elementId = requestModel.elementId;
+    auto delta = requestModel.delta;
+    Document::instance()->moveElement(request.pendingOpId(), pageIdx, elementId, delta);
+}
+
+void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
+    auto requestModel = request.payload();
+    auto pageIdx = requestModel.pageIdx;
+    auto elementId = requestModel.elementId;
+    auto newData = requestModel.newData;
+
+    Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newData);
 }

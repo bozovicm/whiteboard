@@ -1,0 +1,362 @@
+#include "ToolBarView.hpp"
+#include <QToolButton>
+#include <QVBoxLayout>
+#include <QButtonGroup>
+#include <QColorDialog>
+#include <QFileDialog>
+#include <QSpinBox>
+#include <QLabel>
+#include <QInputDialog>
+#include <QGridLayout>
+#include "ToolManager.hpp"
+#include "StrokeTool.hpp"
+#include "RectangleTool.hpp"
+#include "ImageTool.hpp"
+#include "EraserTool.hpp"
+#include "MarkerTool.hpp"
+#include "MoveTool.hpp"
+#include "EditTool.hpp"
+#include "SelectTool.hpp"
+#include "LineTool.hpp"
+
+Toolbar::Toolbar(QWidget* parent)
+    : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
+      _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
+      _imageButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
+      _colorButtons() // _lineButton(nullptr),
+{
+    this->setFixedWidth(70);
+    this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    this->setStyleSheet(
+        "Toolbar { "
+        "   background-color: #121212; "
+        "   border-right: 1px solid #282828; "
+        "}"
+        "QLabel { "
+        "   color: #555555; "
+        "   font-size: 10px; "
+        "   font-weight: bold; "
+        "   letter-spacing: 1px; "
+        "}"
+        "QToolButton { "
+        "   background-color: #013944; "
+        "   color: #e0e0e0; "
+        "   border: none; "
+        "   border-radius: 25px; "
+        "   font-size: 10px; "
+        "   font-weight: bold; "
+        "}"
+        "QToolButton:hover { "
+        "   background-color: #2a2a2a; "
+        "}"
+        "QToolButton:checked { "
+        "   background-color: #3d5afe; "
+        "   color: white; "
+        "}"
+        "QSpinBox { "
+        "   background-color: #1e1e1e; "
+        "   color: white; "
+        "   border: 1px solid #282828; "
+        "   border-radius: 4px; "
+        "   padding: 2px; "
+        "}"
+        "QSlider::groove:vertical { "
+        "   background: #282828; width: 4px; border-radius: 2px; height:90px; "
+        "}"
+        "QSlider::handle:vertical { "
+        "   background: #3d5afe; height: 16px; width: 16px; "
+        "   margin: 0 -6px; border-radius:8px; border: 1px solid #ffffff;"
+        "}"
+        "QSlider::handle:vertical:hover { background: #5c78ff; }"
+        );
+
+    auto layout = new QVBoxLayout(this);
+
+    _strokeButton = new QToolButton(this);
+    _strokeButton->setText("Stroke");
+    _strokeButton->setCheckable(true);
+    
+    _markerButton = new QToolButton(this);
+    _markerButton->setText("Marker");
+    _markerButton->setCheckable(true);
+
+    _lineButton = new QToolButton(this);
+    _lineButton->setText("Line");
+    _lineButton->setCheckable(true);
+
+    _rectButton = new QToolButton(this);
+    _rectButton->setText("Rectangle");
+    _rectButton->setCheckable(true);
+
+    _imageButton = new QToolButton(this);
+    _imageButton->setText("Image");
+    _imageButton->setCheckable(true);
+
+
+
+    _eraserButton = new QToolButton(this);
+    _eraserButton->setText("Eraser");
+    _eraserButton->setCheckable(true);
+
+    _selectButton = new QToolButton(this);
+    _selectButton->setText("Select");
+    _selectButton->setCheckable(true);
+
+    _moveButton = new QToolButton(this);
+    _moveButton->setText("Move");
+    _moveButton->setCheckable(true);
+
+    _resizeButton = new QToolButton(this);
+    _resizeButton->setText("Resize");
+    _resizeButton->setCheckable(true);
+
+    _elColorButton = new QToolButton(this);
+    _elColorButton->setText("Color");
+    _elColorButton->setCheckable(true);
+
+    _elThicknessButton = new QToolButton(this);
+    _elThicknessButton->setText("Width");
+    _elThicknessButton->setCheckable(true);
+
+
+
+
+    auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
+    group->setExclusive(true);
+    group->addButton(_strokeButton);
+
+    group->addButton(_lineButton);
+    group->addButton(_markerButton);
+    group->addButton(_rectButton);
+    group->addButton(_imageButton);
+    group->addButton(_eraserButton);
+    group->addButton(_selectButton);
+    group->addButton(_moveButton);
+    group->addButton(_resizeButton);
+    group->addButton(_elColorButton);
+    group->addButton(_elThicknessButton);
+
+
+    layout->addWidget(_strokeButton);
+    layout->addWidget(_markerButton);
+    layout->addWidget(_lineButton);
+    layout->addWidget(_rectButton);
+    layout->addWidget(_imageButton);
+    layout->addWidget(_eraserButton);
+    layout->addWidget(_selectButton);
+    layout->addWidget(_moveButton);
+    layout->addWidget(_resizeButton);
+    layout->addWidget(_elColorButton);
+    layout->addWidget(_elThicknessButton);
+
+    layout->addSpacing(12);
+
+    layout->addWidget(new QLabel(tr("Palette"), this));
+    auto paletteGrid = new QGridLayout();
+    paletteGrid->setSpacing(4);
+    for (int i = 0; i < 6; ++i) {
+        auto btn = new QToolButton(this);
+        btn->setFixedSize(24, 24);
+        _colorButtons.append(btn);
+        paletteGrid->addWidget(btn, i / 2, i % 2);
+    }
+    layout->addLayout(paletteGrid);
+
+    layout->addWidget(new QLabel(tr("Color:"), this));
+    _colorButton = new QToolButton(this);
+    _colorButton->setMinimumHeight(30);
+    _colorDialog = new QColorDialog(this);
+    _colorDialog->setOption(QColorDialog::NoButtons);
+    updateColorButtonStyle();
+    layout->addWidget(_colorButton);
+
+    layout->addWidget(new QLabel("SIZE", this));
+
+    _thicknessSlider = new QSlider(Qt::Vertical, this);
+    _thicknessSlider->setRange(1, 50);
+    _thicknessSlider->setMinimumHeight(150);
+    _thicknessSlider->setCursor(Qt::PointingHandCursor);
+
+    layout->addWidget(_thicknessSlider, 0, Qt::AlignHCenter);
+    layout->addStretch();
+
+
+    connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
+    connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
+    //connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
+    connect(_markerButton, &QToolButton::clicked, this, &Toolbar::selectMarker);
+    connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
+    connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
+    connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
+    connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
+    connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
+
+    connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
+    connect(_resizeButton, &QToolButton::clicked, this, &Toolbar::selectResize);
+    connect(_selectButton, &QToolButton::clicked, this, &Toolbar::selectSelect);
+    connect(_elColorButton, &QToolButton::clicked, this, &Toolbar::editElementColor);
+    connect(_elThicknessButton, &QToolButton::clicked, this, &Toolbar::editElementThickness);
+
+    _strokeButton->setChecked(true);
+    selectStroke();
+    _thicknessSlider->setValue(2);
+}
+
+Toolbar::~Toolbar() {
+}
+
+void Toolbar::selectStroke() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new StrokeTool());
+    updatePalette(false);
+}
+
+void Toolbar::selectMarker() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new MarkerTool());
+    
+    manager->lineThickness(15.0);
+    _thicknessSlider->setValue(20);
+
+    QColor yellowMarker("#f4f487");
+    yellowMarker.setAlpha(120); 
+    manager->lineColor(yellowMarker);
+    
+    updatePalette(true); 
+}
+
+void Toolbar::selectRectangle() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new RectangleTool());
+    updatePalette(false);
+}
+
+void Toolbar::selectImage() {
+    QString filePath = QFileDialog::getOpenFileName(this, "Select Image", "", "Image Files (*.png *.jpg *.jpeg *.bmp *.svg)");
+    if (filePath.isEmpty()) {
+        _strokeButton->setChecked(true);
+        selectStroke(); // vraca ga na stroke ako nema slike
+        return;
+    }
+
+    auto imageTool = new ImageTool();
+    imageTool->setImagePath(filePath);
+    imageTool->resetImagePlaced();
+    auto manager = ToolManager::instance();
+    manager->activeTool(imageTool);
+    updatePalette(false);
+}
+void Toolbar::selectEraser() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new EraserTool());
+    updatePalette(false);
+}
+
+void Toolbar::selectLine() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new LineTool());
+}
+
+void Toolbar::selectMove() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new MoveTool());
+}
+void Toolbar::selectResize() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new EditTool());
+}
+
+void Toolbar::editElementColor() {
+    _colorDialog->exec();
+    QColor color = _colorDialog->currentColor();
+    updateColorButtonStyle();
+    emit requestColorChange(color);
+
+}
+
+void Toolbar::editElementThickness() {
+    qreal thickness;
+    bool ok = false;
+    thickness = QInputDialog::getDouble(
+        this,
+        "Thicnkess",
+        "Enter thickness (1-50):",
+        10, 1, 50, 1,
+        &ok
+        );
+
+    if (ok) {
+        emit requestThicknessChange(thickness);
+    }
+
+}
+
+void Toolbar::selectSelect() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new SelectTool());
+}
+
+void Toolbar::chooseColor() {
+    _colorDialog->exec();
+    auto manager = ToolManager::instance();
+    manager->lineColor(_colorDialog->currentColor());
+    updateColorButtonStyle();
+}
+
+void Toolbar::updateThickness(int value) {
+    auto manager = ToolManager::instance();
+    manager->lineThickness(static_cast<qreal>(value));
+}
+
+void Toolbar::updateColorButtonStyle() {
+    auto manager = ToolManager::instance();
+    QColor color = manager->lineColor();
+    QString style = QString("background-color: rgba(%1, %2, %3, %4); border-radius: 4px; border: 1px solid #333;")
+                        .arg(color.red()).arg(color.green()).arg(color.blue()).arg(color.alpha());
+    _colorButton->setStyleSheet(style);
+}
+void Toolbar::updatePalette(bool isMarker) {
+    const QList<QString> normalColors = {"#000000", "#FF0000", "#056705", "#0000FF", "#FFA500", "#b208b2"};
+    const QList<QString> markerColors = {"#f4f487", "#76ff76", "#fa88fa", "#9cf5f5", "#f9d188", "#d1b0f2"};
+    
+    const auto& colors = isMarker ? markerColors : normalColors;
+
+    auto manager = ToolManager::instance();
+    QColor currentColor = manager->lineColor();
+
+    for (int i = 0; i < _colorButtons.size(); ++i) {
+        QString hex = colors[i];
+        auto btn = _colorButtons[i];
+        
+        bool isActive = (QColor(hex).name().toUpper() == currentColor.name().toUpper());
+        QString borderStyle = isActive ? "3px solid #57d4fa" : "1px solid #ffffff";
+
+        btn->setStyleSheet(QString(
+            "QToolButton {"
+            "   background-color: %1;"
+            "   border-radius: 12px;"
+            "   border: %2;"
+            "}"
+            "QToolButton:hover {"
+            "   border: 2px solid white;"
+            "}"
+        ).arg(hex, borderStyle));
+        
+        btn->disconnect();
+        connect(btn, &QToolButton::clicked, this, [this, hex, isMarker]() {
+            QColor c(hex);
+            auto manager = ToolManager::instance();
+        
+            if (isMarker) {
+                c.setAlpha(120);
+            } else {
+                c.setAlpha(255);
+            }
+            
+            manager->lineColor(c);
+            updateColorButtonStyle();
+            
+            updatePalette(isMarker); 
+        });
+    }
+}

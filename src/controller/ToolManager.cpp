@@ -8,8 +8,9 @@
  */
 
 ToolManager* ToolManager::_instance = nullptr;
-ToolManager::ToolManager() {}
-
+ToolManager::ToolManager()
+    : _activeTool(nullptr) {}
+    
 ToolManager* ToolManager::instance() {
     if (_instance == nullptr) {
         _instance = new ToolManager();
@@ -23,5 +24,8 @@ Tool& ToolManager::activeTool() const {
 }
 
 void ToolManager::activeTool(Tool* tool) {
+	if (_activeTool != nullptr) {
+        delete _activeTool; 
+    }
     _activeTool = tool;
 }

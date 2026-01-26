@@ -11,6 +11,7 @@
 #include "RemovePageResponse.hpp"
 
 #include <QUndoStack>
+#include "DrawableData.hpp"
 
 class Page;
 class Response;
@@ -44,6 +45,12 @@ public:
     std::optional<DrawableElement> getElement(qint32 pageIdx, QUuid elementId) const;
     Page* getPage(qint32 pageIdx) const;
     void removePage(QUuid pendingOpId, qint32 pageIdx);
+    void moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta);
+    void editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableData newData);
+    void moveElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, QPointF>& elementsDelta);
+    void editElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, DrawableData>& elementsNewData);
+
+    void initialize();
 
 signals:
     void sendAddPageResponse(const AddPageResponse& response);

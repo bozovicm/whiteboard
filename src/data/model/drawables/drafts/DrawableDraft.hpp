@@ -20,8 +20,18 @@
  * - Draft posreduje izmedju.
  */
 class DrawableDraft {
+protected:
+    QUuid _elementId;
 public:
+    DrawableDraft() {
+        _elementId = QUuid::createUuid();
+    }
+
     virtual ~DrawableDraft() = default;
     virtual void update(const QPointF& scenePos) = 0;
     virtual DrawableElement toElement() const = 0;
+
+    QUuid elementId() const {
+        return _elementId;
+    }
 };

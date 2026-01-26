@@ -47,6 +47,23 @@ void Document::removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId)
 std::optional<DrawableElement> Document::getElement(qint32 pageIdx, QUuid elementId) const {
     return _pages[pageIdx]->getElement(elementId);
 }
+
+void Document::moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta) {
+    _pages[pageIdx]->moveElement(elementId, delta);
+    //Response response(requestId, pageIdx, elementId, delta)
+}
+
+void Document::editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableData newData) {
+    _pages[pageIdx]->editElement(elementId, newData);
+}
+
+void Document::moveElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, QPointF>& elementsDelta) {
+    _pages[pageIdx]->moveElements(elementsDelta);
+}
+void Document::editElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, DrawableData>& elementsNewData) {
+    _pages[pageIdx]->editElements(elementsNewData);
+}
+
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.insert(page->id(), page);
     AddPageResponse response(requestId, page->id(), true);
