@@ -55,7 +55,7 @@ void ImageDraft::move(const QPointF& delta) {
     _data.rect = data.rect;
 }
 
-void ImageDraft::map(QTransform t, DrawableData data) {
+void ImageDraft::resize(QTransform t, DrawableData data) {
     //ImageData data = _data;
     //data.rect = t.mapRect(data.rect);
     //updateRect(data.rect);

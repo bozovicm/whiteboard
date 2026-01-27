@@ -1,5 +1,4 @@
-#ifndef EDITTOOL_HPP
-#define EDITTOOL_HPP
+#pragma once
 
 #include "Tool.hpp"
 #include "DrawableData.hpp"
@@ -59,6 +58,3 @@ public:
 };
 
 
-
-
-#endif // EDITTOOL_HPP

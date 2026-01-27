@@ -40,7 +40,8 @@ public:
     void removeElements(QVector<QUuid> listIds);
     void removeElement(QUuid id);
     void moveElement(QUuid elementId, QPointF delta);
-    void editElement(QUuid elementId, DrawableData newData);
+    //void editElement(QUuid elementId, DrawableData newData);
+    void editElement(QUuid elementId, DrawableElement newElement);
 
     void moveElements(const QHash<QUuid, QPointF>& elementsDelta);
     void editElements(const QHash<QUuid, DrawableData>& elementsNewData);

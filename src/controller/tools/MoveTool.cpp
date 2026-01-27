@@ -14,9 +14,6 @@ void MoveTool::onMousePress(
 {
 
 
-    _items.clear();
-    _startPositions.clear();
-
     _lastScenePos = event->scenePos();
 
 
@@ -35,12 +32,10 @@ void MoveTool::onMousePress(
 
             auto* op = new EditItemOperation(opId, 0, itemId, oldData, oldData, drawable);
             scene->addOperation(op);
+            //delete draft;
 
         }
     }
-
-    if (_items.isEmpty())
-        return;
 
 
 }
@@ -58,6 +53,7 @@ void MoveTool::onMouseMove(
         DrawableDraft* draft = _drafts[item->elementId()]; //item->getDraft();
         draft->move(delta);
         scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
+        //delete draft;
     }
 
     _lastScenePos = event->scenePos();
@@ -78,18 +74,23 @@ void MoveTool::onMouseRelease(
 
         DrawableDraft* draft = _drafts[item->elementId()];
         draft->move(delta);
-        scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
+
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
+
+        scene->getOperation(_pendingOpId)->update(item->elementId(), newData);
+
+
 
         EditItemRequestModel request(
             scene->pageIdx(),
             item->elementId(),
-            draft->toElement().data);
+            newElement);
 
 
         scene->controller().editElement(
             Request<EditItemRequestModel>(_pendingOpId, request)
             );
-
 
     }
 

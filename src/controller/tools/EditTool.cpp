@@ -16,7 +16,6 @@ void EditTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-    _items.clear();
 
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
@@ -33,6 +32,7 @@ void EditTool::onMousePress(
 
             auto* op = new EditItemOperation(opId, 0, itemId, oldData, oldData, drawable);
             scene->addOperation(op);
+            delete draft;
         }
     }
 
@@ -88,8 +88,9 @@ void EditTool::onMouseMove(
 
             DrawableDraft* draft = item->getDraft();
             DrawableData data = _originalData[item->elementId()];
-            draft->map(_startTransforms[item] * t, data);
+            draft->resize(_startTransforms[item] * t, data);
             scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
+            delete draft;
         }
 
 }
@@ -108,18 +109,23 @@ void EditTool::onMouseRelease(
         QTransform t = resizeTransform(_origBounds, _currentBounds, pivot, mouse);
         DrawableDraft* draft = item->getDraft();
         DrawableData data = _originalData[item->elementId()];
-        draft->map(_startTransforms[item] * t, data);
-        scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
+
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
+
+        draft->resize(_startTransforms[item] * t, data);
+        scene->getOperation(_pendingOpId)->update(item->elementId(), newData);
 
         EditItemRequestModel request(
             scene->pageIdx(),
             item->elementId(),
-            draft->toElement().data);
+            newElement);
 
 
         scene->controller().editElement(
             Request<EditItemRequestModel>(_pendingOpId, request)
             );
+        delete draft;
     }
 
     _items.clear();
@@ -149,7 +155,10 @@ void EditTool::changeColor(PageScene* scene) {
         DrawableDraft* draft = drawable->getDraft();
         DrawableElement element = draft->toElement();
         draft->setColor(_color);
-        DrawableData newData = draft->toElement().data;
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
+
+        //DrawableData newData = draft->toElement().data;
 
         QUuid editOpId = QUuid::createUuid();
         EditItemOperation* editOp = new EditItemOperation(
@@ -162,11 +171,13 @@ void EditTool::changeColor(PageScene* scene) {
             );
 
         scene->addOperation(editOp);
-        scene->getOperation(editOpId)->update(drawable->elementId(), draft->toElement().data);
+        //scene->getOperation(editOpId)->update(drawable->elementId(), draft->toElement().data);
+        scene->getOperation(editOpId)->update(drawable->elementId(), newData);
 
-        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId(), newData);
+        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId(), newElement);
         Request<EditItemRequestModel> editRequest(editOpId, editRequestModel);
         scene->controller().editElement(editRequest);
+        delete draft;
     }
 
 }
@@ -187,7 +198,11 @@ void EditTool::changeWidth(PageScene* scene) {
         DrawableDraft* draft = drawable->getDraft();
         DrawableElement element = draft->toElement();
         draft->setThickness(_width);
-        DrawableData newData = draft->toElement().data;
+
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
+
+        //DrawableData newData = draft->toElement().data;
         QUuid editOpId = QUuid::createUuid();
         EditItemOperation* editOp = new EditItemOperation(
             editOpId,
@@ -199,11 +214,13 @@ void EditTool::changeWidth(PageScene* scene) {
             );
 
         scene->addOperation(editOp);
-        scene->getOperation(editOpId)->update(drawable->elementId(), draft->toElement().data);
+        //scene->getOperation(editOpId)->update(drawable->elementId(), draft->toElement().data);
+        scene->getOperation(editOpId)->update(drawable->elementId(), newData);
 
-        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId(), newData);
+        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId(), newElement);
         Request<EditItemRequestModel> editRequest(editOpId, editRequestModel);
         scene->controller().editElement(editRequest);
+        delete draft;
     }
 
 }

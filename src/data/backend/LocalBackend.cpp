@@ -57,9 +57,12 @@ void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     auto elementId = requestModel.elementId;
-    auto newData = requestModel.newData;
+    //auto newData = requestModel.newData;
+    auto newElement = requestModel.newElement;
 
-    Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newData);
+    //Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newData);
+    Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newElement);
+
 }
 
 void LocalBackend::undo() {

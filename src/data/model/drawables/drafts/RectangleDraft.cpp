@@ -31,7 +31,7 @@ void RectangleDraft::move(const QPointF& delta) {
     updateRect(data.rect);
 }
 
-void RectangleDraft::map(QTransform t, DrawableData data) {
+void RectangleDraft::resize(QTransform t, DrawableData data) {
     //RectangleData data = _data;
     //data.rect = t.mapRect(data.rect);
 

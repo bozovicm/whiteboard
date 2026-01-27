@@ -52,7 +52,7 @@ void Page::moveElement(QUuid elementId, QPointF delta) {
 }
 
 
-void Page::editElement(QUuid elementId, DrawableData data) {
+/*void Page::editElement(QUuid elementId, DrawableData data) {
     //DrawableElement* element = findById(elementId);
     //DrawableElement element = _elements[elementId];
     auto it = _elements.find(elementId);
@@ -61,9 +61,18 @@ void Page::editElement(QUuid elementId, DrawableData data) {
 
     DrawableElement& element = it.value();
     element.data = data;
+}*/
 
+void Page::editElement(QUuid elementId, DrawableElement newElement) {
+    //DrawableElement* element = findById(elementId);
+    //DrawableElement element = _elements[elementId];
+    auto it = _elements.find(elementId);
+    if (it == _elements.end())
+        return;
 
-
+    DrawableElement& element = it.value();
+    DrawableData newData = newElement.data;
+    element.data = newData;
 
 }
 

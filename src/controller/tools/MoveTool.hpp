@@ -1,6 +1,4 @@
-#ifndef MOVETOOL_HPP
-#define MOVETOOL_HPP
-
+#pragma once
 
 #include "Tool.hpp"
 #include "DrawableDraft.hpp"
@@ -28,4 +26,3 @@ public:
 };
 
 
-#endif // MOVETOOL_HPP

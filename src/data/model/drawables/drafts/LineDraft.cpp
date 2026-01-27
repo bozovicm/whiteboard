@@ -42,7 +42,7 @@ void LineDraft::move(const QPointF& delta) {
 
 }
 
-void LineDraft::map(QTransform t, DrawableData data) {
+void LineDraft::resize(QTransform t, DrawableData data) {
     if (const auto* lineData = std::get_if<LineData>(&data)) {
 
         LineData tempData = *lineData;

@@ -72,10 +72,10 @@ void PageScene::mousePressEvent(QGraphicsSceneMouseEvent *e) {
 void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
     QPointF pos = e->scenePos();
     /* ignore move events if there was no mouse press event prior to this */
-    /*if (e->buttons() == Qt::NoButton || !isInsidePage(pos)) {
+    if (!isInsidePage(pos)) {
         e->ignore();
         return;
-    }*/
+    }
 
     /* don't allow the cursor to escape page */
     QRectF bounds = this->sceneRect();

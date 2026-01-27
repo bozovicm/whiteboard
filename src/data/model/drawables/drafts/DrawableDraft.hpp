@@ -33,7 +33,7 @@ public:
     virtual void move(const QPointF& delta) = 0;
     virtual void setColor(const QColor& color) = 0;
     virtual void setThickness(const qreal thickness) = 0;
-    virtual void map(QTransform t, DrawableData data) = 0;
+    virtual void resize(QTransform t, DrawableData data) = 0;
 
     QUuid elementId() const {
         return _elementId;

@@ -40,7 +40,7 @@ void StrokeDraft::move(const QPointF& delta) {
         p += delta;
 }
 
-void StrokeDraft::map(QTransform t, DrawableData data) {
+void StrokeDraft::resize(QTransform t, DrawableData data) {
     if (const auto* strokeData = std::get_if<StrokeData>(&data)) {
 
         StrokeData tempData = *strokeData;
