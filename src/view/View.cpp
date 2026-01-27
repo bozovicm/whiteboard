@@ -43,6 +43,7 @@ View::View(QWidget *parent)
     // setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     // setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     // setDragMode(QGraphicsView::NoDrag);
+
 }
 View::~View() {
     delete _controller;

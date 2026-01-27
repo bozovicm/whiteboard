@@ -16,6 +16,7 @@ void SelectTool::onMousePress(
     }
 
     if (drawable) {
+        scene->clearSelection();
         drawable->setSelected(!drawable->isSelected());
     }
 
@@ -35,6 +36,7 @@ void SelectTool::onMouseMove(
 
 
     if (drawable) {
+        scene->clearSelection();
         drawable->setSelected(true);
     }
 

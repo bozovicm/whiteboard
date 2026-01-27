@@ -16,4 +16,10 @@ public:
     void update(const QPointF &scenePos) override;
     StrokeData data() const;
     DrawableElement toElement() const override;
+    void move(const QPointF& delta) override;
+    void setColor(const QColor& color) override;
+    void setThickness(const qreal thickness) override;
+    void map(QTransform t, DrawableData data) override;
+
+
 };

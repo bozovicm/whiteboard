@@ -58,4 +58,5 @@ public:
     virtual void sync(const DrawableData& data) = 0;
     virtual DrawableData getData() const = 0;
     virtual DrawableDraft* getDraft() const = 0;
+    //virtual void move(const QPointF& delta) = 0;
 };

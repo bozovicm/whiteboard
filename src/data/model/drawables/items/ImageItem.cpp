@@ -17,6 +17,7 @@ void ImageItem::sync(const DrawableData& data) {
         _data = *img;
         update();
     }
+
 }
 
 DrawableData ImageItem::getData() const {

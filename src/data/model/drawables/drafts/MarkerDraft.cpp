@@ -26,3 +26,21 @@ DrawableElement MarkerDraft::toElement() const {
 StrokeData MarkerDraft::data() const {
     return StrokeData{_points, _color, _thickness};
 }
+
+void MarkerDraft::move(const QPointF& delta) {
+    for (auto& p : _points)
+        p += delta;
+}
+
+void MarkerDraft::map(QTransform t, DrawableData data) {
+    if (const auto* strokeData = std::get_if<StrokeData>(&data)) {
+
+        StrokeData tempData = *strokeData;
+        for(int i = 0; i < tempData.points.size(); i++)
+            _points[i] = t.map(tempData.points[i]);
+    }
+
+}
+
+void MarkerDraft::setColor(const QColor& color) {_color = color;}
+void MarkerDraft::setThickness(const qreal thickness) {_thickness = thickness;}

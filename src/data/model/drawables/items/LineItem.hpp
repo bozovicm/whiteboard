@@ -26,4 +26,5 @@ public:
     DrawableData getData() const override;
     DrawableDraft* getDraft() const override;
     QPainterPath shape() const override;
+    //void move(const QPointF& delta) override;
 };

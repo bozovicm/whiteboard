@@ -1,6 +1,7 @@
 #include "LineDraft.hpp"
 #include "LineItem.hpp"
 
+
 LineDraft::LineDraft(QColor color, qreal thickness)
     : _color(color), _thickness(thickness) {}
 LineDraft::LineDraft(const LineData& data) {
@@ -33,3 +34,22 @@ LineData LineDraft::data() const {
         _points, _color, _thickness, _start, _end
     };
 }
+
+void LineDraft::move(const QPointF& delta) {
+
+    _start += delta;
+    _end += delta;
+
+}
+
+void LineDraft::map(QTransform t, DrawableData data) {
+    if (const auto* lineData = std::get_if<LineData>(&data)) {
+
+        LineData tempData = *lineData;
+        _start = t.map(tempData.start);
+        _end = t.map(tempData.end);
+    }
+}
+
+void LineDraft::setColor(const QColor& color) {_color = color;}
+void LineDraft::setThickness(const qreal thickness) {_thickness = thickness;}

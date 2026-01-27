@@ -46,3 +46,29 @@ DrawableElement ImageDraft::toElement() const {
 }
 
 
+
+void ImageDraft::move(const QPointF& delta) {
+
+
+    ImageData data = _data;
+    data.rect.translate(delta);
+    _data.rect = data.rect;
+}
+
+void ImageDraft::map(QTransform t, DrawableData data) {
+    //ImageData data = _data;
+    //data.rect = t.mapRect(data.rect);
+    //updateRect(data.rect);
+    if (const auto* imageData = std::get_if<ImageData>(&data)) {
+
+        ImageData tempData = *imageData;
+        tempData.rect = t.mapRect(tempData.rect);
+        _data.rect = tempData.rect;
+
+    }
+}
+
+void ImageDraft::setColor(const QColor& color) {}
+void ImageDraft::setThickness(const qreal thickness) {}
+
+

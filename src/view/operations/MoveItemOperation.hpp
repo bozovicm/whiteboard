@@ -28,7 +28,7 @@ public:
 
         //item->setPos(oldPos);
         //item->setPos(QPointF(0, 0));
-
+        /*
         QPointF delta = newPos - oldPos;
         DrawableData d = item->getData();
         std::visit([&](auto& data) {
@@ -46,7 +46,7 @@ public:
         }, d);
 
         item->setPos(QPointF(0,0));
-        item->sync(d);
+        item->sync(d);*/
     }
 
     void rollback(PageScene* page) override {
@@ -73,7 +73,16 @@ public:
 
     }
 
-    void update(QUuid elementId, const DrawableData& data) override {}
+    void update(QUuid elementId, const DrawableData& data) override {
+        DrawableData newData = data;
+        //QPointF delta = newPos - oldPos;
+        //DrawableData d = item->getData();
+
+
+
+        //item->setPos(QPointF(0,0));
+        //item->sync(newData);
+    }
 };
 
 #endif // MOVEITEMOPERATION_H

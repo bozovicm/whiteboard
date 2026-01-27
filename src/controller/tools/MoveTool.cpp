@@ -5,6 +5,8 @@
 #include "MoveItemRequestModel.hpp"
 #include "Request.hpp"
 #include "MoveTool.hpp"
+#include "StrokeDraft.hpp"
+#include "EditItemOperation.hpp"
 
 void MoveTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
@@ -15,19 +17,31 @@ void MoveTool::onMousePress(
     _items.clear();
     _startPositions.clear();
 
+    _lastScenePos = event->scenePos();
+
+
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
-            //qDebug() << drawable->elementId;
             _items.push_back(drawable);
             _startPositions[drawable] = drawable->pos();
+
+            DrawableDraft* draft = drawable->getDraft();
+            DrawableData oldData = drawable->getData();
+            QUuid itemId = drawable->elementId();
+            QUuid opId = QUuid::createUuid();
+            _drafts[itemId] = draft;
+
+            _pendingOpId = opId;
+
+            auto* op = new EditItemOperation(opId, 0, itemId, oldData, oldData, drawable);
+            scene->addOperation(op);
+
         }
     }
 
     if (_items.isEmpty())
         return;
 
-    _lastScenePos = event->scenePos();
-    //_originalItemPos =
 
 }
 
@@ -41,8 +55,9 @@ void MoveTool::onMouseMove(
     QPointF delta = event->scenePos() - _lastScenePos;
 
     for (auto* item : _items) {
-        item->moveBy(delta.x(), delta.y());
-        //item->setPos(event->scenePos());
+        DrawableDraft* draft = _drafts[item->elementId()]; //item->getDraft();
+        draft->move(delta);
+        scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
     }
 
     _lastScenePos = event->scenePos();
@@ -57,30 +72,28 @@ void MoveTool::onMouseRelease(
     if (_items.isEmpty())
         return;
     for (auto* item : _items) {
-        QPointF oldPos = _startPositions[item];
-        QPointF newPos = item->pos();
-        QPointF delta = newPos - oldPos;
 
-        if (delta.isNull())
-            continue;
+        QPointF delta = event->scenePos() - _lastScenePos;
 
-        QUuid opId = QUuid::createUuid();
 
-        //bice dodata MoveItemsOperation zbog undo-a
-        auto* op = new MoveItemOperation(opId, item, oldPos, newPos);
-        scene->addOperation(op);
+        DrawableDraft* draft = _drafts[item->elementId()];
+        draft->move(delta);
+        scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
 
-        MoveItemRequestModel request(
+        EditItemRequestModel request(
             scene->pageIdx(),
             item->elementId(),
-            delta
+            draft->toElement().data);
+
+
+        scene->controller().editElement(
+            Request<EditItemRequestModel>(_pendingOpId, request)
             );
 
-        scene->controller().moveElement(
-            Request<MoveItemRequestModel>(opId, request)
-            );
+
     }
 
+    _drafts.clear();
     _items.clear();
     _startPositions.clear();
 

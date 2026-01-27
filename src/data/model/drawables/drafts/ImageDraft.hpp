@@ -17,6 +17,11 @@ public:
 
     void updateRect(const QRectF& rect);
 
+    void move(const QPointF& delta) override;
+    void setColor(const QColor& color) override;
+    void setThickness(const qreal thickness) override;
+    void map(QTransform t, DrawableData data) override;
+
 private:
     ImageData _data;
     QPixmap _pixmap;

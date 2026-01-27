@@ -12,6 +12,11 @@ public:
     const RectangleData& data() const { return _data; }
     DrawableElement toElement() const override;
     void updateRect(const QRectF& rect);
+    void move(const QPointF& delta) override;
+    void setColor(const QColor& color) override;
+    void setThickness(const qreal thickness) override;
+    void map(QTransform t, DrawableData data) override;
+
 
 
 private:

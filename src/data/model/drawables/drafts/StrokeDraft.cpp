@@ -32,3 +32,24 @@ StrokeData StrokeDraft::data() const {
         _points, _color, _thickness
     };
 }
+
+
+void StrokeDraft::move(const QPointF& delta) {
+
+    for (auto& p : _points)
+        p += delta;
+}
+
+void StrokeDraft::map(QTransform t, DrawableData data) {
+    if (const auto* strokeData = std::get_if<StrokeData>(&data)) {
+
+        StrokeData tempData = *strokeData;
+        for(int i = 0; i < tempData.points.size(); i++)
+            _points[i] = t.map(tempData.points[i]);
+    }
+
+}
+
+void StrokeDraft::setColor(const QColor& color) {_color = color;}
+void StrokeDraft::setThickness(const qreal thickness) {_thickness = thickness;}
+

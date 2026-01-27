@@ -14,4 +14,9 @@ public:
     void update(const QPointF &scenePos) override;
     StrokeData data() const; // slcno kao stroke samo sa transparency alfa
     DrawableElement toElement() const override;
+    void move(const QPointF& delta) override;
+    void setColor(const QColor& color) override;
+    void setThickness(const qreal thickness) override;
+    void map(QTransform t, DrawableData data) override;
+
 };

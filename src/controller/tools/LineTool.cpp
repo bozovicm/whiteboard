@@ -29,7 +29,7 @@ void LineTool::onMousePress(
         _pendingOpId = QUuid::createUuid();
         _currentId = QUuid::createUuid();
 
-        _item->elementId() = _currentId;
+        _item->elementId(_currentId);
 
         AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
         //qDebug() << "Added ID" << _pendingOpId;

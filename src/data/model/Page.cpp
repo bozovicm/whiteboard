@@ -49,26 +49,6 @@ void Page::moveElement(QUuid elementId, QPointF delta) {
 
     DrawableElement& element = it.value();
 
-    std::visit([&](auto& data) {
-        using T = std::decay_t<decltype(data)>;
-
-        if constexpr (std::is_same_v<T, StrokeData>) {
-            for (auto& p : data.points)
-                p += delta;
-        }
-        else if constexpr (std::is_same_v<T, RectangleData>) {
-            data.rect.translate(delta);
-        }
-        else if constexpr (std::is_same_v<T, LineData>) {
-            data.start += delta;
-            data.end += delta;
-        }
-        else if constexpr (std::is_same_v<T, ImageData>) {
-            data.rect.translate(delta);
-        }
-
-    }, element.data);
-
 }
 
 
@@ -80,25 +60,10 @@ void Page::editElement(QUuid elementId, DrawableData data) {
         return;
 
     DrawableElement& element = it.value();
+    element.data = data;
 
-    std::visit([&](auto& data) {
-        using T = std::decay_t<decltype(data)>;
 
-        if constexpr (std::is_same_v<T, StrokeData>) {
-            //
-            element.data = data;
-        }
-        else if constexpr (std::is_same_v<T, RectangleData>) {
-            //
-            element.data = data;
-        }
-        else if constexpr (std::is_same_v<T, LineData>) {
-            element.data = data;
-        }
-        else if constexpr (std::is_same_v<T, ImageData>) {
-            element.data = data;
-        }
-    }, data);
+
 
 }
 

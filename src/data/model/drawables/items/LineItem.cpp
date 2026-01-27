@@ -64,3 +64,7 @@ DrawableData LineItem::getData()const{
 DrawableDraft* LineItem::getDraft() const {
     return new LineDraft(_data);
 }
+
+//void LineItem::move(const QPointF& delta) {
+
+//}

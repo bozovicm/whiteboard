@@ -17,6 +17,7 @@ private:
     QPointF _lastScenePos;
 
     QHash<DrawableItem*, QTransform> _startTransforms;
+    QHash<QUuid, DrawableData> _originalData;
 
     enum class ResizeHandle {
         None,
