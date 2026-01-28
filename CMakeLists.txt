@@ -106,6 +106,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
     src/controller/communication/EditItemResponse.hpp
+    src/controller/communication/ErrorResponse.hpp
 )
 
 set(PROJECT_SOURCES
