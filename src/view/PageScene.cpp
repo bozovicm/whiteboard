@@ -13,16 +13,22 @@
 #include "UiManager.hpp"
 
 PageScene::PageScene(QObject* parent)
-    : QGraphicsScene(parent), _pageTheme(UiManager::instance()->defaultTheme), _pageSize(UiManager::instance()->defaultSize) {
+    : QGraphicsScene(parent),
+      _pageTheme(UiManager::instance()->defaultTheme),
+      _pageSize(UiManager::instance()->defaultSize) {
     initialize();
 }
 PageScene::PageScene(
     PageSize pageSize, PageTheme theme, qint32 pageIdx, QObject* parent)
-    : QGraphicsScene(parent), _pageSize(pageSize), _pageIdx(pageIdx), _pageTheme(theme) {
+    : QGraphicsScene(parent),
+      _pageSize(pageSize),
+      _pageIdx(pageIdx),
+      _pageTheme(theme) {
     initialize();
 }
 PageScene::~PageScene() {
     delete _controller;
+    delete _logger;
     /* TODO: delete all items */
     disconnect(
         Document::instance(), &Document::sendAddItemResponse,
@@ -47,6 +53,7 @@ void PageScene::configureScene() {
 }
 void PageScene::initialize() {
     _controller = new Controller();
+    _logger = new Logger();
 
     configureScene();
 
@@ -148,6 +155,21 @@ void PageScene::receiveEditItemResponse(const EditItemResponse &response) {
             item->sync(response.element().data);
         }
         // log da ne postoji item
+    }
+}
+void PageScene::receiveErrorResponse(const ErrorResponse &response) {
+    if (response.pageIdx() != _pageIdx)
+        return;
+
+    _logger->log(LogType::ERR, response.msg);
+    if (_stash.find(response.pendingOpId()) != _stash.end()) {
+        auto* operation = _stash[response.pendingOpId()];
+        operation->rollback(this);
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+    }
+    else {
+        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"));
     }
 }
 Controller& PageScene::controller() const {

@@ -10,12 +10,12 @@
 #include "AddItemResponse.hpp"
 #include "RemoveItemResponse.hpp"
 #include "EditItemResponse.hpp"
-#include "Response.hpp"
+#include "ErrorResponse.hpp"
+#include "Logger.hpp"
 
 class DrawableItem;
 class ToolManager;
 class Controller;
-class Response;
 class Document;
 class Tool;
 /**
@@ -52,6 +52,7 @@ private:
      * obrise u destruktoru.
      */
     Controller* _controller;
+    Logger* _logger;
     /**
      * @brief initialize
      * pravi kontroler (koji destruktor mora da obrise) i
@@ -103,4 +104,5 @@ public slots:
     void receiveAddItemResponse(const AddItemResponse& response);
     void receiveRemoveItemResponse(const RemoveItemResponse& response);
     void receiveEditItemResponse(const EditItemResponse& response);
+    void receiveErrorResponse(const ErrorResponse& response);
 };

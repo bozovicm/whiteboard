@@ -16,51 +16,94 @@
 #include "MoveItemRequestModel.hpp"
 
 void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
+    auto* doc = Document::instance();
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     auto element = requestModel.element;
-    // provera da li stranica postoji
-    // provera da li vec postoji element sa istim id-jem
-    Document::instance()->history.push(new AddElementCmd(request.pendingOpId(), pageIdx, element));
+    if (!doc->pageExists(pageIdx)) {
+        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        ErrorResponse response(request.pendingOpId(), -1, msg);
+        emit sendErrorResponse(response);
+        return;
+    }
+    if (doc->elementExists(pageIdx, element.id)) {
+        QString msg("element " + element.id.toString( )+ " on page " + QString(QChar(pageIdx)) + " already exists");
+        ErrorResponse response(request.pendingOpId(), pageIdx, msg);
+        emit sendErrorResponse(response);
+        return;
+    }
+    doc->history.push(new AddElementCmd(request.pendingOpId(), pageIdx, element));
 }
 void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
+    auto* doc = Document::instance();
     auto requestModel = request.payload();
     auto newPage = new Page(requestModel.pageIdx, requestModel.size, requestModel.theme);
-    // provera da li vec postoji stranica sa istim id-jem
-    Document::instance()->history.push(new AddPageCmd(request.pendingOpId(), newPage));
+    if (!doc->pageExists(pageIdx)) {
+        QString msg("page " + QString(QChar(pageIdx)) + " already exists");
+        ErrorResponse response(request.pendingOpId(), -1, msg);
+        emit sendErrorResponse(response);
+        return;
+    }
+    doc->history.push(new AddPageCmd(request.pendingOpId(), newPage));
 }
 void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request) {
+    auto* doc = Document::instance();
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     auto elementId = requestModel.elementId;
+    if (!doc->pageExists(pageIdx)) {
+        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        ErrorResponse response(request.pendingOpId(), -1, msg);
+        emit sendErrorResponse(response);
+        return;
+    }
 
-    if (auto el = Document::instance()->getElement(pageIdx, elementId)) {
-        Document::instance()->history.push(new RemoveElementCmd(request.pendingOpId(), pageIdx, el.value()));
+    if (auto el = doc->getElement(pageIdx, elementId)) {
+        doc->history.push(new RemoveElementCmd(request.pendingOpId(), pageIdx, el.value()));
     }
     else {
-        _logger.log(LogType::ERR, "element with id " + elementId + " on page " + pageIdx + " doesn't exist");
+        QString msg("element " + element.id.toString( )+ " on page " + QString(QChar(pageIdx)) + " doesn't exist");
+        ErrorResponse response(request.pendingOpId(), pageIdx, msg);
+        emit sendErrorResponse(response);
+        return;
     }
 }
 void LocalBackend::removePage(const Request<RemovePageRequestModel> &request) {
+    auto* doc = Document::instance();
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
-    // provera da li postoji stranica sa tim id-jem
-    auto page = Document::instance()->getPage(pageIdx);
-    Document::instance()->history.push(new RemovePageCmd(request.pendingOpId(), page));
+    if (!doc->pageExists(pageIdx)) {
+        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        ErrorResponse response(request.pendingOpId(), -1, msg);
+        emit sendErrorResponse(response);
+        return;
+    }
+    auto page = doc->getPage(pageIdx);
+    doc->history.push(new RemovePageCmd(request.pendingOpId(), page));
 }
 
 void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
+    auto* doc = Document::instance();
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     auto elementId = requestModel.elementId;
     auto newElement = requestModel.newElement;
-    // provera stranice takodje
-    if (auto el = Document::instance()->getElement(pageIdx, elementId)) {
-        Document::instance()->history.push(
+    if (!doc->pageExists(pageIdx)) {
+        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        ErrorResponse response(request.pendingOpId() -1, msg);
+        emit sendErrorResponse(response);
+        return;
+    }
+
+    if (auto el = doc->getElement(pageIdx, elementId)) {
+        doc->history.push(
             new EditElementCmd(request.pendingOpId(), pageIdx, el.value(), newElement));
     }
     else {
-        _logger.log(LogType::ERR, "element with id " + elementId + " on page " + pageIdx + " doesn't exist");
+        QString msg("element " + element.id.toString( )+ " on page " + QString(QChar(pageIdx)) + " doesn't exist");
+        ErrorResponse response(request.pendingOpId(), pageIdx, msg);
+        emit sendErrorResponse(response);
+        return;
     }
 }
 

@@ -1,12 +1,16 @@
 #include "Logger.hpp"
+#include <QDebug>
 
 void Logger::log(LogType type, QString msg) {
+    QString fullMsg("");
     switch (type) {
     case INFO:
-        qInfo() << "INFO: " + msg; break;
+        fullMsg += "INFO: "; break;
     case WARN:
-        qWarning() << "WARN: " + msg; break;
+        fullMsg += "WARN: "; break;
     case ERR:
-        qDebug() << "ERR: " + msg; break;
+        fullMsg += "ERR: "; break;
     }
+
+    qInfo() << fullMsg;
 }

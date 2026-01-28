@@ -7,8 +7,10 @@
 #include <QHash>
 #include "AddPageResponse.hpp"
 #include "RemovePageResponse.hpp"
+#include "ErrorResponse.hpp"
 #include "Controller.hpp"
 #include "Operation.hpp"
+#include "Logger.hpp"
 
 class PageScene;
 
@@ -26,6 +28,9 @@ private:
     QHash<QUuid, Operation<View> *> _stash;
 
     Controller* _controller;
+    Logger* _logger;
+
+    bool resolveOperation(const Response& response);
 
 public:
     explicit View(QWidget* parent = nullptr);
@@ -60,4 +65,5 @@ public slots:
 
     void receiveAddPageResponse(const AddPageResponse& response);
     void receiveRemovePageResponse(const RemovePageResponse& response);
+    void receiveErrorResponse(const ErrorResponse& response);
 };

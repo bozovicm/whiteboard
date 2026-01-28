@@ -18,6 +18,7 @@ View::View(QWidget *parent)
     scale(3.5*_zoomStep, 3.5*_zoomStep);
 
     _controller = new Controller();
+    _logger = new Logger();
 
     auto pendingOpId = QUuid::createUuid();
     AddPageOperation* op = new AddPageOperation(pendingOpId, scene);
@@ -41,6 +42,7 @@ View::View(QWidget *parent)
 
 View::~View() {
     delete _controller;
+    delete _logger;
     /* TODO: delete all page scenes */
     disconnect(
         Document::instance(), &Document::sendAddPageResponse,
@@ -117,19 +119,34 @@ void View::receiveRemovePageRequest() {
 }
 
 void View::receiveAddPageResponse(const AddPageResponse& response) {
-    if (response.pendingOpId() != QUuid()) {
-        Operation<View>* operation = _stash[response.pendingOpId()];
-        if (!response.valid())
-            operation->rollback(this);
-
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
-    }
-    else {
+    if (!resolveOperation(response)) {
+        _logger->log(LogType::WARN, "View::addPageResponse no op not implemented");
         /* TODO */
     }
 }
 void View::receiveRemovePageResponse(const RemovePageResponse& response) {
+    if (!resolveOperation(response)) {
+        _logger->log(LogType::WARN, "View::removePageResponse no op not implemented");
+        /* TODO */
+    }
+}
+void View::receiveErrorResponse(const ErrorResponse &response) {
+    if (response.pageIdx() != -1)
+        return;
+
+    _logger->log(LogType::ERR, response.msg);
+    if (_stash.find(response.pendingOpId()) != _stash.end()) {
+        auto* operation = _stash[response.pendingOpId()];
+        operation->rollback(this);
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+    }
+    else {
+        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"));
+    }
+}
+bool View::resolveOperation(const Response &response) {
+    bool resolved = false;
     if (response.pendingOpId() != QUuid()) {
         Operation<View>* operation = _stash[response.pendingOpId()];
         if (!response.valid())
@@ -137,11 +154,12 @@ void View::receiveRemovePageResponse(const RemovePageResponse& response) {
 
         delete _stash[response.pendingOpId()];
         _stash.remove(response.pendingOpId());
+        resolved = true;
     }
-    else {
-        /* TODO */
-    }
+
+    return resolved;
 }
+
 void View::resizeEvent(QResizeEvent* event) {
     QGraphicsView::resizeEvent(event);
     centerOn(currentPageScene()->pageRect().center());

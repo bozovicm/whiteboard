@@ -72,3 +72,11 @@ void Document::removePage(QUuid pendingOpId, qint32 pageIdx) {
 
     emit sendRemovePageResponse(response);
 }
+
+bool Document::pageExists(qint32 pageIdx) {
+    return (pageIdx >= 0 && pageIdx <= _pages.size())
+           && (_pages[pageIdx] != nullptr);
+}
+bool Document::elementExists(qint32 pageIdx, QUuid elementId) {
+    return _pages[pageIdx]->elements().find(elementId) != _pages[pageIdx]->elements().end();
+}
