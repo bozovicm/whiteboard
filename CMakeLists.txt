@@ -56,6 +56,7 @@ set(DATA_SOURCES
     src/data/model/commands/RemoveElementCmd.hpp
     src/data/model/commands/AddPageCmd.hpp
     src/data/model/commands/RemovePageCmd.hpp
+    src/data/model/commands/EditElementCmd.hpp
 )
 
 set(VIEW_SOURCES
@@ -103,9 +104,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemResponse.hpp
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
-
-
-
+    src/controller/communication/EditItemResponse.hpp
 )
 
 set(PROJECT_SOURCES
