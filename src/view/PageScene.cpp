@@ -60,9 +60,7 @@ void PageScene::initialize() {
         Document::instance(), &Document::sendEditItemResponse,
         this, &PageScene::receiveEditItemResponse);
 }
-// void PageScene::pageIdx(qint32 pageIdx) {
-//     _pageIdx = pageIdx;
-// }
+
 qint32 PageScene::pageIdx() const {
     return _pageIdx;
 }
@@ -105,6 +103,7 @@ void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
 }
 
 void PageScene::addOperation(Operation<PageScene>* op) {
+    // provera da li operacija vec postoji
     _stash.insert(op->id, op);
     op->commit(this);
 }
@@ -123,6 +122,7 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
         _items.insert(item->elementId(), item);
         addItem(item);
     }
+    // log da ne postoji item
 }
 
 void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
@@ -135,6 +135,7 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
         _items.remove(response.elementId());
         removeItem(item);
     }
+    // log da ne postoji item
 }
 void PageScene::receiveEditItemResponse(const EditItemResponse &response) {
     if (response.pageIdx() != _pageIdx)
@@ -146,6 +147,7 @@ void PageScene::receiveEditItemResponse(const EditItemResponse &response) {
             DrawableItem* item = _items[response.element().id];
             item->sync(response.element().data);
         }
+        // log da ne postoji item
     }
 }
 Controller& PageScene::controller() const {
@@ -153,10 +155,12 @@ Controller& PageScene::controller() const {
 }
 
 void PageScene::removeItem(DrawableItem* item) {
+    // provera da li item postoji
     QGraphicsScene::removeItem(item);
     _items.remove(item->elementId());
 }
 void PageScene::addItem(DrawableItem* item) {
+    // provera da li item postoji
     _items.insert(item->elementId(), item);
     QGraphicsScene::addItem(item);
 }

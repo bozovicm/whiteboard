@@ -37,14 +37,8 @@ View::View(QWidget *parent)
     setDragMode(QGraphicsView::NoDrag);
     setMouseTracking(true);
     setRenderHint(QPainter::Antialiasing);
-    // setAlignment(Qt::AlignCenter);
-    // setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
-    // setResizeAnchor(QGraphicsView::AnchorViewCenter);
-    // setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    // setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    // setDragMode(QGraphicsView::NoDrag);
-
 }
+
 View::~View() {
     delete _controller;
     /* TODO: delete all page scenes */
@@ -63,25 +57,31 @@ qint32 View::currentPageIdx() const {
     return _currentPageIdx;
 }
 void View::setCurrentPage(qint32 pageIdx) {
+    // provera da li postoji stranica
+    // log promene
     _currentPageIdx = pageIdx;
     setScene(_pageScenes[_currentPageIdx]);
     centerOn(currentPageScene()->pageRect().center());
 }
 PageScene* View::currentPageScene() {
+    // provera da li postoji stranica
     return _pageScenes[_currentPageIdx];
 }
 void View::nextPage() {
+    // log promene
     if (_currentPageIdx + 1 < _pageScenes.size()) {
         setCurrentPage(_currentPageIdx + 1);
     }
 }
 void View::previousPage() {
+    // log promene
     if (_currentPageIdx - 1 >= 0) {
         setCurrentPage(_currentPageIdx - 1);
     }
 }
 
 void View::addPage(PageScene* page) {
+    // log promene
     if (_pageScenes.empty())
         _pageScenes.push_back(page);
     else
@@ -176,7 +176,7 @@ void View::exportCurrentPageAsImage(const QString& filePath)
         sceneRect.size().toSize(),
         QImage::Format_ARGB32
         );
-    image.fill(Qt::white); // bela pozadina
+    image.fill(currentPageScene()->theme().pageColor);
 
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
@@ -201,10 +201,12 @@ const QVector<PageScene *>& View::pages() {
 }
 
 void View::addOperation(Operation<View>* op) {
+    // provera da li operacija vec postoji
     _stash.insert(op->id, op);
     op->commit(this);
 }
 Operation<View>* View::getOperation(QUuid pendingOpId) const {
+    // log ako ne postoji
     if (_stash.find(pendingOpId) != _stash.end())
         return _stash[pendingOpId];
     else
