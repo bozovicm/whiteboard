@@ -64,6 +64,7 @@ set(VIEW_SOURCES
     src/view/PageScene.hpp src/view/PageScene.cpp
 
     # operations
+    src/view/operations/OperationManager.hpp
     src/view/operations/Operation.hpp
     src/view/operations/AddItemOperation.hpp
     src/view/operations/EditItemOperation.hpp
