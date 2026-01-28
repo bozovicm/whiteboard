@@ -31,7 +31,7 @@ PageScene::~PageScene() {
     delete _controller;
     delete _logger;
     delete _operationManager;
-    /* TODO: delete all items */
+
     disconnect(
         Document::instance(), &Document::sendAddItemResponse,
         this, &PageScene::receiveAddItemResponse);
@@ -41,6 +41,8 @@ PageScene::~PageScene() {
     disconnect(
         Document::instance(), &Document::sendEditItemResponse,
         this, &PageScene::receiveEditItemResponse);
+
+    qDeleteAll(_items);
 }
 void PageScene::configureScene() {
     if (_pageSize.infinite) {
@@ -102,12 +104,6 @@ void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMouseMove(e, this);
 }
 void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
-    /* ignore release events if there was no mouse press event prior to this */
-    /*if (e->buttons() == Qt::NoButton) {
-        e->ignore();
-        return;
-    }*/
-
     auto& tool = ToolManager::instance()->activeTool();
     tool.onMouseRelease(e, this);
 }
@@ -123,7 +119,7 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
             addItem(item);
         }
         else {
-            _logger->log(LogType::ERR, QString("item %1 already exists").arg(response.element().id.toString()), __FUNCTION__);
+            _logger->log(LogType::ERR, QString("item %1 already exists").arg(response.element().id.toString()));
         }
     }
 }
@@ -139,7 +135,7 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
             removeItem(item);
         }
         else {
-            _logger->log(LogType::ERR, QString("item %1 doesn't exist").arg(response.elementId().toString()), __FUNCTION__);
+            _logger->log(LogType::ERR, QString("item %1 doesn't exist").arg(response.elementId().toString()));
         }
     }
 }
@@ -154,7 +150,7 @@ void PageScene::receiveEditItemResponse(const EditItemResponse &response) {
             item->sync(response.element().data);
         }
         else {
-            _logger->log(LogType::ERR, QString("item %1 doesn't exist").arg(response.element().id.toString()), __FUNCTION__);
+            _logger->log(LogType::ERR, QString("item %1 doesn't exist").arg(response.element().id.toString()));
         }
     }
 }
@@ -162,13 +158,13 @@ void PageScene::receiveErrorResponse(const ErrorResponse &response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    _logger->log(LogType::ERR, response.msg, __FUNCTION__);
+    _logger->log(LogType::ERR, response.msg);
     if (auto* operation = _operationManager->get(response.pendingOpId())) {
         operation->rollback(this);
         _operationManager->remove(operation->id);
     }
     else {
-        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"), __FUNCTION__);
+        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"));
     }
 }
 Controller& PageScene::controller() const {

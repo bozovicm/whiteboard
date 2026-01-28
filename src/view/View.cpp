@@ -51,8 +51,7 @@ View::~View() {
         Document::instance(), &Document::sendRemovePageResponse,
         this, &View::receiveRemovePageResponse);
 
-    for (int i = 0; i < _pageScenes.size(); ++i)
-        delete _pageScenes[i];
+    qDeleteAll(_pageScenes);
 }
 
 qint32 View::currentPageIdx() const {
@@ -60,18 +59,18 @@ qint32 View::currentPageIdx() const {
 }
 void View::setCurrentPage(qint32 pageIdx) {
     if (!pageExists(pageIdx)) {
-        _logger->log(LogType::ERR, QString("page %1 doesn't exist").arg(pageIdx), __FUNCTION__);
+        _logger->log(LogType::ERR, QString("page %1 doesn't exist").arg(pageIdx));
         return;
     }
 
     _currentPageIdx = pageIdx;
     setScene(_pageScenes[_currentPageIdx]);
     centerOn(currentPageScene()->pageRect().center());
-    _logger->log(LogType::INFO, QString("page %1 set as current").arg(_currentPageIdx), __FUNCTION__);
+    _logger->log(LogType::INFO, QString("page %1 set as current").arg(_currentPageIdx));
 }
 PageScene* View::currentPageScene() {
     if (!pageExists(_currentPageIdx)) {
-        _logger->log(LogType::ERR, QString("page %1 doesn't exist").arg(_currentPageIdx), __FUNCTION__);
+        _logger->log(LogType::ERR, QString("page %1 doesn't exist").arg(_currentPageIdx));
         return nullptr;
     }
     else
@@ -79,11 +78,11 @@ PageScene* View::currentPageScene() {
 }
 void View::nextPage() {
     setCurrentPage(_currentPageIdx + 1);
-    _logger->log(LogType::INFO, QString("next page - %1").arg(_currentPageIdx), __FUNCTION__);
+    _logger->log(LogType::INFO, QString("next page - %1").arg(_currentPageIdx));
 }
 void View::previousPage() {
     setCurrentPage(_currentPageIdx - 1);
-    _logger->log(LogType::INFO, QString("prev page - %1").arg(_currentPageIdx), __FUNCTION__);
+    _logger->log(LogType::INFO, QString("prev page - %1").arg(_currentPageIdx));
 }
 
 void View::addPage(PageScene* page) {
@@ -95,14 +94,14 @@ void View::addPage(PageScene* page) {
             _pageScenes[i]->pageIdx(i);
     }
 
-    _logger->log(LogType::INFO, QString("page %1 added").arg(page->pageIdx()), __FUNCTION__);
+    _logger->log(LogType::INFO, QString("page %1 added").arg(page->pageIdx()));
 }
 
 void View::removePage(qint32 pageIdx) {
     _pageScenes.removeAt(pageIdx);
     for (auto i = 0; i < _pageScenes.size(); ++i)
         _pageScenes[i]->pageIdx(i);
-    _logger->log(LogType::INFO, QString("page %1 removed").arg(pageIdx), __FUNCTION__);
+    _logger->log(LogType::INFO, QString("page %1 removed").arg(pageIdx));
 }
 
 void View::receiveAddPageRequest() {
@@ -128,13 +127,13 @@ void View::receiveRemovePageRequest() {
 
 void View::receiveAddPageResponse(const AddPageResponse& response) {
     if (!_operationManager->resolve(response, this)) {
-        _logger->log(LogType::WARN, "View::addPageResponse no op not implemented", __FUNCTION__);
+        _logger->log(LogType::WARN, "View::addPageResponse no op not implemented");
         /* TODO */
     }
 }
 void View::receiveRemovePageResponse(const RemovePageResponse& response) {
     if (!_operationManager->resolve(response, this)) {
-        _logger->log(LogType::WARN, "View::removePageResponse no op not implemented", __FUNCTION__);
+        _logger->log(LogType::WARN, "View::removePageResponse no op not implemented");
         /* TODO */
     }
 }
@@ -142,13 +141,13 @@ void View::receiveErrorResponse(const ErrorResponse &response) {
     if (response.pageIdx() != -1)
         return;
 
-    _logger->log(LogType::ERR, response.msg, __FUNCTION__);
+    _logger->log(LogType::ERR, response.msg);
     if (auto* operation = _operationManager->get(response.pendingOpId())) {
         operation->rollback(this);
         _operationManager->remove(response.pendingOpId());
     }
     else {
-        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"), __FUNCTION__);
+        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"));
     }
 }
 

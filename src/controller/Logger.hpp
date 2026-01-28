@@ -14,6 +14,5 @@ public:
 
     void log(
         LogType type,
-        QString msg,
-        QString func);
+        QString msg);
 };
