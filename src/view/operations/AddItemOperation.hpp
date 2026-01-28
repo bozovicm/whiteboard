@@ -10,8 +10,8 @@ class DrawableItem;
 class AddItemOperation: public Operation<PageScene> {
 public:
     qint32 pageIdx;
-    AddItemOperation(QUuid id, qint32 pageIdx, DrawableItem* item)
-        : Operation(id), pageIdx(pageIdx), item(item) {}
+    AddItemOperation(QUuid pendingOpId, qint32 pageIdx, DrawableItem* item)
+        : Operation(pendingOpId), pageIdx(pageIdx), item(item) {}
     DrawableItem* item;
 
     void update(QUuid elementId, const DrawableData& data) override {

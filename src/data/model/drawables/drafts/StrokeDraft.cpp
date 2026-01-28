@@ -1,7 +1,7 @@
 #include "StrokeDraft.hpp"
 
 StrokeDraft::StrokeDraft(QColor color, qreal thickness, qreal minDistance)
-    : _color(color), _thickness(thickness), _minDistance(minDistance) {}
+    : DrawableDraft(QUuid::createUuid()), _color(color), _thickness(thickness), _minDistance(minDistance) {}
 StrokeDraft::StrokeDraft(QUuid elementId, const StrokeData& data)
     : DrawableDraft(elementId) {
     _color = data.color;

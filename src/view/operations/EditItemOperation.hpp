@@ -11,32 +11,28 @@
 
 class EditItemOperation: public Operation<PageScene> {
 public:
-    //DrawableItem* original;
-    //DrawableItem* modified;
+    qint32 pageIdx;
     QUuid elementId;
     DrawableItem* item;
     DrawableData oldData;
     DrawableData newData;
 
+    EditItemOperation(QUuid pendingOpId,
+                      qint32 pageIdx,
+                      DrawableData oldData,
+                      DrawableData newData,
+                      DrawableItem* item)
+        : Operation(pendingOpId), pageIdx(pageIdx), elementId(item->elementId()),
+          oldData(std::move(oldData)), newData(std::move(newData)), item(item) {}
 
-    EditItemOperation(QUuid id, qint32 pageIdx, QUuid elementId,
-                      DrawableData oldData, DrawableData newData, DrawableItem* item)
-        : Operation(id), elementId(item->elementId()),
-        oldData(std::move(oldData)), newData(std::move(newData)), item(item) {
-    }
-
-    void commit(PageScene* scene) override {
-    }
+    void commit(PageScene* scene) override {}
 
     void rollback(PageScene* scene) override {
         item->sync(oldData);
-
     }
 
     void update(QUuid elementId, const DrawableData& data) override {
         newData = data;
         item->sync(newData);
-
-
     }
 };

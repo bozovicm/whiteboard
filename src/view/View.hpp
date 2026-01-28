@@ -11,6 +11,7 @@
 #include "Controller.hpp"
 #include "Operation.hpp"
 #include "Logger.hpp"
+#include "OperationManager.hpp"
 
 class PageScene;
 
@@ -25,12 +26,11 @@ private:
     const qreal _minZoom = 1.;
     const qreal _maxZoom = 8.;
 
-    QHash<QUuid, Operation<View> *> _stash;
-
     Controller* _controller;
     Logger* _logger;
+    OperationManager<View>* _operationManager;
 
-    bool resolveOperation(const Response& response);
+    bool pageExists(qint32 pageIdx);
 
 public:
     explicit View(QWidget* parent = nullptr);
@@ -45,9 +45,6 @@ public:
     void previousPage();
     void addPage(PageScene* page);
     void removePage(qint32 pageIdx);
-
-    void addOperation(Operation<View>* op);
-    Operation<View>* getOperation(QUuid pendingOpId) const;
 
     void exportCurrentPageAsImage(const QString& filePath);//export
 

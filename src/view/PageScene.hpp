@@ -12,6 +12,7 @@
 #include "EditItemResponse.hpp"
 #include "ErrorResponse.hpp"
 #include "Logger.hpp"
+#include "OperationManager.hpp"
 
 class DrawableItem;
 class ToolManager;
@@ -44,7 +45,6 @@ private:
      * @brief _stash
      * kolekcija koja sadrzi operacije za optimisticno crtanje
      */
-    QHash<QUuid, Operation<PageScene> *> _stash;
     QHash<QUuid, DrawableItem *> _items;
     /**
      * @brief _controller
@@ -53,6 +53,7 @@ private:
      */
     Controller* _controller;
     Logger* _logger;
+    OperationManager<PageScene>* _operationManager;
     /**
      * @brief initialize
      * pravi kontroler (koji destruktor mora da obrise) i
@@ -65,7 +66,7 @@ private:
      */
     void configureScene();
     bool isInsidePage(const QPointF& point);
-    bool resolveOperation(const Response& response);
+    bool itemExists(QUuid itemId);
 
     bool filterMouseMoveEvents(QObject *object, QEvent *event);
     bool filterMouseReleaseEvents(QObject *object, QEvent *event);
@@ -84,10 +85,9 @@ public:
      * prilikom dodavanja operacije u stash, odmah se radi i commit
      * (to ce da promeni scenu u skladu sa operacijom).
      */
-    void addOperation(Operation<PageScene>* op);
-    Operation<PageScene>* getOperation(QUuid pendingOpId);
 
     Controller& controller() const;
+    OperationManager<PageScene>& operationManager();
 
     void removeItem(DrawableItem* item);
     void addItem(DrawableItem* item);

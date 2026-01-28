@@ -11,6 +11,7 @@
 #include "Response.hpp"
 #include "Operation.hpp"
 #include "UiManager.hpp"
+#include "OperationManager.hpp"
 
 PageScene::PageScene(QObject* parent)
     : QGraphicsScene(parent),
@@ -29,6 +30,7 @@ PageScene::PageScene(
 PageScene::~PageScene() {
     delete _controller;
     delete _logger;
+    delete _operationManager;
     /* TODO: delete all items */
     disconnect(
         Document::instance(), &Document::sendAddItemResponse,
@@ -54,6 +56,7 @@ void PageScene::configureScene() {
 void PageScene::initialize() {
     _controller = new Controller();
     _logger = new Logger();
+    _operationManager = new OperationManager<PageScene>();
 
     configureScene();
 
@@ -83,7 +86,7 @@ void PageScene::mousePressEvent(QGraphicsSceneMouseEvent *e) {
 void PageScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e) {
     QPointF pos = e->scenePos();
     /* ignore move events if there was no mouse press event prior to this */
-    if (!isInsidePage(pos)) {
+    if (e->buttons() == Qt::NoButton || !isInsidePage(pos)) {
         e->ignore();
         return;
     }
@@ -109,27 +112,20 @@ void PageScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e) {
     tool.onMouseRelease(e, this);
 }
 
-void PageScene::addOperation(Operation<PageScene>* op) {
-    // provera da li operacija vec postoji
-    _stash.insert(op->id, op);
-    op->commit(this);
-}
-
-Operation<PageScene>* PageScene::getOperation(QUuid pendingOpId) {
-    return _stash[pendingOpId];
-}
-
 void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
     if (response.pageIdx() != _pageIdx)
         return;
     /* ako operacija nije resena, to znaci da je response poslat preko
      * undo ili redo, pa moramo rucno da ga resimo */
-    if (!resolveOperation(response)) {
-        auto item = DrawableFactory::create(response.element());
-        _items.insert(item->elementId(), item);
-        addItem(item);
+    if (!_operationManager->resolve(response, this)) {
+        if (!itemExists(response.element().id)) {
+            auto item = DrawableFactory::create(response.element());
+            addItem(item);
+        }
+        else {
+            _logger->log(LogType::ERR, QString("item %1 already exists").arg(response.element().id.toString()), __FUNCTION__);
+        }
     }
-    // log da ne postoji item
 }
 
 void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
@@ -137,52 +133,56 @@ void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
         return;
     /* ako operacija nije resena, to znaci da je response poslat preko
      * undo ili redo, pa moramo rucno da ga resimo */
-    if (!resolveOperation(response)) {
-        DrawableItem* item = _items[response.elementId()];
-        _items.remove(response.elementId());
-        removeItem(item);
+    if (!_operationManager->resolve(response, this)) {
+        if (itemExists(response.elementId())) {
+            DrawableItem* item = _items[response.elementId()];
+            removeItem(item);
+        }
+        else {
+            _logger->log(LogType::ERR, QString("item %1 doesn't exist").arg(response.elementId().toString()), __FUNCTION__);
+        }
     }
-    // log da ne postoji item
 }
 void PageScene::receiveEditItemResponse(const EditItemResponse &response) {
     if (response.pageIdx() != _pageIdx)
         return;
     /* ako operacija nije resena, to znaci da je response poslat preko
      * undo ili redo, pa moramo rucno da ga resimo */
-    if (!resolveOperation(response)) {
+    if (!_operationManager->resolve(response, this)) {
         if (_items.find(response.element().id) != _items.end()) {
             DrawableItem* item = _items[response.element().id];
             item->sync(response.element().data);
         }
-        // log da ne postoji item
+        else {
+            _logger->log(LogType::ERR, QString("item %1 doesn't exist").arg(response.element().id.toString()), __FUNCTION__);
+        }
     }
 }
 void PageScene::receiveErrorResponse(const ErrorResponse &response) {
     if (response.pageIdx() != _pageIdx)
         return;
 
-    _logger->log(LogType::ERR, response.msg);
-    if (_stash.find(response.pendingOpId()) != _stash.end()) {
-        auto* operation = _stash[response.pendingOpId()];
+    _logger->log(LogType::ERR, response.msg, __FUNCTION__);
+    if (auto* operation = _operationManager->get(response.pendingOpId())) {
         operation->rollback(this);
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
+        _operationManager->remove(operation->id);
     }
     else {
-        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"));
+        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"), __FUNCTION__);
     }
 }
 Controller& PageScene::controller() const {
     return *_controller;
 }
+OperationManager<PageScene>& PageScene::operationManager() {
+    return *_operationManager;
+}
 
 void PageScene::removeItem(DrawableItem* item) {
-    // provera da li item postoji
     QGraphicsScene::removeItem(item);
     _items.remove(item->elementId());
 }
 void PageScene::addItem(DrawableItem* item) {
-    // provera da li item postoji
     _items.insert(item->elementId(), item);
     QGraphicsScene::addItem(item);
 }
@@ -190,23 +190,16 @@ void PageScene::addItem(DrawableItem* item) {
 QRectF PageScene::pageRect() const {
     return QRectF(QPointF(0,0), _pageSize.size);
 }
+
 bool PageScene::isInsidePage(const QPointF &point) {
     return pageRect().contains(point);
 }
-bool PageScene::resolveOperation(const Response& response) {
-    bool resolved = false;
-    if (response.pendingOpId() != QUuid() && _stash.find(response.pendingOpId()) != _stash.end()) {
-        Operation<PageScene>* operation = _stash[response.pendingOpId()];
-        if (!response.valid())
-            operation->rollback(this);
 
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
-        resolved = true;
-    }
-
-    return resolved;
+bool PageScene::itemExists(QUuid itemId) {
+    auto it = _items.find(itemId);
+    return it != _items.end() && it.value()->scene() == nullptr;
 }
+
 PageTheme PageScene::theme() const {
     return _pageTheme;
 }

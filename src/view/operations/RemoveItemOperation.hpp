@@ -11,8 +11,8 @@ class DrawableItem;
 class RemoveItemOperation: public Operation<PageScene> {
 public:
     qint32 pageIdx;
-    RemoveItemOperation(QUuid id, qint32 pageIdx)
-        : Operation(id), pageIdx(pageIdx) {}
+    RemoveItemOperation(QUuid pendingOpId, qint32 pageIdx)
+        : Operation(pendingOpId), pageIdx(pageIdx) {}
     DrawableItem* _item;
 
     void update(QUuid elementId, const DrawableData& data) override {

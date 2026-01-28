@@ -9,19 +9,19 @@
 
 
 void StrokeTool::onMousePress(QGraphicsSceneMouseEvent *event,PageScene *scene) {
-    _pendingOpId = QUuid::createUuid(); //svaki stoke svoj id
     auto manager = ToolManager::instance();
     _draft = std::make_unique<StrokeDraft>(manager->lineColor(), manager->lineThickness()); // fixed
     _draft->update(event->scenePos());
     _item = new StrokeItem(_draft->elementId(), _draft->data());
-    AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
-    scene->addOperation(op);
+    auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 
 void StrokeTool::onMouseMove(QGraphicsSceneMouseEvent *event,PageScene *scene) {
     if (!_draft || !_item) return;  // nije zapoceto crtanje
     _draft->update(event->scenePos()); // if ((dx * dx + dy * dy) < kvadrat)
-    scene->getOperation(_pendingOpId)->update(_draft->elementId(), _draft->data());
+    if (auto* op = scene->operationManager().get(_pendingOpId))
+        op->update(_draft->elementId(), _draft->data());
 }
 
 void StrokeTool::onMouseRelease(QGraphicsSceneMouseEvent *event, PageScene *scene) {

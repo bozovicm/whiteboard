@@ -8,19 +8,21 @@
 
 
 void MarkerTool::onMousePress(QGraphicsSceneMouseEvent *event, PageScene *scene) {
-    _pendingOpId = QUuid::createUuid();
     auto manager = ToolManager::instance();
     _draft = std::make_unique<MarkerDraft>(manager->lineColor(), manager->lineThickness());
     _draft->update(event->scenePos());
     _item = new MarkerItem(_draft->elementId(), _draft->data());
-    AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
-    scene->addOperation(op);
+
+    auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 
 void MarkerTool::onMouseMove(QGraphicsSceneMouseEvent *event, PageScene *scene) {
     if (!_draft || !_item) return;
     _draft->update(event->scenePos());
-    scene->getOperation(_pendingOpId)->update(_draft->elementId(), _draft->data());
+
+    if (auto* op = scene->operationManager().get(_pendingOpId))
+        op->update(_draft->elementId(), _draft->data());
 }
 
 void MarkerTool::onMouseRelease(QGraphicsSceneMouseEvent *event, PageScene *scene) {

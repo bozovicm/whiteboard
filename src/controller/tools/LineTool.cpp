@@ -14,39 +14,27 @@ LineTool::~LineTool() {
 void LineTool::onMousePress(
     QGraphicsSceneMouseEvent *event,
     PageScene *scene) {
-
-
     _drawing = !_drawing;
 
-
     if (_drawing) {
-
         auto manager = ToolManager::instance();
         _draft = new LineDraft(manager->lineColor(), manager->lineThickness());
         _draft->begin(event->scenePos());
         _item = new LineItem(_draft->elementId(), _draft->data());
 
-        _pendingOpId = QUuid::createUuid();
-        _currentId = QUuid::createUuid();
-
-        _item->elementId(_currentId);
-
-        AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
-        //qDebug() << "Added ID" << _pendingOpId;
-        scene->addOperation(op);
+        auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+        _pendingOpId = op->id;
     }
 
-
     if (!_drawing) {
-
-
         _drawing = false;
 
         _draft->update(event->scenePos());
-        this->_item->sync(_draft->data());
+
+        if (auto* op = scene->operationManager().get(_pendingOpId))
+            op->update(_draft->elementId(), _draft->data());
 
         DrawableElement _elementFromDraft = _draft->toElement();
-        _elementFromDraft.id = _currentId;
 
         AddItemRequestModel requestModel(scene->pageIdx(), _elementFromDraft);
         Request<AddItemRequestModel> request(_pendingOpId, requestModel);
@@ -54,8 +42,6 @@ void LineTool::onMousePress(
 
         delete _draft;
         _draft = nullptr;
-
-
     }
 
 }
@@ -64,9 +50,8 @@ void LineTool::onMouseMove(
     PageScene *scene) {
     if (!_draft) return;
 
-
-    _draft->update(event->scenePos());
-    this->_item->sync(_draft->data());
+    if (auto* op = scene->operationManager().get(_pendingOpId))
+        op->update(_draft->elementId(), _draft->data());
 }
 void LineTool::onMouseRelease(
     QGraphicsSceneMouseEvent *event,

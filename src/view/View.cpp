@@ -19,13 +19,12 @@ View::View(QWidget *parent)
 
     _controller = new Controller();
     _logger = new Logger();
+    _operationManager = new OperationManager<View>;
 
-    auto pendingOpId = QUuid::createUuid();
-    AddPageOperation* op = new AddPageOperation(pendingOpId, scene);
-    addOperation(op);
+    auto* op = _operationManager->create<AddPageOperation>(this, scene);
 
     AddPageRequestModel requestModel(scene->pageIdx(), scene->size(), scene->theme());
-    Request<AddPageRequestModel> request(pendingOpId, requestModel);
+    Request<AddPageRequestModel> request(op->id, requestModel);
     _controller->addPage(request);
 
     connect(
@@ -43,7 +42,8 @@ View::View(QWidget *parent)
 View::~View() {
     delete _controller;
     delete _logger;
-    /* TODO: delete all page scenes */
+    delete _operationManager;
+
     disconnect(
         Document::instance(), &Document::sendAddPageResponse,
         this, &View::receiveAddPageResponse);
@@ -59,38 +59,50 @@ qint32 View::currentPageIdx() const {
     return _currentPageIdx;
 }
 void View::setCurrentPage(qint32 pageIdx) {
-    // provera da li postoji stranica
-    // log promene
+    if (!pageExists(pageIdx)) {
+        _logger->log(LogType::ERR, QString("page %1 doesn't exist").arg(pageIdx), __FUNCTION__);
+        return;
+    }
+
     _currentPageIdx = pageIdx;
     setScene(_pageScenes[_currentPageIdx]);
     centerOn(currentPageScene()->pageRect().center());
+    _logger->log(LogType::INFO, QString("page %1 set as current").arg(_currentPageIdx), __FUNCTION__);
 }
 PageScene* View::currentPageScene() {
-    // provera da li postoji stranica
-    return _pageScenes[_currentPageIdx];
+    if (!pageExists(_currentPageIdx)) {
+        _logger->log(LogType::ERR, QString("page %1 doesn't exist").arg(_currentPageIdx), __FUNCTION__);
+        return nullptr;
+    }
+    else
+        return _pageScenes[_currentPageIdx];
 }
 void View::nextPage() {
-    // log promene
-    if (_currentPageIdx + 1 < _pageScenes.size()) {
-        setCurrentPage(_currentPageIdx + 1);
-    }
+    setCurrentPage(_currentPageIdx + 1);
+    _logger->log(LogType::INFO, QString("next page - %1").arg(_currentPageIdx), __FUNCTION__);
 }
 void View::previousPage() {
-    // log promene
-    if (_currentPageIdx - 1 >= 0) {
-        setCurrentPage(_currentPageIdx - 1);
-    }
+    setCurrentPage(_currentPageIdx - 1);
+    _logger->log(LogType::INFO, QString("prev page - %1").arg(_currentPageIdx), __FUNCTION__);
 }
 
 void View::addPage(PageScene* page) {
-    // log promene
     if (_pageScenes.empty())
         _pageScenes.push_back(page);
-    else
+    else {
         _pageScenes.insert(page->pageIdx(), page);
+        for (auto i = 0; i < _pageScenes.size(); ++i)
+            _pageScenes[i]->pageIdx(i);
+    }
+
+    _logger->log(LogType::INFO, QString("page %1 added").arg(page->pageIdx()), __FUNCTION__);
 }
+
 void View::removePage(qint32 pageIdx) {
     _pageScenes.removeAt(pageIdx);
+    for (auto i = 0; i < _pageScenes.size(); ++i)
+        _pageScenes[i]->pageIdx(i);
+    _logger->log(LogType::INFO, QString("page %1 removed").arg(pageIdx), __FUNCTION__);
 }
 
 void View::receiveAddPageRequest() {
@@ -99,34 +111,30 @@ void View::receiveAddPageRequest() {
         UiManager::instance()->defaultTheme,
         _currentPageIdx+1, this);
 
-    auto pendingOpId = QUuid::createUuid();
-    AddPageOperation* op = new AddPageOperation(pendingOpId, scene);
-    addOperation(op);
+    auto* op = _operationManager->create<AddPageOperation>(this, scene);
 
     AddPageRequestModel requestModel(scene->pageIdx(), scene->size(), scene->theme());
-    Request<AddPageRequestModel> request(pendingOpId, requestModel);
+    Request<AddPageRequestModel> request(op->id, requestModel);
     _controller->addPage(request);
 }
 
 void View::receiveRemovePageRequest() {
-    auto pendingOpId = QUuid::createUuid();
-    RemovePageOperation* op = new RemovePageOperation(pendingOpId, _pageScenes[_currentPageIdx]);
-    addOperation(op);
+    auto* op = _operationManager->create<RemovePageOperation>(this, currentPageScene());
 
-    RemovePageRequestModel requestModel(_currentPageIdx);
-    Request<RemovePageRequestModel> request(pendingOpId, requestModel);
+    RemovePageRequestModel requestModel(op->scene->pageIdx());
+    Request<RemovePageRequestModel> request(op->id, requestModel);
     _controller->removePage(request);
 }
 
 void View::receiveAddPageResponse(const AddPageResponse& response) {
-    if (!resolveOperation(response)) {
-        _logger->log(LogType::WARN, "View::addPageResponse no op not implemented");
+    if (!_operationManager->resolve(response, this)) {
+        _logger->log(LogType::WARN, "View::addPageResponse no op not implemented", __FUNCTION__);
         /* TODO */
     }
 }
 void View::receiveRemovePageResponse(const RemovePageResponse& response) {
-    if (!resolveOperation(response)) {
-        _logger->log(LogType::WARN, "View::removePageResponse no op not implemented");
+    if (!_operationManager->resolve(response, this)) {
+        _logger->log(LogType::WARN, "View::removePageResponse no op not implemented", __FUNCTION__);
         /* TODO */
     }
 }
@@ -134,30 +142,20 @@ void View::receiveErrorResponse(const ErrorResponse &response) {
     if (response.pageIdx() != -1)
         return;
 
-    _logger->log(LogType::ERR, response.msg);
-    if (_stash.find(response.pendingOpId()) != _stash.end()) {
-        auto* operation = _stash[response.pendingOpId()];
+    _logger->log(LogType::ERR, response.msg, __FUNCTION__);
+    if (auto* operation = _operationManager->get(response.pendingOpId())) {
         operation->rollback(this);
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
+        _operationManager->remove(response.pendingOpId());
     }
     else {
-        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"));
+        _logger->log(LogType::ERR, QString("operation" + response.pendingOpId().toString() + "doesn't exist"), __FUNCTION__);
     }
 }
-bool View::resolveOperation(const Response &response) {
-    bool resolved = false;
-    if (response.pendingOpId() != QUuid()) {
-        Operation<View>* operation = _stash[response.pendingOpId()];
-        if (!response.valid())
-            operation->rollback(this);
 
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
-        resolved = true;
-    }
-
-    return resolved;
+bool View::pageExists(qint32 pageIdx) {
+    return (!_pageScenes.empty())
+           && (pageIdx >= 0 && pageIdx <= _pageScenes.size())
+           && (_pageScenes[pageIdx] != nullptr);
 }
 
 void View::resizeEvent(QResizeEvent* event) {
@@ -218,18 +216,6 @@ const QVector<PageScene *>& View::pages() {
     return _pageScenes;
 }
 
-void View::addOperation(Operation<View>* op) {
-    // provera da li operacija vec postoji
-    _stash.insert(op->id, op);
-    op->commit(this);
-}
-Operation<View>* View::getOperation(QUuid pendingOpId) const {
-    // log ako ne postoji
-    if (_stash.find(pendingOpId) != _stash.end())
-        return _stash[pendingOpId];
-    else
-        return nullptr;
-}
 void View::receiveUndoRequest() {
     _controller->undo();
 }

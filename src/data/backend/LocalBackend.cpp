@@ -21,15 +21,15 @@ void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     auto pageIdx = requestModel.pageIdx;
     auto element = requestModel.element;
     if (!doc->pageExists(pageIdx)) {
-        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        QString msg = QString("page %1 doesn't exist").arg(pageIdx);
         ErrorResponse response(request.pendingOpId(), -1, msg);
-        emit sendErrorResponse(response);
+        emit doc->sendErrorResponse(response);
         return;
     }
     if (doc->elementExists(pageIdx, element.id)) {
-        QString msg("element " + element.id.toString( )+ " on page " + QString(QChar(pageIdx)) + " already exists");
+        QString msg = QString("element " + element.id.toString() + " on page %1 already exists").arg(pageIdx);
         ErrorResponse response(request.pendingOpId(), pageIdx, msg);
-        emit sendErrorResponse(response);
+        emit doc->sendErrorResponse(response);
         return;
     }
     doc->history.push(new AddElementCmd(request.pendingOpId(), pageIdx, element));
@@ -38,12 +38,6 @@ void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
     auto* doc = Document::instance();
     auto requestModel = request.payload();
     auto newPage = new Page(requestModel.pageIdx, requestModel.size, requestModel.theme);
-    if (!doc->pageExists(pageIdx)) {
-        QString msg("page " + QString(QChar(pageIdx)) + " already exists");
-        ErrorResponse response(request.pendingOpId(), -1, msg);
-        emit sendErrorResponse(response);
-        return;
-    }
     doc->history.push(new AddPageCmd(request.pendingOpId(), newPage));
 }
 void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request) {
@@ -52,9 +46,9 @@ void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request)
     auto pageIdx = requestModel.pageIdx;
     auto elementId = requestModel.elementId;
     if (!doc->pageExists(pageIdx)) {
-        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        QString msg = QString("page %1 doesn't exist").arg(pageIdx);
         ErrorResponse response(request.pendingOpId(), -1, msg);
-        emit sendErrorResponse(response);
+        emit doc->sendErrorResponse(response);
         return;
     }
 
@@ -62,9 +56,9 @@ void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request)
         doc->history.push(new RemoveElementCmd(request.pendingOpId(), pageIdx, el.value()));
     }
     else {
-        QString msg("element " + element.id.toString( )+ " on page " + QString(QChar(pageIdx)) + " doesn't exist");
+        QString msg = QString("element " + elementId.toString( )+ " on page %1 doesn't exist").arg(pageIdx);
         ErrorResponse response(request.pendingOpId(), pageIdx, msg);
-        emit sendErrorResponse(response);
+        emit doc->sendErrorResponse(response);
         return;
     }
 }
@@ -73,9 +67,9 @@ void LocalBackend::removePage(const Request<RemovePageRequestModel> &request) {
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     if (!doc->pageExists(pageIdx)) {
-        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
+        QString msg = QString("page %1 doesn't exist").arg(pageIdx);
         ErrorResponse response(request.pendingOpId(), -1, msg);
-        emit sendErrorResponse(response);
+        emit doc->sendErrorResponse(response);
         return;
     }
     auto page = doc->getPage(pageIdx);
@@ -89,9 +83,9 @@ void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
     auto elementId = requestModel.elementId;
     auto newElement = requestModel.newElement;
     if (!doc->pageExists(pageIdx)) {
-        QString msg("page " + QString(QChar(pageIdx)) + " doesn't exist");
-        ErrorResponse response(request.pendingOpId() -1, msg);
-        emit sendErrorResponse(response);
+        QString msg = QString("page %1 doesn't exist").arg(pageIdx);
+        ErrorResponse response(request.pendingOpId(), -1, msg);
+        emit doc->sendErrorResponse(response);
         return;
     }
 
@@ -100,9 +94,9 @@ void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
             new EditElementCmd(request.pendingOpId(), pageIdx, el.value(), newElement));
     }
     else {
-        QString msg("element " + element.id.toString( )+ " on page " + QString(QChar(pageIdx)) + " doesn't exist");
+        QString msg = QString("element " + elementId.toString() + " on page %1 doesn't exist").arg(pageIdx);
         ErrorResponse response(request.pendingOpId(), pageIdx, msg);
-        emit sendErrorResponse(response);
+        emit doc->sendErrorResponse(response);
         return;
     }
 }

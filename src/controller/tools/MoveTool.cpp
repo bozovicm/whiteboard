@@ -10,12 +10,8 @@
 
 void MoveTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
-    PageScene* scene)
-{
-
-
+    PageScene* scene) {
     _lastScenePos = event->scenePos();
-
 
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
@@ -25,25 +21,19 @@ void MoveTool::onMousePress(
             DrawableDraft* draft = drawable->getDraft();
             DrawableData oldData = drawable->getData();
             QUuid itemId = drawable->elementId();
-            QUuid opId = QUuid::createUuid();
             _drafts[itemId] = draft;
 
-            _pendingOpId = opId;
-
-            auto* op = new EditItemOperation(opId, 0, itemId, oldData, oldData, drawable);
-            scene->addOperation(op);
-            //delete draft;
-
+            auto* op = scene->operationManager()
+                .create<EditItemOperation>(scene, scene->pageIdx(),
+                        oldData, oldData, drawable);
+            _pendingOpId = op->id;
         }
     }
-
-
 }
 
 void MoveTool::onMouseMove(
     QGraphicsSceneMouseEvent* event,
-    PageScene* scene)
-{
+    PageScene* scene) {
     if (_items.isEmpty())
         return;
 
@@ -52,25 +42,22 @@ void MoveTool::onMouseMove(
     for (auto* item : _items) {
         DrawableDraft* draft = _drafts[item->elementId()]; //item->getDraft();
         draft->move(delta);
-        scene->getOperation(_pendingOpId)->update(item->elementId(), draft->toElement().data);
-        //delete draft;
+
+        if (auto* op = scene->operationManager().get(_pendingOpId))
+            op->update(item->elementId(), draft->toElement().data);
     }
 
     _lastScenePos = event->scenePos();
-
 }
 
 void MoveTool::onMouseRelease(
     QGraphicsSceneMouseEvent* event,
-    PageScene* scene)
-{
-
+    PageScene* scene) {
     if (_items.isEmpty())
         return;
+
     for (auto* item : _items) {
-
         QPointF delta = event->scenePos() - _lastScenePos;
-
 
         DrawableDraft* draft = _drafts[item->elementId()];
         draft->move(delta);
@@ -78,24 +65,20 @@ void MoveTool::onMouseRelease(
         DrawableElement newElement = draft->toElement();
         DrawableData newData = newElement.data;
 
-        scene->getOperation(_pendingOpId)->update(item->elementId(), newData);
-
-
+        if (auto* op = scene->operationManager().get(_pendingOpId))
+            op->update(item->elementId(), newData);
 
         EditItemRequestModel request(
             scene->pageIdx(),
             item->elementId(),
             newElement);
 
-
         scene->controller().editElement(
             Request<EditItemRequestModel>(_pendingOpId, request)
             );
-
     }
 
     _drafts.clear();
     _items.clear();
     _startPositions.clear();
-
 }

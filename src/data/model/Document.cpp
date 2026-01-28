@@ -54,6 +54,8 @@ void Document::editElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId, D
 
 void Document::addPage(QUuid requestId, Page* page) {
     _pages.insert(page->id(), page);
+    for (auto i = 0; i < _pages.size(); ++i)
+        _pages[i]->id(i);
     AddPageResponse response(requestId, page->id(), true);
     emit sendAddPageResponse(response);
 }
@@ -67,14 +69,18 @@ void Document::removePage(QUuid pendingOpId, qint32 pageIdx) {
     RemovePageResponse response(pendingOpId, pageIdx, true);
     if (_pages.size() - 1 < 0)
         response.valid(false);
-    else
+    else {
         _pages.removeAt(pageIdx);
+        for (auto i = 0; i < _pages.size(); ++i)
+            _pages[i]->id(i);
+    }
 
     emit sendRemovePageResponse(response);
 }
 
 bool Document::pageExists(qint32 pageIdx) {
-    return (pageIdx >= 0 && pageIdx <= _pages.size())
+    return (!_pages.empty())
+           && (pageIdx >= 0 && pageIdx <= _pages.size())
            && (_pages[pageIdx] != nullptr);
 }
 bool Document::elementExists(qint32 pageIdx, QUuid elementId) {

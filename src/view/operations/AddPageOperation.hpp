@@ -9,7 +9,7 @@ public:
     PageScene* scene;
 
     AddPageOperation(QUuid pendingOpId, PageScene* scene)
-        : Operation(pendingOpId), scene(scene) {}
+        : Operation(pendingOpId),  scene(scene) {}
 
     void update(QUuid elementId, const DrawableData &data) override {}
 
