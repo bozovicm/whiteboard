@@ -1,3 +1,5 @@
+#pragma once
+
 #include <QUndoCommand>
 #include "DrawableElement.hpp"
 #include "Document.hpp"

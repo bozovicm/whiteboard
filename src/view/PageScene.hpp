@@ -9,6 +9,7 @@
 #include "PageTheme.hpp"
 #include "AddItemResponse.hpp"
 #include "RemoveItemResponse.hpp"
+#include "EditItemResponse.hpp"
 #include "Response.hpp"
 
 class DrawableItem;
@@ -63,6 +64,7 @@ private:
      */
     void configureScene();
     bool isInsidePage(const QPointF& point);
+    bool resolveOperation(const Response& response);
 
     bool filterMouseMoveEvents(QObject *object, QEvent *event);
     bool filterMouseReleaseEvents(QObject *object, QEvent *event);
@@ -100,4 +102,5 @@ protected:
 public slots:
     void receiveAddItemResponse(const AddItemResponse& response);
     void receiveRemoveItemResponse(const RemoveItemResponse& response);
+    void receiveEditItemResponse(const EditItemResponse& response);
 };

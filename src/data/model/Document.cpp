@@ -1,8 +1,6 @@
 #include "Document.hpp"
 #include "Page.hpp"
 #include "DrawableElement.hpp"
-#include "Response.hpp"
-#include "AddItemResponse.hpp"
 
 Document* Document::_instance = nullptr;
 
@@ -48,23 +46,10 @@ std::optional<DrawableElement> Document::getElement(qint32 pageIdx, QUuid elemen
     return _pages[pageIdx]->getElement(elementId);
 }
 
-void Document::moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta) {
-    _pages[pageIdx]->moveElement(elementId, delta);
-    //Response response(requestId, pageIdx, elementId, delta)
-}
-
-//void Document::editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableData newData) {
-//    _pages[pageIdx]->editElement(elementId, newData);
-//}
-void Document::editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableElement newElement) {
-    _pages[pageIdx]->editElement(elementId, newElement);
-}
-
-void Document::moveElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, QPointF>& elementsDelta) {
-    _pages[pageIdx]->moveElements(elementsDelta);
-}
-void Document::editElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, DrawableData>& elementsNewData) {
-    _pages[pageIdx]->editElements(elementsNewData);
+void Document::editElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId, DrawableElement modified) {
+    _pages[pageIdx]->editElement(elementId, modified);
+    EditItemResponse response(pendingOpId, pageIdx, true, modified);
+    emit sendEditItemResponse(response);
 }
 
 void Document::addPage(QUuid requestId, Page* page) {

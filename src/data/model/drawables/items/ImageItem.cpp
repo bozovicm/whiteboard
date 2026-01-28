@@ -24,7 +24,7 @@ DrawableData ImageItem::getData() const {
     return _data;
 }
 DrawableDraft* ImageItem::getDraft() const {
-    return new ImageDraft(_data);
+    return new ImageDraft(_elementId, _data);
 }
 
 void ImageItem::paint(

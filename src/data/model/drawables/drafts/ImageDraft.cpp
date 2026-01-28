@@ -14,7 +14,8 @@ ImageDraft::ImageDraft(const QString& path, const QPointF& startPos) {
 
     _data.rect = QRectF(startPos, QSizeF(1, 1));
 }
-ImageDraft::ImageDraft(const ImageData &data) {
+ImageDraft::ImageDraft(QUuid elementId, const ImageData &data)
+    : DrawableDraft(elementId) {
     _data = data;
     _pixmap = QPixmap(_data.filePath);
 

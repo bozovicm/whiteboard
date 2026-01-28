@@ -26,6 +26,8 @@ public:
     DrawableDraft() {
         _elementId = QUuid::createUuid();
     }
+    DrawableDraft(QUuid elementId)
+        : _elementId(elementId) {}
 
     virtual ~DrawableDraft() = default;
     virtual void update(const QPointF& scenePos) = 0;

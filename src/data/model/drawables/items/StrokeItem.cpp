@@ -121,5 +121,5 @@ DrawableData StrokeItem::getData()const{
 }
 
 DrawableDraft* StrokeItem::getDraft() const {
-    return new StrokeDraft(this->_data);
+    return new StrokeDraft(_elementId, _data);
 }

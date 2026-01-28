@@ -62,7 +62,7 @@ DrawableData LineItem::getData()const{
     return _data;
 }
 DrawableDraft* LineItem::getDraft() const {
-    return new LineDraft(_data);
+    return new LineDraft(_elementId, _data);
 }
 
 //void LineItem::move(const QPointF& delta) {

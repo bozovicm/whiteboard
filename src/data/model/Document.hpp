@@ -9,6 +9,7 @@
 #include "RemoveItemResponse.hpp"
 #include "AddPageResponse.hpp"
 #include "RemovePageResponse.hpp"
+#include "EditItemResponse.hpp"
 
 #include <QUndoStack>
 #include "DrawableData.hpp"
@@ -46,10 +47,7 @@ public:
     Page* getPage(qint32 pageIdx) const;
     void removePage(QUuid pendingOpId, qint32 pageIdx);
     void moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta);
-    //void editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableData newData);
-    void editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableElement newElement);
-    void moveElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, QPointF>& elementsDelta);
-    void editElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, DrawableData>& elementsNewData);
+    void editElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId, DrawableElement modified);
 
     void initialize();
 
@@ -59,4 +57,5 @@ signals:
 
     void sendAddItemResponse(const AddItemResponse& response);
     void sendRemoveItemResponse(const RemoveItemResponse& response);
+    void sendEditItemResponse(const EditItemResponse& response);
 };

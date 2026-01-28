@@ -23,7 +23,7 @@ class DrawableElement;
  * sync() na kraju mora da pozove update() metodu.
  */
 class DrawableItem: public QGraphicsItem {
-private:
+protected:
     QUuid _elementId;
 public:
     virtual ~DrawableItem() = default;

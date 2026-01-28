@@ -24,6 +24,5 @@ public:
     virtual void addPage(const Request<AddPageRequestModel>& request) = 0;
     virtual void removeElement(const Request<RemoveItemRequestModel>& request) = 0;
     virtual void removePage(const Request<RemovePageRequestModel>& request) = 0;
-    virtual void moveElement(const Request<MoveItemRequestModel>& request) = 0;
     virtual void editElement(const Request<EditItemRequestModel>& request) = 0;
 };

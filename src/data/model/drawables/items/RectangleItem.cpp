@@ -26,7 +26,7 @@ DrawableData RectangleItem::getData() const {
     return _data;
 }
 DrawableDraft* RectangleItem::getDraft() const {
-    return new RectangleDraft(_data);
+    return new RectangleDraft(_elementId, _data);
 }
 
 void RectangleItem::paint(

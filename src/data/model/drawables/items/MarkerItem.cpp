@@ -55,5 +55,5 @@ DrawableData MarkerItem::getData() const {
     return _data; 
 }
 DrawableDraft* MarkerItem::getDraft() const {
-    return new MarkerDraft(_data);
+    return new MarkerDraft(_elementId, _data);
 }

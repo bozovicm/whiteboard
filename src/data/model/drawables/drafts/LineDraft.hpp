@@ -12,7 +12,7 @@ private:
 
 public:
     LineDraft(QColor color, qreal thickness);
-    LineDraft(const LineData& data);
+    LineDraft(QUuid elementId, const LineData& data);
     void update(const QPointF &scenePos) override;
     void begin(const QPointF& start);
 

@@ -2,7 +2,8 @@
 
 StrokeDraft::StrokeDraft(QColor color, qreal thickness, qreal minDistance)
     : _color(color), _thickness(thickness), _minDistance(minDistance) {}
-StrokeDraft::StrokeDraft(const StrokeData& data) {
+StrokeDraft::StrokeDraft(QUuid elementId, const StrokeData& data)
+    : DrawableDraft(elementId) {
     _color = data.color;
     _thickness = data.thickness;
     _points = data.points;

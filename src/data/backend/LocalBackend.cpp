@@ -10,6 +10,7 @@
 #include "AddElementCmd.hpp"
 #include "AddPageCmd.hpp"
 #include "RemovePageCmd.hpp"
+#include "EditElementCmd.hpp"
 #include "RemoveElementCmd.hpp"
 #include "RemovePageRequestModel.hpp"
 #include "MoveItemRequestModel.hpp"
@@ -44,24 +45,20 @@ void LocalBackend::removePage(const Request<RemovePageRequestModel> &request) {
     auto page = Document::instance()->getPage(pageIdx);
     Document::instance()->history.push(new RemovePageCmd(request.pendingOpId(), page));
 }
-void LocalBackend::moveElement(const Request<MoveItemRequestModel>& request) {
-
-    auto requestModel = request.payload();
-    auto pageIdx = requestModel.pageIdx;
-    auto elementId = requestModel.elementId;
-    auto delta = requestModel.delta;
-    Document::instance()->moveElement(request.pendingOpId(), pageIdx, elementId, delta);
-}
 
 void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {
     auto requestModel = request.payload();
     auto pageIdx = requestModel.pageIdx;
     auto elementId = requestModel.elementId;
-    //auto newData = requestModel.newData;
     auto newElement = requestModel.newElement;
 
-    //Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newData);
-    Document::instance()->editElement(request.pendingOpId(), pageIdx, elementId, newElement);
+    if (auto el = Document::instance()->getElement(pageIdx, elementId)) {
+        Document::instance()->history.push(
+            new EditElementCmd(request.pendingOpId(), pageIdx, el.value(), newElement));
+    }
+    else {
+        qDebug() << "ERROR: element with id " << elementId << " on page " << pageIdx << " doesn't exist";
+    }
 
 }
 

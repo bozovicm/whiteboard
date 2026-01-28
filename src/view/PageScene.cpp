@@ -30,6 +30,9 @@ PageScene::~PageScene() {
     disconnect(
         Document::instance(), &Document::sendRemoveItemResponse,
         this, &PageScene::receiveRemoveItemResponse);
+    disconnect(
+        Document::instance(), &Document::sendEditItemResponse,
+        this, &PageScene::receiveEditItemResponse);
 }
 void PageScene::configureScene() {
     if (_pageSize.infinite) {
@@ -53,6 +56,9 @@ void PageScene::initialize() {
     connect(
         Document::instance(), &Document::sendRemoveItemResponse,
         this, &PageScene::receiveRemoveItemResponse);
+    connect(
+        Document::instance(), &Document::sendEditItemResponse,
+        this, &PageScene::receiveEditItemResponse);
 }
 // void PageScene::pageIdx(qint32 pageIdx) {
 //     _pageIdx = pageIdx;
@@ -110,16 +116,9 @@ Operation<PageScene>* PageScene::getOperation(QUuid pendingOpId) {
 void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
     if (response.pageIdx() != _pageIdx)
         return;
-
-    if (response.pendingOpId() != QUuid() && _stash.find(response.pendingOpId()) != _stash.end()) {
-        Operation<PageScene>* operation = _stash[response.pendingOpId()];
-        if (!response.valid())
-            operation->rollback(this);
-
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
-    }
-    else {
+    /* ako operacija nije resena, to znaci da je response poslat preko
+     * undo ili redo, pa moramo rucno da ga resimo */
+    if (!resolveOperation(response)) {
         auto item = DrawableFactory::create(response.element());
         _items.insert(item->elementId(), item);
         addItem(item);
@@ -129,19 +128,24 @@ void PageScene::receiveAddItemResponse(const AddItemResponse& response) {
 void PageScene::receiveRemoveItemResponse(const RemoveItemResponse &response) {
     if (response.pageIdx() != _pageIdx)
         return;
-
-        if (response.pendingOpId() != QUuid() && _stash.find(response.pendingOpId()) != _stash.end()) {
-        Operation<PageScene>* operation = _stash[response.pendingOpId()];
-        if (!response.valid())
-            operation->rollback(this);
-
-        delete _stash[response.pendingOpId()];
-        _stash.remove(response.pendingOpId());
-    }
-    else {
+    /* ako operacija nije resena, to znaci da je response poslat preko
+     * undo ili redo, pa moramo rucno da ga resimo */
+    if (!resolveOperation(response)) {
         DrawableItem* item = _items[response.elementId()];
         _items.remove(response.elementId());
         removeItem(item);
+    }
+}
+void PageScene::receiveEditItemResponse(const EditItemResponse &response) {
+    if (response.pageIdx() != _pageIdx)
+        return;
+    /* ako operacija nije resena, to znaci da je response poslat preko
+     * undo ili redo, pa moramo rucno da ga resimo */
+    if (!resolveOperation(response)) {
+        if (_items.find(response.element().id) != _items.end()) {
+            DrawableItem* item = _items[response.element().id];
+            item->sync(response.element().data);
+        }
     }
 }
 Controller& PageScene::controller() const {
@@ -162,6 +166,20 @@ QRectF PageScene::pageRect() const {
 }
 bool PageScene::isInsidePage(const QPointF &point) {
     return pageRect().contains(point);
+}
+bool PageScene::resolveOperation(const Response& response) {
+    bool resolved = false;
+    if (response.pendingOpId() != QUuid() && _stash.find(response.pendingOpId()) != _stash.end()) {
+        Operation<PageScene>* operation = _stash[response.pendingOpId()];
+        if (!response.valid())
+            operation->rollback(this);
+
+        delete _stash[response.pendingOpId()];
+        _stash.remove(response.pendingOpId());
+        resolved = true;
+    }
+
+    return resolved;
 }
 PageTheme PageScene::theme() const {
     return _pageTheme;

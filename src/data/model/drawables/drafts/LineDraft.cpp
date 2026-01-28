@@ -4,7 +4,8 @@
 
 LineDraft::LineDraft(QColor color, qreal thickness)
     : _color(color), _thickness(thickness) {}
-LineDraft::LineDraft(const LineData& data) {
+LineDraft::LineDraft(QUuid elementId, const LineData& data)
+    : DrawableDraft(elementId) {
     _points = data.points;
     _color = data.color;
     _thickness = data.thickness;

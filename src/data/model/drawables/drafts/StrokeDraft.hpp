@@ -12,7 +12,7 @@ private:
 
 public:
     StrokeDraft(QColor color, qreal thickness, qreal minDistance = 1.0);
-    StrokeDraft(const StrokeData& data);
+    StrokeDraft(QUuid elementId, const StrokeData& data);
     void update(const QPointF &scenePos) override;
     StrokeData data() const;
     DrawableElement toElement() const override;

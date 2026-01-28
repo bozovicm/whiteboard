@@ -4,7 +4,8 @@ MarkerDraft::MarkerDraft(QColor color, qreal thickness)
     : _color(color), _thickness(thickness) {
     if (_color.alpha() == 255) _color.setAlpha(120);
 }
-MarkerDraft::MarkerDraft(const StrokeData& data) {
+MarkerDraft::MarkerDraft(QUuid elementId, const StrokeData& data)
+    : DrawableDraft(elementId) {
     _color = data.color;
     _thickness = data.thickness;
     _points = data.points;
