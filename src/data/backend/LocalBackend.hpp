@@ -7,9 +7,6 @@
 #include "Request.hpp"
 
 class LocalBackend: public Backend {
-private:
-    DrawableElement* convertToElement(DrawableItem *item);
-    DrawableItem* convertToItem(DrawableElement *element);
 public:
     LocalBackend() = default;
     ~LocalBackend() = default;

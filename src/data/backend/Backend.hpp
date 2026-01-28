@@ -3,6 +3,7 @@
 #include "RemoveItemRequestModel.hpp"
 #include <QtTypes>
 #include <QPair>
+#include "Logger.hpp"
 #include "Request.hpp"
 #include "AddItemRequestModel.hpp"
 #include "AddPageRequestModel.hpp"
@@ -14,7 +15,10 @@ class DrawableElement;
 class DrawableItem;
 
 class Backend {
+protected:
+    Logger _logger;
 public:
+    Backend(): _logger() {}
     virtual ~Backend() = default;
 
     virtual void undo() = 0;

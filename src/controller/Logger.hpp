@@ -10,6 +10,8 @@ enum LogType {
 
 class Logger {
 public:
+    Logger() = default;
+
     void log(
         LogType type,
         QString msg);
