@@ -81,6 +81,7 @@ set(VIEW_SOURCES
 set(CONTROLLER_SOURCES
     src/controller/Controller.hpp  src/controller/Controller.cpp
     src/controller/ToolManager.hpp src/controller/ToolManager.cpp
+    src/controller/Logger.hpp      src/controller/Logger.cpp
 
     # tools
     src/controller/tools/Tool.hpp
