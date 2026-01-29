@@ -57,6 +57,7 @@ set(DATA_SOURCES
     src/data/model/commands/AddPageCmd.hpp
     src/data/model/commands/RemovePageCmd.hpp
     src/data/model/commands/EditElementCmd.hpp
+    src/data/model/commands/EditPageCmd.hpp
 )
 
 set(VIEW_SOURCES
@@ -70,13 +71,15 @@ set(VIEW_SOURCES
     src/view/operations/EditItemOperation.hpp
     src/view/operations/RemoveItemOperation.hpp
     src/view/operations/AddPageOperation.hpp
+    src/view/operations/EditPageOperation.hpp
     src/view/operations/RemovePageOperation.hpp
-    src/view/toolbar/ToolBarView.hpp            src/view/toolbar/ToolBarView.cpp
+
 
 
     # ui
-    src/view/ui/UiManager.hpp    src/view/ui/UiManager.cpp
+    src/view/ui/UiManager.hpp        src/view/ui/UiManager.cpp
     src/view/ui/PageTheme.hpp
+    src/view/toolbar/ToolBarView.hpp src/view/toolbar/ToolBarView.cpp
 )
 
 set(CONTROLLER_SOURCES
@@ -99,6 +102,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/AddPageRequestModel.hpp
     src/controller/communication/RemoveItemRequestModel.hpp
     src/controller/communication/RemovePageRequestModel.hpp
+    src/controller/communication/EditPageRequestModel.hpp
 
     # responses
     src/controller/communication/Response.hpp
@@ -106,6 +110,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemResponse.hpp
     src/controller/communication/AddPageResponse.hpp
     src/controller/communication/RemovePageResponse.hpp
+    src/controller/communication/EditPageResponse.hpp
     src/controller/communication/EditItemResponse.hpp
     src/controller/communication/ErrorResponse.hpp
 )
