@@ -110,6 +110,7 @@ void StrokeItem::paint(
     QPen pen(_data.color, _data.thickness);
     pen.setCapStyle(Qt::RoundCap);
     pen.setJoinStyle(Qt::RoundJoin);
+    pen.setCosmetic(true);
 
     painter->setRenderHint(QPainter::Antialiasing, true);
     painter->setPen(pen);

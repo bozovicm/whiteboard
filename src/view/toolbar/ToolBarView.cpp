@@ -168,8 +168,9 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(new QLabel("SIZE", this));
 
     _thicknessSlider = new QSlider(Qt::Vertical, this);
-    _thicknessSlider->setRange(1, 50);
+    _thicknessSlider->setRange(1, 20);
     _thicknessSlider->setMinimumHeight(150);
+    _thicknessSlider->setValue(ToolManager::instance()->lineThickness());
     _thicknessSlider->setCursor(Qt::PointingHandCursor);
 
     layout->addWidget(_thicknessSlider, 0, Qt::AlignHCenter);

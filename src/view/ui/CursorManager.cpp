@@ -8,6 +8,7 @@
 #include "EraserTool.hpp"
 #include "EditTool.hpp"
 #include "MoveTool.hpp"
+#include <QDebug>
 
 #include <QtSvg/QSvgRenderer>
 
@@ -65,9 +66,11 @@ void CursorManager::updateCursor() {
 }
 
 QCursor CursorManager::createStrokeCursor(int thickness, const QColor &color) {
-    const int diameter = qMax(6, thickness);
+    const int diameter = thickness;
     const int padding = 4;
     const int size = diameter + padding * 2;
+
+    qDebug() << diameter;
 
     QPixmap pixmap(size, size);
     pixmap.fill(Qt::transparent);
@@ -100,11 +103,9 @@ QCursor CursorManager::createOverlayCursor(const QString& svgPath)
     constexpr int cursorSize  = 24;
     constexpr int overlaySize = 12;
 
-    // Render individual assets
-    QPixmap arrowPixmap   = renderSvgToPixmap(":/cursors/cursor.svg", cursorSize, cursorSize);
+    QPixmap arrowPixmap = renderSvgToPixmap(":/cursors/cursor.svg", cursorSize, cursorSize);
     QPixmap overlayPixmap = renderSvgToPixmap(svgPath, overlaySize, overlaySize);
 
-    // Composite canvas: arrow + overlay side by side
     const int width  = cursorSize + overlaySize;
     const int height = width;
 
@@ -114,15 +115,10 @@ QCursor CursorManager::createOverlayCursor(const QString& svgPath)
     QPainter painter(&composite);
     painter.setRenderHint(QPainter::Antialiasing);
 
-    // Arrow at (0, 0)
     painter.drawPixmap(0, 0, arrowPixmap);
-
-    // Overlay at (cursorSize, 0)
     painter.drawPixmap(cursorSize, 0, overlayPixmap);
-
     painter.end();
 
-    // Hotspot stays on arrow tip
     return QCursor(composite, 0, 0);
 }
 
