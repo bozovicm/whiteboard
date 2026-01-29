@@ -23,6 +23,8 @@ View::View(QWidget *parent)
     _logger = new Logger();
     _operationManager = new OperationManager<View>;
 
+    UiManager::instance()->cursorManager(new CursorManager(this));
+
     auto* op = _operationManager->create<AddPageOperation>(this, scene);
 
     AddPageRequestModel requestModel(scene->pageIdx(), scene->size(), scene->theme());

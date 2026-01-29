@@ -9,10 +9,10 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
-# find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
-# find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
+# find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
+# find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 set(DATA_SOURCES
     # models
@@ -20,6 +20,7 @@ set(DATA_SOURCES
     src/data/model/Page.hpp            src/data/model/Page.cpp
     src/data/model/DrawableFactory.hpp
     src/data/model/PageSize.hpp
+    src/data/model/PageTheme.hpp
 
     # drawables
     ## elements
@@ -74,11 +75,9 @@ set(VIEW_SOURCES
     src/view/operations/EditPageOperation.hpp
     src/view/operations/RemovePageOperation.hpp
 
-
-
     # ui
     src/view/ui/UiManager.hpp        src/view/ui/UiManager.cpp
-    src/view/ui/PageTheme.hpp
+    src/view/ui/CursorManager.hpp    src/view/ui/CursorManager.cpp
     src/view/toolbar/ToolBarView.hpp src/view/toolbar/ToolBarView.cpp
 )
 
@@ -151,8 +150,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/controller/tools/EditTool.hpp
         src/controller/communication/EditItemRequestModel.hpp
         src/controller/tools/EditTool.cpp
-
-
+        res/resources.qrc
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET whiteboard APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
@@ -191,7 +189,7 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}/src/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view/toolbar
 )
-target_link_libraries(whiteboard PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(whiteboard PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an

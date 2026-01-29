@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/">
+        <file>cursors/circle.svg</file>
+        <file>cursors/eraser.svg</file>
+        <file>cursors/image.svg</file>
+        <file>cursors/polygon.svg</file>
+        <file>cursors/rectangle.svg</file>
+        <file>cursors/resize.svg</file>
+        <file>cursors/move.svg</file>
+        <file>cursors/cursor.svg</file>
+    </qresource>
+</RCC>

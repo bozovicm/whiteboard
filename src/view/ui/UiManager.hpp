@@ -2,13 +2,14 @@
 
 #include "PageSize.hpp"
 #include "PageTheme.hpp"
+#include "CursorManager.hpp"
 
 class UiManager {
 private:
     static UiManager* _instance;
     /* TODO: popuni vektore velicina i tema u konstruktoru */
     UiManager();
-    ~UiManager() = default;
+    ~UiManager();
 
     UiManager(const UiManager& other) = delete;
     UiManager(UiManager&& other) = delete;
@@ -17,6 +18,7 @@ private:
 
     QVector<PageSize> _pageSizes;
     QVector<PageTheme> _pageThemes;
+    CursorManager* _cursorManager;
 
 public:
     static UiManager* instance();
@@ -29,6 +31,9 @@ public:
 
     const QVector<PageSize>& pageSizes() const;
     const QVector<PageTheme>& pageThemes() const;
+
+    void cursorManager(CursorManager* cm);
+    CursorManager& cursorManager() const;
 
     // static ? createCursor()
 };

@@ -14,6 +14,11 @@ UiManager::UiManager() {
     };
 }
 
+UiManager::~UiManager() {
+    if (_cursorManager)
+        delete _cursorManager;
+}
+
 UiManager* UiManager::instance() {
     if (_instance == nullptr)
         _instance = new UiManager();
@@ -25,4 +30,11 @@ const QVector<PageSize>& UiManager::pageSizes() const {
 }
 const QVector<PageTheme>& UiManager::pageThemes() const {
     return _pageThemes;
+}
+
+void UiManager::cursorManager(CursorManager *cm) {
+    _cursorManager = cm;
+}
+CursorManager& UiManager::cursorManager() const {
+    return *_cursorManager;
 }
