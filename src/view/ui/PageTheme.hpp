@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QColor>
+#include <QMetaType>
+#include <QString>
 
 struct PageTheme {
     QColor pageColor;
@@ -8,8 +10,17 @@ struct PageTheme {
     QColor foregroundColor;
     QString name;
 
+    PageTheme() = default;
+
     PageTheme(QColor pageColor, QColor backgroundColor, QColor foregroundColor, QString name)
         : pageColor(pageColor), backgroundColor(backgroundColor), foregroundColor(foregroundColor), name(name) {}
+
+    bool operator==(const PageTheme& other) const {
+        return name == other.name
+            && backgroundColor == other.backgroundColor
+            && foregroundColor == other.foregroundColor
+            && pageColor == other.pageColor;
+    }
 
     static PageTheme Light() {
         return {
@@ -38,3 +49,5 @@ struct PageTheme {
         };
     }
 };
+
+Q_DECLARE_METATYPE(PageTheme)

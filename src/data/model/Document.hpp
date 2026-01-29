@@ -10,6 +10,7 @@
 #include "AddPageResponse.hpp"
 #include "RemovePageResponse.hpp"
 #include "EditItemResponse.hpp"
+#include "EditPageResponse.hpp"
 #include "ErrorResponse.hpp"
 
 #include <QUndoStack>
@@ -47,6 +48,7 @@ public:
     std::optional<DrawableElement> getElement(qint32 pageIdx, QUuid elementId) const;
     Page* getPage(qint32 pageIdx) const;
     void removePage(QUuid pendingOpId, qint32 pageIdx);
+    void editPage(QUuid pendingOpId, qint32 pageIdx, PageSize size, PageTheme theme);
     void moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta);
     void editElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId, DrawableElement modified);
 
@@ -58,6 +60,7 @@ public:
 signals:
     void sendAddPageResponse(const AddPageResponse& response);
     void sendRemovePageResponse(const RemovePageResponse& response);
+    void sendEditPageResponse(const EditPageResponse& response);
 
     void sendAddItemResponse(const AddItemResponse& response);
     void sendRemoveItemResponse(const RemoveItemResponse& response);

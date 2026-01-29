@@ -51,18 +51,6 @@ void Page::moveElement(QUuid elementId, QPointF delta) {
 
 }
 
-
-/*void Page::editElement(QUuid elementId, DrawableData data) {
-    //DrawableElement* element = findById(elementId);
-    //DrawableElement element = _elements[elementId];
-    auto it = _elements.find(elementId);
-    if (it == _elements.end())
-        return;
-
-    DrawableElement& element = it.value();
-    element.data = data;
-}*/
-
 void Page::editElement(QUuid elementId, DrawableElement newElement) {
     //DrawableElement* element = findById(elementId);
     //DrawableElement element = _elements[elementId];
@@ -88,8 +76,18 @@ void Page::editElements(const QHash<QUuid, DrawableData>& elementsNewData) {
     }
 }
 
-//ostavila
-// const DrawableElement& Page::operator[](int idx) {
-//     // provera da li je idx validan
-//     return _elements[idx];
-// }
+void Page::size(PageSize size) {
+    _size = size;
+}
+
+PageSize Page::size() const {
+    return _size;
+}
+
+void Page::theme(PageTheme theme) {
+    _theme = theme;
+}
+
+PageTheme Page::theme() const {
+    return _theme;
+}

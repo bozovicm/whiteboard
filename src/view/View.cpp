@@ -6,6 +6,8 @@
 #include "AddPageRequestModel.hpp"
 #include "RemovePageRequestModel.hpp"
 #include "RemovePageOperation.hpp"
+#include "EditPageOperation.hpp"
+#include "EditPageRequestModel.hpp"
 #include <QImage>//export
 #include <QPainter>//export
 
@@ -33,6 +35,9 @@ View::View(QWidget *parent)
     connect(
         Document::instance(), &Document::sendRemovePageResponse,
         this, &View::receiveRemovePageResponse);
+    connect(
+        Document::instance(), &Document::sendEditPageResponse,
+        this, &View::receiveEditPageResponse);
 
     setDragMode(QGraphicsView::NoDrag);
     setMouseTracking(true);
@@ -50,6 +55,9 @@ View::~View() {
     disconnect(
         Document::instance(), &Document::sendRemovePageResponse,
         this, &View::receiveRemovePageResponse);
+    disconnect(
+        Document::instance(), &Document::sendEditPageResponse,
+        this, &View::receiveEditPageResponse);
 
     qDeleteAll(_pageScenes);
 }
@@ -104,6 +112,28 @@ void View::removePage(qint32 pageIdx) {
     _logger->log(LogType::INFO, QString("page %1 removed").arg(pageIdx));
 }
 
+void View::editPageSize(PageSize size) {
+    auto* op = _operationManager->
+        create<EditPageOperation>(this, _currentPageIdx,
+            currentPageScene()->size(), size,
+            currentPageScene()->theme(), currentPageScene()->theme());
+
+    EditPageRequestModel requestModel(_currentPageIdx, size, currentPageScene()->theme());
+    Request<EditPageRequestModel> request(op->id, requestModel);
+    _controller->editPage(request);
+}
+
+void View::editPageTheme(PageTheme theme) {
+    auto* op = _operationManager->
+        create<EditPageOperation>(this, _currentPageIdx,
+            currentPageScene()->size(), currentPageScene()->size(),
+            currentPageScene()->theme(), theme);
+
+    EditPageRequestModel requestModel(_currentPageIdx, currentPageScene()->size(), theme);
+    Request<EditPageRequestModel> request(op->id, requestModel);
+    _controller->editPage(request);
+}
+
 void View::receiveAddPageRequest() {
     PageScene* scene = new PageScene(
         UiManager::instance()->defaultSize,
@@ -135,6 +165,17 @@ void View::receiveRemovePageResponse(const RemovePageResponse& response) {
     if (!_operationManager->resolve(response, this)) {
         _logger->log(LogType::WARN, "View::removePageResponse no op not implemented");
         /* TODO */
+    }
+}
+void View::receiveEditPageResponse(const EditPageResponse &response) {
+    if (!_operationManager->resolve(response, this)) {
+        auto* scene = _pageScenes[response.pageIdx()];
+        scene->size(response.size);
+        scene->theme(response.theme);
+        viewport()->update();
+
+        emit sendUpdateSizesSelect(scene->size());
+        emit sendUpdateThemesSelect(scene->theme());
     }
 }
 void View::receiveErrorResponse(const ErrorResponse &response) {

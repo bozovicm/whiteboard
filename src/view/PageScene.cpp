@@ -193,12 +193,19 @@ bool PageScene::isInsidePage(const QPointF &point) {
 
 bool PageScene::itemExists(QUuid itemId) {
     auto it = _items.find(itemId);
-    return it != _items.end() && it.value()->scene() == nullptr;
+    return it != _items.end() && it.value()->scene() != nullptr;
 }
 
 PageTheme PageScene::theme() const {
     return _pageTheme;
 }
+void PageScene::theme(PageTheme theme) {
+    _pageTheme = theme;
+}
 PageSize PageScene::size() const {
     return _pageSize;
+}
+void PageScene::size(PageSize size) {
+    _pageSize = size;
+    configureScene();
 }

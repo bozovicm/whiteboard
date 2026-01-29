@@ -77,6 +77,13 @@ void Document::removePage(QUuid pendingOpId, qint32 pageIdx) {
 
     emit sendRemovePageResponse(response);
 }
+void Document::editPage(QUuid pendingOpId, qint32 pageIdx, PageSize size, PageTheme theme) {
+    _pages[pageIdx]->size(size);
+    _pages[pageIdx]->theme(theme);
+
+    EditPageResponse response(pendingOpId, pageIdx, true, size, theme);
+    emit sendEditPageResponse(response);
+}
 
 bool Document::pageExists(qint32 pageIdx) {
     return (!_pages.empty())

@@ -8,6 +8,7 @@
 #include "AddItemRequestModel.hpp"
 #include "AddPageRequestModel.hpp"
 #include "RemovePageRequestModel.hpp"
+#include "EditPageRequestModel.hpp"
 #include "MoveItemRequestModel.hpp"
 #include "EditItemRequestModel.hpp"
 
@@ -28,5 +29,6 @@ public:
     virtual void addPage(const Request<AddPageRequestModel>& request) = 0;
     virtual void removeElement(const Request<RemoveItemRequestModel>& request) = 0;
     virtual void removePage(const Request<RemovePageRequestModel>& request) = 0;
+    virtual void editPage(const Request<EditPageRequestModel>& request) = 0;
     virtual void editElement(const Request<EditItemRequestModel>& request) = 0;
 };

@@ -93,7 +93,9 @@ public:
     void addItem(DrawableItem* item);
     QRectF pageRect() const;
     PageTheme theme() const;
+    void theme(PageTheme theme);
     PageSize size() const;
+    void size(PageSize size);
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* e) override;

@@ -9,7 +9,10 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QWidget>
-
+#include <QComboBox>
+#include "UiManager.hpp"
+#include "PageSize.hpp"
+#include "PageTheme.hpp"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -34,9 +37,16 @@ MainWindow::MainWindow(QWidget *parent)
     createToolbarToggleButton();
     createPageControlButtons();
     createUndoRedoButtons();
+    createPageSizeSelection();
+    createPageThemeSelection();
 
     connect(_toolbar, &Toolbar::requestColorChange, this, &MainWindow::changeElementColor);
     connect(_toolbar, &Toolbar::requestThicknessChange, this, &MainWindow::changeElementThickness);
+    connect(_view, &View::sendUpdateThemesSelect, this, &MainWindow::setTheme);
+    connect(_view, &View::sendUpdateSizesSelect, this, &MainWindow::setSize);
+
+    setTheme(UiManager::instance()->defaultTheme);
+    setSize(UiManager::instance()->defaultSize);
 }
 
 MainWindow::~MainWindow()
@@ -110,6 +120,34 @@ void MainWindow::createUndoRedoButtons() {
     statusBar()->addWidget(redo);
 }
 
+void MainWindow::createPageSizeSelection() {
+    _sizesList = new QComboBox(this);
+    auto* um = UiManager::instance();
+    for (const PageSize& size: um->pageSizes())
+        _sizesList->addItem(size.name, QVariant::fromValue(size));
+
+    connect(_sizesList, &QComboBox::activated, this, [this](int idx) {
+        auto size = _sizesList->itemData(idx).value<PageSize>();
+        _view->editPageSize(size);
+    });
+
+    statusBar()->addWidget(_sizesList);
+}
+
+void MainWindow::createPageThemeSelection() {
+    _themesList = new QComboBox(this);
+    auto* um = UiManager::instance();
+    for (const PageTheme& theme: um->pageThemes())
+        _themesList->addItem(theme.name, QVariant::fromValue(theme));
+
+    connect(_themesList, &QComboBox::activated, this, [this](int idx) {
+        auto theme = _themesList->itemData(idx).value<PageTheme>();
+        _view->editPageTheme(theme);
+    });
+
+    statusBar()->addWidget(_themesList);
+}
+
 void MainWindow::changeElementColor(QColor color) {
     PageScene* scene = _view->currentPageScene();
     if (!scene) return;
@@ -127,4 +165,26 @@ void MainWindow::changeElementThickness(qreal thickness) {
     EditTool editTool;
     editTool.setWidth(thickness);
     editTool.changeWidth(scene);
+}
+
+void MainWindow::setTheme(const PageTheme& theme) {
+    for (int i = 0; i < _themesList->count(); ++i) {
+        auto itemTheme = _themesList->itemData(i).value<PageTheme>();
+        if (itemTheme == theme) {
+            QSignalBlocker blocker(_themesList);
+            _themesList->setCurrentIndex(i);
+            return;
+        }
+    }
+}
+
+void MainWindow::setSize(const PageSize& size) {
+    for (int i = 0; i < _sizesList->count(); ++i) {
+        auto itemSize = _sizesList->itemData(i).value<PageSize>();
+        if (itemSize == size) {
+            QSignalBlocker blocker(_sizesList);
+            _sizesList->setCurrentIndex(i);
+            return;
+        }
+    }
 }

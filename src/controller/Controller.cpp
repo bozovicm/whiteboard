@@ -18,6 +18,10 @@ void Controller::removePage(const Request<RemovePageRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.removePage(request);
 }
+void Controller::editPage(const Request<EditPageRequestModel> &request) {
+    auto& backend = BackendManager::instance()->backend();
+    backend.editPage(request);
+}
 void Controller::editElement(const Request<EditItemRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.editElement(request);

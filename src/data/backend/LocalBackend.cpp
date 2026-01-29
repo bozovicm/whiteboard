@@ -14,6 +14,7 @@
 #include "RemoveElementCmd.hpp"
 #include "RemovePageRequestModel.hpp"
 #include "MoveItemRequestModel.hpp"
+#include "EditPageCmd.hpp"
 
 void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
     auto* doc = Document::instance();
@@ -37,8 +38,9 @@ void LocalBackend::addElement(const Request<AddItemRequestModel>& request) {
 void LocalBackend::addPage(const Request<AddPageRequestModel>& request) {
     auto* doc = Document::instance();
     auto requestModel = request.payload();
-    auto newPage = new Page(requestModel.pageIdx, requestModel.size, requestModel.theme);
-    doc->history.push(new AddPageCmd(request.pendingOpId(), newPage));
+    auto* newPage = new Page(requestModel.pageIdx, requestModel.size, requestModel.theme);
+    auto* cmd = new AddPageCmd(request.pendingOpId(), newPage);
+    doc->history.push(cmd);
 }
 void LocalBackend::removeElement(const Request<RemoveItemRequestModel> &request) {
     auto* doc = Document::instance();
@@ -74,6 +76,20 @@ void LocalBackend::removePage(const Request<RemovePageRequestModel> &request) {
     }
     auto page = doc->getPage(pageIdx);
     doc->history.push(new RemovePageCmd(request.pendingOpId(), page));
+}
+void LocalBackend::editPage(const Request<EditPageRequestModel> &request) {
+    auto* doc = Document::instance();
+    auto requestModel = request.payload();
+    auto pageIdx = requestModel.pageIdx;
+    if (!doc->pageExists(pageIdx)) {
+        QString msg = QString("page %1 doesn't exist").arg(pageIdx);
+        ErrorResponse response(request.pendingOpId(), -1, msg);
+        emit doc->sendErrorResponse(response);
+        return;
+    }
+    auto page = doc->getPage(pageIdx);
+    doc->history.push(new EditPageCmd(
+        request.pendingOpId(), pageIdx, page->size(), requestModel.size, page->theme(), requestModel.theme));
 }
 
 void LocalBackend::editElement(const Request<EditItemRequestModel>& request) {

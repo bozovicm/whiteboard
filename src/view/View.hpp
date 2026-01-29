@@ -5,6 +5,7 @@
 #include <QMouseEvent>
 #include <QResizeEvent>
 #include <QHash>
+#include "EditPageResponse.hpp"
 #include "AddPageResponse.hpp"
 #include "RemovePageResponse.hpp"
 #include "ErrorResponse.hpp"
@@ -45,6 +46,8 @@ public:
     void previousPage();
     void addPage(PageScene* page);
     void removePage(qint32 pageIdx);
+    void editPageSize(PageSize size);
+    void editPageTheme(PageTheme theme);
 
     void exportCurrentPageAsImage(const QString& filePath);//export
 
@@ -52,6 +55,10 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
     void drawBackground(QPainter* painter, const QRectF& rect) override;
+
+signals:
+    void sendUpdateThemesSelect(const PageTheme& theme);
+    void sendUpdateSizesSelect(const PageSize& size);
 
 public slots:
     void receiveUndoRequest();
@@ -62,5 +69,6 @@ public slots:
 
     void receiveAddPageResponse(const AddPageResponse& response);
     void receiveRemovePageResponse(const RemovePageResponse& response);
+    void receiveEditPageResponse(const EditPageResponse& response);
     void receiveErrorResponse(const ErrorResponse& response);
 };

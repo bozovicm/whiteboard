@@ -9,8 +9,7 @@
 #include "Export.hpp"// Export
 #include <QToolBar>
 #include "toolbar/ToolBarView.hpp"
-
-
+#include <QComboBox>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -30,6 +29,10 @@ private slots:
     void changeElementColor(QColor color);
     void changeElementThickness(qreal thickness);
 
+public slots:
+    void setTheme(const PageTheme& theme);
+    void setSize(const PageSize& size);
+
 private:
     Ui::MainWindow *ui;
     View* _view;
@@ -39,11 +42,14 @@ private:
     void createToolbarToggleButton();
     void createPageControlButtons();
     void createUndoRedoButtons();
+    void createPageSizeSelection();
+    void createPageThemeSelection();
     EraserTool* _eraserTool; //Dodato Eraser
     QToolButton* _eraseButton; //Dodato Eraser
     Export* _export; //Eksport
+
+    QComboBox* _themesList;
+    QComboBox* _sizesList;
 };
-
-
 
 #endif // MAINWINDOW_H
