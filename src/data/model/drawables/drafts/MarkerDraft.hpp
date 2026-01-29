@@ -6,7 +6,7 @@ private:
     QVector<QPointF> _points;
     QColor _color;
     qreal _thickness;
-    const qreal _minDistance = 4.0; // marker deblji
+    const qreal _minDistance = 1.0; // marker deblji
 
 public:
     MarkerDraft(QColor color, qreal thickness);

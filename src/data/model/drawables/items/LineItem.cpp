@@ -47,7 +47,6 @@ void LineItem::paint(
     }
 
     QPen pen(_data.color, _data.thickness);
-    pen.setCosmetic(true);
     painter->setPen(pen);
     painter->drawPath(_path);
 }

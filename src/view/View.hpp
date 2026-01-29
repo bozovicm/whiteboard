@@ -59,6 +59,7 @@ protected:
 signals:
     void sendUpdateThemesSelect(const PageTheme& theme);
     void sendUpdateSizesSelect(const PageSize& size);
+    void sendUpdateCursorThickness();
 
 public slots:
     void receiveUndoRequest();

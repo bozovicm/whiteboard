@@ -221,6 +221,8 @@ void View::wheelEvent(QWheelEvent* event)
 
     scale(factor, factor);
     _currentZoom = newZoom;
+
+    emit sendUpdateCursorThickness();
 }
 
 void View::exportCurrentPageAsImage(const QString& filePath)

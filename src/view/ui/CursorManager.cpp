@@ -8,15 +8,17 @@
 #include "EraserTool.hpp"
 #include "EditTool.hpp"
 #include "MoveTool.hpp"
-#include <QDebug>
+#include "View.hpp"
 
+#include <QDebug>
 #include <QtSvg/QSvgRenderer>
 
-CursorManager::CursorManager(QWidget* target): _target(target) {
+CursorManager::CursorManager(View* target): _target(target) {
     auto* tm = ToolManager::instance();
     connect(tm, &ToolManager::toolChanged, this, &CursorManager::updateCursor);
     connect(tm, &ToolManager::thicknessChanged, this, &CursorManager::updateCursor);
     connect(tm, &ToolManager::colorChanged, this, &CursorManager::updateCursor);
+    connect(_target, &View::sendUpdateCursorThickness, this, &CursorManager::updateCursor);
 
     updateCursor();
 }
@@ -26,6 +28,7 @@ CursorManager::~CursorManager() {
     disconnect(tm, &ToolManager::toolChanged, this, &CursorManager::updateCursor);
     disconnect(tm, &ToolManager::thicknessChanged, this, &CursorManager::updateCursor);
     disconnect(tm, &ToolManager::colorChanged, this, &CursorManager::updateCursor);
+    disconnect(_target, &View::sendUpdateCursorThickness, this, &CursorManager::updateCursor);
 }
 
 void CursorManager::updateCursor() {
@@ -35,7 +38,7 @@ void CursorManager::updateCursor() {
     if (dynamic_cast<StrokeTool *>(_tool)
         || dynamic_cast<LineTool *>(_tool)
         || dynamic_cast<MarkerTool *>(_tool)) {
-        auto thickness = tm->lineThickness();
+        auto thickness = tm->lineThickness() * _target->transform().m11();
         auto color = tm->lineColor();
 
         const QString key = QString("stroke_%1_%2")

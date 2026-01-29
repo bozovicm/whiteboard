@@ -4,10 +4,12 @@
 #include <QCursor>
 #include <QHash>
 
+class View;
+
 class CursorManager: public QObject {
     Q_OBJECT
 private:
-    QWidget* _target;
+    View* _target;
 
     QCursor createStrokeCursor(int thickness, const QColor& color);
     QCursor createOverlayCursor(const QString& svgPath);
@@ -20,6 +22,6 @@ private slots:
     void updateCursor();
 
 public:
-    explicit CursorManager(QWidget* target);
+    explicit CursorManager(View* target);
     ~CursorManager();
 };
