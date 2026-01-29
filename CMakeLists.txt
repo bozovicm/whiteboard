@@ -93,6 +93,11 @@ set(CONTROLLER_SOURCES
     src/controller/tools/RectangleTool.hpp src/controller/tools/RectangleTool.cpp
     src/controller/tools/LineTool.hpp      src/controller/tools/LineTool.cpp
     src/controller/tools/ImageTool.hpp     src/controller/tools/ImageTool.cpp
+    src/controller/tools/EditTool.hpp      src/controller/tools/EditTool.cpp
+    src/controller/tools/MoveTool.hpp      src/controller/tools/MoveTool.cpp
+    src/controller/tools/SelectTool.hpp    src/controller/tools/SelectTool.cpp
+    src/controller/tools/EraserTool.hpp    src/controller/tools/EraserTool.cpp
+    src/controller/tools/Export.hpp        src/controller/tools/Export.cpp
     #src/controller/tools/TextTool.hpp      src/controller/tools/TextTool.cpp
 
     # requests
@@ -102,6 +107,7 @@ set(CONTROLLER_SOURCES
     src/controller/communication/RemoveItemRequestModel.hpp
     src/controller/communication/RemovePageRequestModel.hpp
     src/controller/communication/EditPageRequestModel.hpp
+    src/controller/communication/EditItemRequestModel.hpp
 
     # responses
     src/controller/communication/Response.hpp
@@ -129,27 +135,6 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(whiteboard
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
-        src/controller/tools/SelectTool.cpp
-        src/controller/tools/SelectTool.hpp
-        src/controller/tools/EraserTool.hpp src/controller/tools/EraserTool.cpp
-
-        src/view/CursorFactory.hpp src/view/CursorFactory.cpp
-        #src/view/Exporter.hpp src/view/Exporter.cpp
-        src/controller/communication/MoveItemRequestModel.hpp
-        src/view/operations/MoveItemOperation.hpp
-        src/controller/tools/MoveTool.hpp
-        src/controller/tools/MoveTool.cpp
-
-       # src/view/Exporter.hpp src/view/Exporter.cpp
-        src/data/model/drawables/items/ImageItem.hpp src/data/model/drawables/items/ImageItem.cpp
-        src/controller/tools/ImageTool.hpp src/controller/tools/ImageTool.cpp
-
-        #src/data/model/drawables/drafts/TextDraft.hpp src/data/model/drawables/drafts/TextDraft.cpp
-
-        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
-        src/controller/tools/EditTool.hpp
-        src/controller/communication/EditItemRequestModel.hpp
-        src/controller/tools/EditTool.cpp
         res/resources.qrc
     )
 # Define target properties for Android with Qt 6 as:
