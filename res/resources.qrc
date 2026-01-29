@@ -8,5 +8,6 @@
         <file>cursors/resize.svg</file>
         <file>cursors/move.svg</file>
         <file>cursors/cursor.svg</file>
+        <file>cursors/line.svg</file>
     </qresource>
 </RCC>

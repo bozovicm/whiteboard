@@ -32,7 +32,9 @@ void CursorManager::updateCursor() {
     auto* tm = ToolManager::instance();
     auto* _tool = &tm->activeTool();
 
-    if (dynamic_cast<StrokeTool *>(_tool)) {
+    if (dynamic_cast<StrokeTool *>(_tool)
+        || dynamic_cast<LineTool *>(_tool)
+        || dynamic_cast<MarkerTool *>(_tool)) {
         auto thickness = tm->lineThickness();
         auto color = tm->lineColor();
 
@@ -60,6 +62,9 @@ void CursorManager::updateCursor() {
     else if (dynamic_cast<MoveTool *>(_tool)) {
         _target->setCursor(createOverlayCursor(":/cursors/move.svg"));
     }
+    else if (dynamic_cast<LineTool *>(_tool)) {
+        _target->setCursor(createOverlayCursor(":/cursors/line.svg"));
+    }
     else {
         _target->setCursor(createArrowCursor());
     }
@@ -69,8 +74,6 @@ QCursor CursorManager::createStrokeCursor(int thickness, const QColor &color) {
     const int diameter = thickness;
     const int padding = 4;
     const int size = diameter + padding * 2;
-
-    qDebug() << diameter;
 
     QPixmap pixmap(size, size);
     pixmap.fill(Qt::transparent);
@@ -116,7 +119,7 @@ QCursor CursorManager::createOverlayCursor(const QString& svgPath)
     painter.setRenderHint(QPainter::Antialiasing);
 
     painter.drawPixmap(0, 0, arrowPixmap);
-    painter.drawPixmap(cursorSize, 0, overlayPixmap);
+    painter.drawPixmap(cursorSize - 4, 0, overlayPixmap);
     painter.end();
 
     return QCursor(composite, 0, 0);

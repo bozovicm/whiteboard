@@ -8,7 +8,6 @@
 
 LineTool::~LineTool() {
     if (_draft != nullptr) delete _draft;
-
 }
 
 void LineTool::onMousePress(
@@ -49,6 +48,8 @@ void LineTool::onMouseMove(
     QGraphicsSceneMouseEvent *event,
     PageScene *scene) {
     if (!_draft) return;
+
+    _draft->update(event->scenePos());
 
     if (auto* op = scene->operationManager().get(_pendingOpId))
         op->update(_draft->elementId(), _draft->data());

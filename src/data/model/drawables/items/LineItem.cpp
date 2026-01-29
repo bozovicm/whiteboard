@@ -16,11 +16,10 @@ QRectF LineItem::boundingRect() const {
 }
 void LineItem::sync(const DrawableData& data) {
     if (const auto* lineData = std::get_if<LineData>(&data)) {
-    prepareGeometryChange();
-
-    _data = *lineData;
-    rebuildPath();
-    update();
+        prepareGeometryChange();
+        _data = *lineData;
+        rebuildPath();
+        update();
     }
 }
 
@@ -48,6 +47,7 @@ void LineItem::paint(
     }
 
     QPen pen(_data.color, _data.thickness);
+    pen.setCosmetic(true);
     painter->setPen(pen);
     painter->drawPath(_path);
 }
@@ -65,6 +65,4 @@ DrawableDraft* LineItem::getDraft() const {
     return new LineDraft(_elementId, _data);
 }
 
-//void LineItem::move(const QPointF& delta) {
 
-//}
