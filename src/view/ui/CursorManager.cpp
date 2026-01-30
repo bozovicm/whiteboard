@@ -86,8 +86,12 @@ QCursor CursorManager::createStrokeCursor(int thickness, const QColor &color) {
 
     QColor fill = color;
     fill.setAlpha(160);
-
-    QPen pen(Qt::black);
+    auto* tm = ToolManager::instance();
+    QPen pen = QPen();
+    if (tm->lineColor().lightnessF() > .5)
+        pen.setColor(Qt::black);
+    else
+        pen.setColor(Qt::white);
     pen.setWidth(1);
 
     painter.setPen(pen);
