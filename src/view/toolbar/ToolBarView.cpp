@@ -168,7 +168,7 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(new QLabel("SIZE", this));
 
     _thicknessSlider = new QSlider(Qt::Vertical, this);
-    _thicknessSlider->setRange(1, 20);
+    _thicknessSlider->setRange(1, 10);
     _thicknessSlider->setMinimumHeight(150);
     _thicknessSlider->setValue(ToolManager::instance()->lineThickness());
     _thicknessSlider->setCursor(Qt::PointingHandCursor);
@@ -210,9 +210,10 @@ void Toolbar::selectStroke() {
 void Toolbar::selectMarker() {
     auto manager = ToolManager::instance();
     manager->activeTool(new MarkerTool());
-    
-    manager->lineThickness(15.0);
-    _thicknessSlider->setValue(20);
+
+    auto thickness = manager->lineThickness() * 2;
+    manager->lineThickness(thickness);
+    _thicknessSlider->setValue(thickness);
 
     QColor yellowMarker("#f4f487");
     yellowMarker.setAlpha(120); 
