@@ -54,5 +54,9 @@ private:
     QToolButton* _markerButton;        
     QList<QToolButton*> _colorButtons;
 
+    qreal saveStrokeThickness;
+    qreal thicknessMin = 2.0;
+    qreal thicknessMax = 10.0;
+
     void updateColorButtonStyle();
 };

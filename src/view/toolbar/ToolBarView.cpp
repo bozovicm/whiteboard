@@ -168,9 +168,10 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(new QLabel("SIZE", this));
 
     _thicknessSlider = new QSlider(Qt::Vertical, this);
-    _thicknessSlider->setRange(1, 10);
+    _thicknessSlider->setRange(thicknessMin, thicknessMax);
     _thicknessSlider->setMinimumHeight(150);
     _thicknessSlider->setValue(ToolManager::instance()->lineThickness());
+    saveStrokeThickness = ToolManager::instance()->lineThickness();
     _thicknessSlider->setCursor(Qt::PointingHandCursor);
 
     layout->addWidget(_thicknessSlider, 0, Qt::AlignHCenter);
@@ -204,6 +205,8 @@ Toolbar::~Toolbar() {
 void Toolbar::selectStroke() {
     auto manager = ToolManager::instance();
     manager->activeTool(new StrokeTool());
+    manager->lineThickness(saveStrokeThickness);
+    _thicknessSlider->setValue(saveStrokeThickness);
     updatePalette(false);
 }
 
@@ -211,7 +214,8 @@ void Toolbar::selectMarker() {
     auto manager = ToolManager::instance();
     manager->activeTool(new MarkerTool());
 
-    auto thickness = manager->lineThickness() * 2;
+    saveStrokeThickness = manager->lineThickness();
+    auto thickness = qMin(manager->lineThickness() * 2, thicknessMax);
     manager->lineThickness(thickness);
     _thicknessSlider->setValue(thickness);
 
@@ -251,6 +255,8 @@ void Toolbar::selectEraser() {
 
 void Toolbar::selectLine() {
     auto manager = ToolManager::instance();
+    manager->lineThickness(saveStrokeThickness);
+    _thicknessSlider->setValue(saveStrokeThickness);
     manager->activeTool(new LineTool());
 }
 
