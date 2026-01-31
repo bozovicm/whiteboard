@@ -27,6 +27,8 @@ private:
 
     Controller* _controller;
 
+    bool _resizeInProgress = false; // tajmiramo resize da nema visual jitter
+
 public:
     explicit View(QWidget* parent = nullptr);
     ~View();
