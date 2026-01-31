@@ -7,6 +7,7 @@
 #include "LineItem.hpp"
 #include "ImageItem.hpp"
 #include "CircleItem.hpp"
+#include "PolygonItem.hpp"
 //#include "TextItem.hpp"
 
 
@@ -77,6 +78,10 @@ private:
 
             else if constexpr (std::is_same_v<ElementDataType, CircleData>) {
                 return new CircleItem(data);
+            }
+            
+            else if constexpr (std::is_same_v<ElementDataType, PolygonData>) {
+                return new PolygonData(data);
             }
 
             else {
