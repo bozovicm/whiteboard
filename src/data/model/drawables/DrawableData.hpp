@@ -64,6 +64,16 @@ struct CircleData {
     qreal strokeWidth = 2.0;
 };
 
+struct PolygonData {
+    QVector<QPointF> points;
+    QPointF center;
+    qreal radius;
+    int sides;
+    QColor strokeColor = Qt::black;
+    QColor fillColor = Qt::transparent;
+    qreal strokeWidth = 2.0;
+};
+
 /**
  * std::variant je neka c++-ova pametna unija.
  * DrawableData je samo ime za tu uniju, i to samo da bi
@@ -91,5 +101,6 @@ using DrawableData = std::variant<
     RectangleData,
     LineData,
     ImageData,
-    CircleData
+    CircleData,
+    PolygonData
     >;
