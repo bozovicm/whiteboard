@@ -24,6 +24,7 @@ private slots:
     void chooseColor();
     void updateThickness(int value);
     void selectImage();
+    void selectCircle(); 
     void selectEraser();
     void selectMove();
     void selectSelect();
@@ -32,7 +33,8 @@ private slots:
     void editElementThickness();
     void selectLine();
     void selectMarker();
-    void updatePalette(bool isMarker);   
+    void updatePalette(bool isMarker);  
+
     //void selectLine();
 
 private:
@@ -42,6 +44,7 @@ private:
     QSlider* _thicknessSlider;
     QColorDialog* _colorDialog;
     QToolButton* _imageButton;
+    QToolButton* _circleButton;
     QToolButton* _eraserButton;
     QToolButton* _moveButton;
     QToolButton* _resizeButton;

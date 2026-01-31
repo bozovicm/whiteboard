@@ -18,12 +18,13 @@
 #include "EditTool.hpp"
 #include "SelectTool.hpp"
 #include "LineTool.hpp"
+#include "CircleTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
-      _imageButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
-      _colorButtons() // _lineButton(nullptr),
+      _imageButton(nullptr), _circleButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
+      _colorButtons(), _lineButton(nullptr)
 {
     this->setFixedWidth(70);
     this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
@@ -92,6 +93,10 @@ Toolbar::Toolbar(QWidget* parent)
     _imageButton->setText("Image");
     _imageButton->setCheckable(true);
 
+    _circleButton = new QToolButton(this);
+    _circleButton->setText("Circle");
+    _circleButton->setCheckable(true);
+
     _eraserButton = new QToolButton(this);
     _eraserButton->setText("Eraser");
     _eraserButton->setCheckable(true);
@@ -124,6 +129,7 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_markerButton);
     group->addButton(_rectButton);
     group->addButton(_imageButton);
+    group->addButton(_circleButton);
     group->addButton(_eraserButton);
     group->addButton(_selectButton);
     group->addButton(_moveButton);
@@ -132,11 +138,13 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_elThicknessButton);
 
 
+
     layout->addWidget(_strokeButton);
     layout->addWidget(_markerButton);
     layout->addWidget(_lineButton);
     layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
+    layout->addWidget(_circleButton);
     layout->addWidget(_eraserButton);
     layout->addWidget(_selectButton);
     layout->addWidget(_moveButton);
@@ -184,6 +192,7 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
     connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
+    connect(_circleButton, &QToolButton::clicked, this, &Toolbar::selectCircle);
     connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
 
     connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
@@ -223,6 +232,12 @@ void Toolbar::selectMarker() {
 void Toolbar::selectRectangle() {
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
+    updatePalette(false);
+}
+
+void Toolbar::selectCircle() {
+    auto manager = ToolManager::instance();
+    manager->activeTool(new CircleTool());
     updatePalette(false);
 }
 
