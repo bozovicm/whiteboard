@@ -15,13 +15,12 @@ void PolygonTool::onMousePress(
 
     _pendingOpId = QUuid::createUuid();
     _centerPos = event->scenePos();
-
-    int sides = 6; // hard kodirano do implementacije u toolbaru TODO
-
+    
+    
+    auto manager = ToolManager::instance();
+    int sides = manager->polygonSides();
     _draft = std::make_unique<PolygonDraft>(_centerPos, sides);
     _item = new PolygonItem(_draft->elementId(), _draft->data());
-
-    auto manager = ToolManager::instance();
     _draft->setStyle(manager->lineColor(), manager->lineThickness());
 
     AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);

@@ -26,7 +26,8 @@ Toolbar::Toolbar(QWidget* parent)
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
       _imageButton(nullptr), _circleButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
       _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr)
-{
+{   
+
     this->setFixedWidth(70);
     this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
     this->setStyleSheet(
@@ -187,12 +188,14 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(new QLabel(tr("Color:"), this));
     _colorButton = new QToolButton(this);
     _colorButton->setMinimumHeight(30);
+
     _colorDialog = new QColorDialog(this);
-    _colorDialog->setOption(QColorDialog::NoButtons);
+    _colorDialog->setOption(QColorDialog::DontUseNativeDialog); 
+
     updateColorButtonStyle();
     layout->addWidget(_colorButton);
 
-    layout->addWidget(new QLabel("SIZE", this));
+    layout->addWidget(new QLabel("Size", this));
 
     _thicknessSlider = new QSlider(Qt::Vertical, this);
     _thicknessSlider->setRange(1, 50);
@@ -213,16 +216,17 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_circleButton, &QToolButton::clicked, this, &Toolbar::selectCircle);
     connect(_polygonButton, &QToolButton::clicked, this, &Toolbar::selectPolygon);
     connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
-
     connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
     connect(_resizeButton, &QToolButton::clicked, this, &Toolbar::selectResize);
     connect(_selectButton, &QToolButton::clicked, this, &Toolbar::selectSelect);
     connect(_elColorButton, &QToolButton::clicked, this, &Toolbar::editElementColor);
     connect(_elThicknessButton, &QToolButton::clicked, this, &Toolbar::editElementThickness);
-
+    connect(_polygonSidesSpinBox, &QSpinBox::valueChanged, this, [](int value) {
+        ToolManager::instance()->polygonSides(value);
+    });
     _strokeButton->setChecked(true);
     selectStroke();
-    _thicknessSlider->setValue(2);
+    _thicknessSlider->setValue(0.5);
 }
 
 Toolbar::~Toolbar() {
@@ -358,10 +362,15 @@ void Toolbar::selectSelect() {
 }
 
 void Toolbar::chooseColor() {
-    _colorDialog->exec();
-    auto manager = ToolManager::instance();
-    manager->lineColor(_colorDialog->currentColor());
-    updateColorButtonStyle();
+    if (_colorDialog->exec() == QDialog::Accepted) {
+        QColor selectedColor = _colorDialog->currentColor();
+        
+        auto manager = ToolManager::instance();
+        manager->lineColor(selectedColor);
+    
+        updateColorButtonStyle();
+        updatePalette(false); 
+    }
 }
 
 void Toolbar::updateThickness(int value) {

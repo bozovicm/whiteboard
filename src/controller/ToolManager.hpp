@@ -14,10 +14,10 @@ class ToolManager {
         static ToolManager* _instance;
         ToolManager();
         ~ToolManager() = default;
-
         Tool* _activeTool;
         QColor _lineColor = Qt::black;
         qreal _lineThickness = 2.0;
+        int _polygonSides = 6;
 
     public:
         static ToolManager* instance();
@@ -31,7 +31,8 @@ class ToolManager {
         // toolovi koji koriste ignorisu ove parametre
         QColor lineColor() const { return _lineColor; }
         void lineColor(const QColor& color) { _lineColor = color; } 
-
         qreal lineThickness() const { return _lineThickness; }
         void lineThickness(qreal thickness) { _lineThickness = thickness; }
+        int polygonSides() const { return _polygonSides; } 
+        void polygonSides(int numberOfSides) {_polygonSides = numberOfSides; }
 };
