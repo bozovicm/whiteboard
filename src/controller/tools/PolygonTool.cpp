@@ -56,7 +56,7 @@ void PolygonTool::onMouseMove(QGraphicsSceneMouseEvent* event, PageScene* scene)
     if (auto op = scene->getOperation(_pendingOpId)){
     op->update(_draft->elementId(), _draft->data());
     }
-
+}
 
 void PolygonTool::onMouseRelease(QGraphicsSceneMouseEvent*,PageScene* scene){
     if (!_draft || !_item) return;

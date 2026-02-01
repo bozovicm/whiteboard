@@ -24,4 +24,4 @@ public:
 private:
     PolygonData _data;
     void updatePolygonPoints();
-}
+};

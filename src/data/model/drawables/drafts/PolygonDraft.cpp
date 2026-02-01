@@ -47,7 +47,8 @@ DrawableElement PolygonDraft::toElement() const {
 
 void PolygonDraft::move(const QPointF& delta) {
     _data.center += delta;
-    _data.points.translate(delta); 
+    for (auto& point : _data.points)
+        point += delta;
 }
 
 void PolygonDraft::resize(QTransform t, DrawableData data) {

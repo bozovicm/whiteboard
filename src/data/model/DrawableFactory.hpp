@@ -81,7 +81,7 @@ private:
             }
             
             else if constexpr (std::is_same_v<ElementDataType, PolygonData>) {
-                return new PolygonData(data);
+                return new PolygonItem(data);
             }
 
             else {
