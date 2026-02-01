@@ -7,11 +7,12 @@ class LineItem;
 class LineTool final: public Tool {
 private:
 
-    LineDraft* _draft = nullptr;
+    //LineDraft* _draft = nullptr;
     LineItem* _item = nullptr;
     QUuid _pendingOpId = QUuid::createUuid();
     QUuid _currentId;
     bool _drawing = false;
+    std::unique_ptr<LineDraft> _draft = nullptr;
 
 public:
     ~LineTool() override;
