@@ -19,12 +19,13 @@
 #include "SelectTool.hpp"
 #include "LineTool.hpp"
 #include "CircleTool.hpp"
+#include "PolygonTool.hpp"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
       _imageButton(nullptr), _circleButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
-      _colorButtons(), _lineButton(nullptr)
+      _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr)
 {
     this->setFixedWidth(70);
     this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
@@ -97,6 +98,10 @@ Toolbar::Toolbar(QWidget* parent)
     _circleButton->setText("Circle");
     _circleButton->setCheckable(true);
 
+    _polygonButton = new QToolButton(this);
+    _polygonButton->setText("Polygon");
+    _polygonButton->setCheckable(true);
+
     _eraserButton = new QToolButton(this);
     _eraserButton->setText("Eraser");
     _eraserButton->setCheckable(true);
@@ -130,6 +135,7 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_rectButton);
     group->addButton(_imageButton);
     group->addButton(_circleButton);
+    group->addButton(_polygonButton);
     group->addButton(_eraserButton);
     group->addButton(_selectButton);
     group->addButton(_moveButton);
@@ -145,6 +151,19 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(_rectButton);
     layout->addWidget(_imageButton);
     layout->addWidget(_circleButton);
+    layout->addWidget(_polygonButton);
+    
+    _sidesLabel = new QLabel("Sides", this);
+    _sidesLabel->setAlignment(Qt::AlignCenter);
+    _sidesLabel->hide();
+    layout->addWidget(_sidesLabel);
+    _polygonSidesSpinBox = new QSpinBox(this);
+    _polygonSidesSpinBox->setRange(3, 20);
+    _polygonSidesSpinBox->setValue(3);
+    _polygonSidesSpinBox->hide();
+    layout->addWidget(_polygonSidesSpinBox);
+
+
     layout->addWidget(_eraserButton);
     layout->addWidget(_selectButton);
     layout->addWidget(_moveButton);
@@ -186,13 +205,13 @@ Toolbar::Toolbar(QWidget* parent)
 
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
     connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
-    //connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_markerButton, &QToolButton::clicked, this, &Toolbar::selectMarker);
     connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
     connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
     connect(_circleButton, &QToolButton::clicked, this, &Toolbar::selectCircle);
+    connect(_polygonButton, &QToolButton::clicked, this, &Toolbar::selectPolygon);
     connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
 
     connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
@@ -209,13 +228,21 @@ Toolbar::Toolbar(QWidget* parent)
 Toolbar::~Toolbar() {
 }
 
+int Toolbar::polygonSides() const {
+    return _polygonSidesSpinBox->value();
+}
+
 void Toolbar::selectStroke() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new StrokeTool());
     updatePalette(false);
 }
 
 void Toolbar::selectMarker() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();    
     auto manager = ToolManager::instance();
     manager->activeTool(new MarkerTool());
     
@@ -230,18 +257,32 @@ void Toolbar::selectMarker() {
 }
 
 void Toolbar::selectRectangle() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
     updatePalette(false);
 }
 
 void Toolbar::selectCircle() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new CircleTool());
     updatePalette(false);
 }
 
+void Toolbar::selectPolygon() {
+    _sidesLabel->show(); 
+    _polygonSidesSpinBox->show(); 
+    auto manager = ToolManager::instance(); 
+    manager->activeTool(new PolygonTool()); 
+    updatePalette(false); 
+}
+
 void Toolbar::selectImage() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     QString filePath = QFileDialog::getOpenFileName(this, "Select Image", "", "Image Files (*.png *.jpg *.jpeg *.bmp *.svg)");
     if (filePath.isEmpty()) {
         _strokeButton->setChecked(true);
@@ -257,21 +298,29 @@ void Toolbar::selectImage() {
     updatePalette(false);
 }
 void Toolbar::selectEraser() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new EraserTool());
     updatePalette(false);
 }
 
 void Toolbar::selectLine() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new LineTool());
 }
 
 void Toolbar::selectMove() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new MoveTool());
 }
 void Toolbar::selectResize() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new EditTool());
 }
@@ -302,6 +351,8 @@ void Toolbar::editElementThickness() {
 }
 
 void Toolbar::selectSelect() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new SelectTool());
 }

@@ -2,6 +2,7 @@
 
 #include <QWidget>
 #include <QList>
+#include <QLabel>
 
 class QToolButton;
 class QColorDialog;
@@ -13,6 +14,7 @@ class Toolbar : public QWidget {
 public:
     explicit Toolbar(QWidget* parent = nullptr);
     ~Toolbar() override;
+    int polygonSides() const;
 
 signals:
     void requestColorChange(QColor& color);
@@ -34,8 +36,7 @@ private slots:
     void selectLine();
     void selectMarker();
     void updatePalette(bool isMarker);  
-
-    //void selectLine();
+    void selectPolygon();
 
 private:
     QToolButton* _strokeButton;
@@ -51,11 +52,12 @@ private:
     QToolButton* _selectButton;
     QToolButton* _elColorButton;
     QToolButton* _elThicknessButton;
-
-
     QToolButton* _lineButton;
     QToolButton* _markerButton;        
     QList<QToolButton*> _colorButtons;
+    QToolButton* _polygonButton;
+    QSpinBox* _polygonSidesSpinBox;
+    QLabel* _sidesLabel;
 
     void updateColorButtonStyle();
 };
