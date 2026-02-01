@@ -207,3 +207,39 @@ install(TARGETS whiteboard
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(whiteboard)
 endif()
+
+
+
+
+# TESTOVI
+add_executable(tests
+    src/data/model/drawables/drafts/test_RectangleDraft.cpp
+    src/data/model/drawables/drafts/RectangleDraft.cpp  # implementacija koja ti treba
+
+    src/data/model/drawables/drafts/catch.hpp
+
+    src/data/model/drawables/items/test_RectangleItem.cpp
+    src/data/model/drawables/items/RectangleItem.cpp
+
+    src/data/model/drawables/drafts/test_ImageDraft.cpp
+    src/data/model/drawables/drafts/ImageDraft.cpp
+
+    src/data/model/drawables/items/test_ImageItem.cpp
+        src/data/model/drawables/items/ImageItem.cpp
+
+)
+
+target_include_directories(tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}                       # root
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/data             # data
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model       # model
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/drafts
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/items
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/view/operations
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/controller
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/controller/tools
+)
+
+
+target_link_libraries(tests PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
