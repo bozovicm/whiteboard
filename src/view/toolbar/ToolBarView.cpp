@@ -287,7 +287,14 @@ void Toolbar::selectPolygon() {
 void Toolbar::selectImage() {
     _sidesLabel->hide();
     _polygonSidesSpinBox->hide();
-    QString filePath = QFileDialog::getOpenFileName(this, "Select Image", "", "Image Files (*.png *.jpg *.jpeg *.bmp *.svg)");
+    QString filePath = QFileDialog::getOpenFileName(
+        this,
+        "Select Image",
+        "",
+        "Image Files (*.png *.jpg *.jpeg *.bmp *.svg)",
+        nullptr,
+        QFileDialog::DontUseNativeDialog
+        );
     if (filePath.isEmpty()) {
         _strokeButton->setChecked(true);
         selectStroke(); // vraca ga na stroke ako nema slike
