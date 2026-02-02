@@ -10,22 +10,6 @@ void SelectTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-    /*
-    QGraphicsItem* item = scene->itemAt(event->scenePos(), QTransform());
-    auto* drawable = dynamic_cast<DrawableItem*>(item);
-
-    if(!item) {
-        scene->clearSelection();
-    }
-
-    if (drawable) {
-        scene->clearSelection();
-        drawable->setSelected(!drawable->isSelected());
-    }
-
-    _selecting = true;
-    */
-
         _items.clear();
         _drafts.clear();
         _startPositions.clear();
@@ -35,15 +19,8 @@ void SelectTool::onMousePress(
         _pressScenePos = event->scenePos();
         _lastScenePos  = event->scenePos();
 
-        // --- Selection logic (your original) ---
         QGraphicsItem* item = scene->itemAt(event->scenePos(), QTransform());
         auto* drawable = dynamic_cast<DrawableItem*>(item);
-
-        //if (!item) {
-            //scene->clearSelection();
-            //_mode = Mode::Idle;
-        //    return;
-        //}
 
         if (drawable) {
             drawable->setSelected(true);
@@ -68,18 +45,6 @@ void SelectTool::onMousePress(
         _origBounds = selectionBounds(scene);
         _activeHandle = hitTestHandle(_origBounds, _pressScenePos);
 
-        //qDebug() <<_activeHandle;
-
-        // create single edit operation
-        // auto* op = new EditItemOperation(
-        //     _pendingOpId,
-        //     scene->pageIdx(),
-        //     _items.first()->elementId(),
-        //     _originalData[_items.first()->elementId()],
-        //     _originalData[_items.first()->elementId()],
-        //     _items.first()
-        //     );
-        // scene->addOperation(op);
         auto* op = scene->operationManager().create<EditItemOperation>(
             scene,
             scene->pageIdx(),
@@ -107,39 +72,17 @@ void SelectTool::onMousePress(
                 qDebug() << "moving";
                 return;
             }
-
-
-            //qDebug() << "moving";
         }
 
         if (!item) {
-            //scene->clearSelection();
-            //_mode = Mode::Idle;
             return;
         }
-
-        //if (drawable) {
-        //    drawable->setSelected(true);
-        //}
-
 }
 
 void SelectTool::onMouseMove(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-    /*if (!_selecting) return;
-
-
-    QGraphicsItem* item = scene->itemAt(event->scenePos(), QTransform());
-    auto* drawable = dynamic_cast<DrawableItem*>(item);
-
-
-    if (drawable) {
-        scene->clearSelection();
-        drawable->setSelected(true);
-    }*/
-
     if (_mode == Mode::Idle || _items.isEmpty())
         return;
 
@@ -196,8 +139,6 @@ void SelectTool::onMouseRelease(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-
-    //_selecting = false;
     if (_items.isEmpty())
         return;
 
