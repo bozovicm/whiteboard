@@ -13,6 +13,7 @@ LineTool::~LineTool() {
 void LineTool::onMousePress(
     QGraphicsSceneMouseEvent *event,
     PageScene *scene) {
+    /*
     _drawing = !_drawing;
 
     if (_drawing) {
@@ -42,7 +43,19 @@ void LineTool::onMousePress(
         delete _draft;
         _draft = nullptr;
     }
+    }*/
 
+    // _pendingOpId = QUuid::createUuid();
+    auto manager = ToolManager::instance();
+    _draft = std::make_unique<LineDraft>(manager->lineColor(), manager->lineThickness());
+    _draft->begin(event->scenePos());
+
+    _draft->update(event->scenePos());
+    _item = new LineItem(_draft->elementId(), _draft->data());
+    // AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
+    // scene->addOperation(op);
+    auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 void LineTool::onMouseMove(
     QGraphicsSceneMouseEvent *event,
@@ -58,4 +71,11 @@ void LineTool::onMouseRelease(
     QGraphicsSceneMouseEvent *event,
     PageScene *scene) {
     //Nista//
+
+    if (!_draft) return;
+    AddItemRequestModel requestModel(scene->pageIdx(), _draft->toElement());
+    Request<AddItemRequestModel> request(_pendingOpId, requestModel);
+    scene->controller().addElement(request);
+    _draft.reset();
+    _item = nullptr;
 }

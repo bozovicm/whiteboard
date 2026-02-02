@@ -49,8 +49,6 @@ struct ImageData {
 //};
 
 
-
-
 struct RectangleData {
     QRectF rect;
     QColor strokeColor = Qt::black;
@@ -58,7 +56,23 @@ struct RectangleData {
     qreal strokeWidth = 2.0;
 };
 
+struct CircleData {
+    QPointF center;
+    qreal radius;
+    QColor strokeColor = Qt::black;
+    QColor fillColor = Qt::transparent;
+    qreal strokeWidth = 2.0;
+};
 
+struct PolygonData {
+    QVector<QPointF> points;
+    QPointF center;
+    qreal radius;
+    int sides;
+    QColor strokeColor = Qt::black;
+    QColor fillColor = Qt::transparent;
+    qreal strokeWidth = 2.0;
+};
 
 /**
  * std::variant je neka c++-ova pametna unija.
@@ -86,5 +100,7 @@ using DrawableData = std::variant<
     StrokeData,
     RectangleData,
     LineData,
-    ImageData
+    ImageData,
+    CircleData,
+    PolygonData
     >;

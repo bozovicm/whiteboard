@@ -10,6 +10,7 @@
 #include "EditPageRequestModel.hpp"
 #include <QImage>//export
 #include <QPainter>//export
+#include <QTimer>
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
@@ -202,7 +203,18 @@ bool View::pageExists(qint32 pageIdx) {
 
 void View::resizeEvent(QResizeEvent* event) {
     QGraphicsView::resizeEvent(event);
-    centerOn(currentPageScene()->pageRect().center());
+
+    if (!_resizeInProgress) {
+        _resizeInProgress = true;
+
+        QTimer::singleShot(100, this, [this]() { // popravka laga pri maksimizaciji (mnogo simultanih resize simultano)
+            if (currentPageScene()) {
+                centerOn(currentPageScene()->pageRect().center());
+            }
+            _resizeInProgress = false;
+        });
+
+    }
 }
 
 void View::wheelEvent(QWheelEvent* event)

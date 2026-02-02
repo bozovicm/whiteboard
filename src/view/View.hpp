@@ -33,6 +33,8 @@ private:
 
     bool pageExists(qint32 pageIdx);
 
+    bool _resizeInProgress = false; // tajmiramo resize da nema visual jitter
+
 public:
     explicit View(QWidget* parent = nullptr);
     ~View();

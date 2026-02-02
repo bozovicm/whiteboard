@@ -34,6 +34,8 @@ set(DATA_SOURCES
     src/data/model/drawables/drafts/RectangleDraft.hpp src/data/model/drawables/drafts/RectangleDraft.cpp
     src/data/model/drawables/drafts/LineDraft.hpp      src/data/model/drawables/drafts/LineDraft.cpp
     src/data/model/drawables/drafts/ImageDraft.hpp     src/data/model/drawables/drafts/ImageDraft.cpp
+    src/data/model/drawables/drafts/CircleDraft.hpp     src/data/model/drawables/drafts/CircleDraft.cpp
+    src/data/model/drawables/drafts/PolygonDraft.hpp     src/data/model/drawables/drafts/PolygonDraft.cpp
 
     #src/data/model/drawables/drafts/TextDraft.hpp      src/data/model/drawables/drafts/TextDraft.cpp
 
@@ -45,7 +47,9 @@ set(DATA_SOURCES
     src/data/model/drawables/items/RectangleItem.hpp src/data/model/drawables/items/RectangleItem.cpp
     src/data/model/drawables/items/LineItem.hpp      src/data/model/drawables/items/LineItem.cpp
     src/data/model/drawables/items/ImageItem.hpp     src/data/model/drawables/items/ImageItem.cpp
+    src/data/model/drawables/items/CircleItem.hpp     src/data/model/drawables/items/CircleItem.cpp
     #src/data/model/drawables/items/TextItem.hpp      src/data/model/drawables/items/TextItem.cpp
+    src/data/model/drawables/items/PolygonItem.hpp     src/data/model/drawables/items/PolygonItem.cpp
 
     # backend
     src/data/backend/Backend.hpp
@@ -98,6 +102,8 @@ set(CONTROLLER_SOURCES
     src/controller/tools/SelectTool.hpp    src/controller/tools/SelectTool.cpp
     src/controller/tools/EraserTool.hpp    src/controller/tools/EraserTool.cpp
     src/controller/tools/Export.hpp        src/controller/tools/Export.cpp
+    src/controller/tools/CircleTool.hpp    src/controller/tools/CircleTool.cpp
+    src/controller/tools/PolygonTool.hpp    src/controller/tools/PolygonTool.cpp
     #src/controller/tools/TextTool.hpp      src/controller/tools/TextTool.cpp
 
     # requests

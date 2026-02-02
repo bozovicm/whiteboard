@@ -6,8 +6,9 @@
 #include "RectangleItem.hpp"
 #include "LineItem.hpp"
 #include "ImageItem.hpp"
+#include "CircleItem.hpp"
+#include "PolygonItem.hpp"
 //#include "TextItem.hpp"
-//#include "LineItem.hpp"
 
 
 class DrawableFactory {
@@ -75,6 +76,13 @@ private:
                 return new ImageItem(data);
             }
 
+            else if constexpr (std::is_same_v<ElementDataType, CircleData>) {
+                return new CircleItem(data);
+            }
+            
+            else if constexpr (std::is_same_v<ElementDataType, PolygonData>) {
+                return new PolygonItem(data);
+            }
 
             else {
                 static_assert(always_false<ElementDataType>, "Nonexisting DrawableData type");

@@ -3,9 +3,13 @@
 #include "QPainterPath"
 
 LineItem::LineItem(QUuid elementId, const LineData& data)
-    : DrawableItem(elementId), _data(data) {}
+    : DrawableItem(elementId), _data(data) {
+    rebuildPath();
+}
 LineItem::LineItem(const LineData& data)
-    : _data(data) {}
+    : _data(data) {
+    rebuildPath();
+}
 
 QRectF LineItem::boundingRect() const {
     QRectF rect = _path.boundingRect();

@@ -22,6 +22,7 @@ private:
     Tool* _activeTool;
     QColor _lineColor = Qt::black;
     qreal _lineThickness = 2.0;
+    int _polygonSides = 6;
 
 public:
     static ToolManager* instance();
@@ -43,4 +44,6 @@ signals:
     void toolChanged();
     void thicknessChanged();
     void colorChanged();
+    int polygonSides() const { return _polygonSides; }
+    void polygonSides(int numberOfSides) {_polygonSides = numberOfSides; }
 };
