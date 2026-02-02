@@ -40,10 +40,11 @@ public:
     qreal lineThickness() const;
     void lineThickness(qreal thickness);
 
+    int polygonSides() const;
+    void polygonSides(int numberOfSides);
+
 signals:
     void toolChanged();
     void thicknessChanged();
     void colorChanged();
-    int polygonSides() const { return _polygonSides; }
-    void polygonSides(int numberOfSides) {_polygonSides = numberOfSides; }
 };

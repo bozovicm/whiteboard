@@ -46,4 +46,9 @@ void ToolManager::lineThickness(qreal thickness) {
     _lineThickness = thickness;
     emit thicknessChanged();
 }
-
+int ToolManager::polygonSides() const {
+    return _polygonSides;
+}
+void ToolManager::polygonSides(int numberOfSides) {
+    _polygonSides = numberOfSides;
+}

@@ -12,10 +12,7 @@
 void PolygonTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene) {
-
-    _pendingOpId = QUuid::createUuid();
     _centerPos = event->scenePos();
-    
     
     auto manager = ToolManager::instance();
     int sides = manager->polygonSides();
@@ -23,8 +20,11 @@ void PolygonTool::onMousePress(
     _item = new PolygonItem(_draft->elementId(), _draft->data());
     _draft->setStyle(manager->lineColor(), manager->lineThickness());
 
-    AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
-    scene->addOperation(op);
+    // AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
+    // scene->addOperation(op);
+    auto* op = scene->operationManager().create<AddItemOperation>(
+        scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 
 void PolygonTool::onMouseMove(QGraphicsSceneMouseEvent* event, PageScene* scene) {
@@ -52,8 +52,8 @@ void PolygonTool::onMouseMove(QGraphicsSceneMouseEvent* event, PageScene* scene)
 
     _draft->update(updatePos);
 
-    if (auto op = scene->getOperation(_pendingOpId)){
-    op->update(_draft->elementId(), _draft->data());
+    if (auto* op = scene->operationManager().get(_pendingOpId)){
+        op->update(_draft->elementId(), _draft->data());
     }
 }
 

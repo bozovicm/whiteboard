@@ -15,7 +15,6 @@ public:
 
 private:
     QPointF _centerPos;
-    QUuid _pendingOpId;
     std::unique_ptr<CircleDraft> _draft;
     CircleItem* _item = nullptr;
 };

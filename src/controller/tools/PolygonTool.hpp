@@ -14,7 +14,6 @@ public:
 
 private:
     QPointF _centerPos;
-    QUuid _pendingOpId;
     std::unique_ptr<PolygonDraft> _draft;
     PolygonItem* _item = nullptr;
 };

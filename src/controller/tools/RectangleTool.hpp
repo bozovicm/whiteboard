@@ -14,7 +14,6 @@ public:
 
 private:
     QPointF _startPos;
-    QUuid _pendingOpId;
     std::unique_ptr<RectangleDraft> _draft;
     RectangleItem* _item = nullptr;
 };

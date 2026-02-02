@@ -6,10 +6,6 @@
 #include "AddItemRequestModel.hpp"
 #include "ToolManager.hpp"
 
-LineTool::~LineTool() {
-    if (_draft != nullptr) delete _draft;
-}
-
 void LineTool::onMousePress(
     QGraphicsSceneMouseEvent *event,
     PageScene *scene) {

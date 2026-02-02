@@ -46,7 +46,6 @@ private:
     };
 
     ResizeHandle _activeHandle = ResizeHandle::None;
-    QUuid _pendingOpId;
 
     QTransform resizeTransform(
         const QRectF& from,

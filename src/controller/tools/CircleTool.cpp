@@ -10,8 +10,6 @@
 void CircleTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene) {
-
-    _pendingOpId = QUuid::createUuid();
     _centerPos = event->scenePos();
 
     _draft = std::make_unique<CircleDraft>(_centerPos);
@@ -20,8 +18,10 @@ void CircleTool::onMousePress(
     auto manager = ToolManager::instance();
     _draft->setStyle(manager->lineColor(), manager->lineThickness());
 
-    AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
-    scene->addOperation(op);
+    // AddItemOperation* op = new AddItemOperation(_pendingOpId, scene->pageIdx(), _item);
+    // scene->addOperation(op);
+    auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 
 void CircleTool::onMouseMove(
@@ -47,8 +47,8 @@ void CircleTool::onMouseMove(
     maxRadius = std::max<qreal>(0.0, maxRadius - halfStroke);
     if (data.radius > maxRadius) data.radius = maxRadius;
 
-    auto op = scene->getOperation(_pendingOpId);
-    if (op) op->update(_draft->elementId(), data);
+    if (auto* op = scene->operationManager().get(_pendingOpId))
+        op->update(_draft->elementId(), data);
 }
 
 void CircleTool::onMouseRelease(

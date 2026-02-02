@@ -70,20 +70,23 @@ void SelectTool::onMousePress(
 
         //qDebug() <<_activeHandle;
 
-        _pendingOpId = QUuid::createUuid();
-
         // create single edit operation
-
-
-        auto* op = new EditItemOperation(
-            _pendingOpId,
+        // auto* op = new EditItemOperation(
+        //     _pendingOpId,
+        //     scene->pageIdx(),
+        //     _items.first()->elementId(),
+        //     _originalData[_items.first()->elementId()],
+        //     _originalData[_items.first()->elementId()],
+        //     _items.first()
+        //     );
+        // scene->addOperation(op);
+        auto* op = scene->operationManager().create<EditItemOperation>(
+            scene,
             scene->pageIdx(),
-            _items.first()->elementId(),
             _originalData[_items.first()->elementId()],
             _originalData[_items.first()->elementId()],
-            _items.first()
-            );
-        scene->addOperation(op);
+            _items.first());
+        _pendingOpId = op->id;
 
         if (_activeHandle != ResizeHandle::None) {
             _mode = Mode::Resizing;
@@ -146,7 +149,7 @@ void SelectTool::onMouseMove(
         for (auto* item : _items) {
             auto* draft = _drafts[item->elementId()];
             draft->move(delta);
-            scene->getOperation(_pendingOpId)
+            scene->operationManager().get(_pendingOpId)
                 ->update(item->elementId(), draft->toElement().data);
         }
 
@@ -181,7 +184,7 @@ void SelectTool::onMouseMove(
             auto* draft = _drafts[item->elementId()];
             DrawableData data = _originalData[item->elementId()];
             draft->resize(_startTransforms[item] * t, data);
-            scene->getOperation(_pendingOpId)
+            scene->operationManager().get(_pendingOpId)
                 ->update(item->elementId(), draft->toElement().data);
         }
     }
@@ -211,7 +214,7 @@ void SelectTool::onMouseRelease(
             DrawableData newData = newElement.data;
 
             draft->resize(_startTransforms[item] * t, data);
-            scene->getOperation(_pendingOpId)->update(item->elementId(), newData);
+            scene->operationManager().get(_pendingOpId)->update(item->elementId(), newData);
 
             EditItemRequestModel request(
                 scene->pageIdx(),
@@ -234,9 +237,8 @@ void SelectTool::onMouseRelease(
             DrawableElement newElement = draft->toElement();
             DrawableData newData = newElement.data;
 
-            scene->getOperation(_pendingOpId)->update(item->elementId(), newData);
-
-
+            if (auto* op = scene->operationManager().get(_pendingOpId))
+                op->update(item->elementId(), newData);
 
             EditItemRequestModel request(
                 scene->pageIdx(),

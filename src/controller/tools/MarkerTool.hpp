@@ -10,7 +10,6 @@ class MarkerTool final : public Tool {
 private:
     std::unique_ptr<MarkerDraft> _draft = nullptr;
     MarkerItem* _item = nullptr;
-    QUuid _pendingOpId;
 public:
     ~MarkerTool() override = default;
     void onMousePress(
