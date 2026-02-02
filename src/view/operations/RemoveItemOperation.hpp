@@ -8,20 +8,18 @@
 
 class DrawableItem;
 
-class RemoveItemOperation: public Operation {
+class RemoveItemOperation: public Operation<PageScene> {
 public:
     qint32 pageIdx;
-    RemoveItemOperation(QUuid id, qint32 pageIdx)
-        : Operation(id), pageIdx(pageIdx) {}
-    QSet<DrawableItem*> _items;
+    RemoveItemOperation(QUuid pendingOpId, qint32 pageIdx)
+        : Operation(pendingOpId), pageIdx(pageIdx) {}
+    DrawableItem* _item;
 
-    void update(const DrawableData& data) override {
-        _items.insert(DrawableFactory::create(data));
+    void update(QUuid elementId, const DrawableData& data) override {
+        _item = DrawableFactory::create(elementId, data);
     }
     void commit(PageScene* scene) override {}
     void rollback(PageScene* scene) override {
-        for (auto item: _items) {
-            scene->addItem(item);
-        }
+        scene->addItem(_item);
     }
 };

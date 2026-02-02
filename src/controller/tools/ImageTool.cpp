@@ -14,18 +14,13 @@ void ImageTool::onMousePress(
     PageScene* scene) {
     if (_imagePath.isEmpty() || _imagePlaced) return; // dodato _imagePlaced
 
-    _pendingOpId = QUuid::createUuid();
     _startPos = event->scenePos();
 
     _draft = std::make_unique<ImageDraft>(_imagePath, _startPos);
-    _item = new ImageItem(_draft->data());
+    _item = new ImageItem(_draft->elementId(), _draft->data());
 
-    auto* op = new AddItemOperation(
-        _pendingOpId,
-        scene->pageIdx(),
-        _item
-        );
-    scene->addOperation(op);
+    auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 
 void ImageTool::onMouseMove(
@@ -37,7 +32,9 @@ void ImageTool::onMouseMove(
     rect = rect.normalized();
 
     _draft->updateRect(rect);
-    scene->getOperation(_pendingOpId)->update(_draft->data());
+
+    if (auto* op = scene->operationManager().get(_pendingOpId))
+        op->update(_draft->elementId(), _draft->data());
 }
 
 void ImageTool::onMouseRelease(

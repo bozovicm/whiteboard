@@ -9,10 +9,10 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
-# find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
-# find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
+# find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
+# find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Svg)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg)
 
 set(DATA_SOURCES
     # models
@@ -20,8 +20,7 @@ set(DATA_SOURCES
     src/data/model/Page.hpp            src/data/model/Page.cpp
     src/data/model/DrawableFactory.hpp
     src/data/model/PageSize.hpp
-
-
+    src/data/model/PageTheme.hpp
 
     # drawables
     ## elements
@@ -35,6 +34,8 @@ set(DATA_SOURCES
     src/data/model/drawables/drafts/RectangleDraft.hpp src/data/model/drawables/drafts/RectangleDraft.cpp
     src/data/model/drawables/drafts/LineDraft.hpp      src/data/model/drawables/drafts/LineDraft.cpp
     src/data/model/drawables/drafts/ImageDraft.hpp     src/data/model/drawables/drafts/ImageDraft.cpp
+    src/data/model/drawables/drafts/CircleDraft.hpp     src/data/model/drawables/drafts/CircleDraft.cpp
+    src/data/model/drawables/drafts/PolygonDraft.hpp     src/data/model/drawables/drafts/PolygonDraft.cpp
 
     #src/data/model/drawables/drafts/TextDraft.hpp      src/data/model/drawables/drafts/TextDraft.cpp
 
@@ -45,39 +46,49 @@ set(DATA_SOURCES
     src/data/model/drawables/items/MarkerItem.hpp    src/data/model/drawables/items/MarkerItem.cpp
     src/data/model/drawables/items/RectangleItem.hpp src/data/model/drawables/items/RectangleItem.cpp
     src/data/model/drawables/items/LineItem.hpp      src/data/model/drawables/items/LineItem.cpp
-    src/data/model/drawables/items/ImageItem.hpp      src/data/model/drawables/items/ImageItem.cpp
-    #src/data/model/drawables/items/TextItem.hpp       src/data/model/drawables/items/TextItem.cpp
-
-
+    src/data/model/drawables/items/ImageItem.hpp     src/data/model/drawables/items/ImageItem.cpp
+    src/data/model/drawables/items/CircleItem.hpp     src/data/model/drawables/items/CircleItem.cpp
+    #src/data/model/drawables/items/TextItem.hpp      src/data/model/drawables/items/TextItem.cpp
+    src/data/model/drawables/items/PolygonItem.hpp     src/data/model/drawables/items/PolygonItem.cpp
 
     # backend
     src/data/backend/Backend.hpp
     src/data/backend/LocalBackend.hpp   src/data/backend/LocalBackend.cpp
     src/data/backend/BackendManager.hpp src/data/backend/BackendManager.cpp
+
+    # commands
+    src/data/model/commands/AddElementCmd.hpp
+    src/data/model/commands/RemoveElementCmd.hpp
+    src/data/model/commands/AddPageCmd.hpp
+    src/data/model/commands/RemovePageCmd.hpp
+    src/data/model/commands/EditElementCmd.hpp
+    src/data/model/commands/EditPageCmd.hpp
 )
 
 set(VIEW_SOURCES
-    src/view/View.hpp         src/view/View.cpp
-    src/view/PageScene.hpp    src/view/PageScene.cpp
-   # src/view/PageSize.hpp
+    src/view/View.hpp      src/view/View.cpp
+    src/view/PageScene.hpp src/view/PageScene.cpp
 
     # operations
+    src/view/operations/OperationManager.hpp
     src/view/operations/Operation.hpp
     src/view/operations/AddItemOperation.hpp
     src/view/operations/EditItemOperation.hpp
     src/view/operations/RemoveItemOperation.hpp
     src/view/operations/AddPageOperation.hpp
-    src/view/toolbar/ToolBarView.hpp  src/view/toolbar/ToolBarView.cpp
+    src/view/operations/EditPageOperation.hpp
+    src/view/operations/RemovePageOperation.hpp
 
-
-   # src/view/Exporter.cpp
-   #  src/view/Exporter.hpp
-
+    # ui
+    src/view/ui/UiManager.hpp        src/view/ui/UiManager.cpp
+    src/view/ui/CursorManager.hpp    src/view/ui/CursorManager.cpp
+    src/view/toolbar/ToolBarView.hpp src/view/toolbar/ToolBarView.cpp
 )
 
 set(CONTROLLER_SOURCES
     src/controller/Controller.hpp  src/controller/Controller.cpp
     src/controller/ToolManager.hpp src/controller/ToolManager.cpp
+    src/controller/Logger.hpp      src/controller/Logger.cpp
 
     # tools
     src/controller/tools/Tool.hpp
@@ -86,26 +97,34 @@ set(CONTROLLER_SOURCES
     src/controller/tools/RectangleTool.hpp src/controller/tools/RectangleTool.cpp
     src/controller/tools/LineTool.hpp      src/controller/tools/LineTool.cpp
     src/controller/tools/ImageTool.hpp     src/controller/tools/ImageTool.cpp
+    src/controller/tools/EditTool.hpp      src/controller/tools/EditTool.cpp
+    src/controller/tools/MoveTool.hpp      src/controller/tools/MoveTool.cpp
+    src/controller/tools/SelectTool.hpp    src/controller/tools/SelectTool.cpp
+    src/controller/tools/EraserTool.hpp    src/controller/tools/EraserTool.cpp
+    src/controller/tools/Export.hpp        src/controller/tools/Export.cpp
+    src/controller/tools/CircleTool.hpp    src/controller/tools/CircleTool.cpp
+    src/controller/tools/PolygonTool.hpp    src/controller/tools/PolygonTool.cpp
     #src/controller/tools/TextTool.hpp      src/controller/tools/TextTool.cpp
 
     # requests
     src/controller/communication/Request.hpp
     src/controller/communication/AddItemRequestModel.hpp
     src/controller/communication/AddPageRequestModel.hpp
+    src/controller/communication/RemoveItemRequestModel.hpp
+    src/controller/communication/RemovePageRequestModel.hpp
+    src/controller/communication/EditPageRequestModel.hpp
+    src/controller/communication/EditItemRequestModel.hpp
+
+    # responses
     src/controller/communication/Response.hpp
-
-    #dodato 2 linije
-    src/controller/communication/RemoveItemsRequestModel.hpp
-    src/controller/communication/RemoveItemsRequestModel.cpp
-
-
-
+    src/controller/communication/AddItemResponse.hpp
+    src/controller/communication/RemoveItemResponse.hpp
+    src/controller/communication/AddPageResponse.hpp
+    src/controller/communication/RemovePageResponse.hpp
+    src/controller/communication/EditPageResponse.hpp
+    src/controller/communication/EditItemResponse.hpp
+    src/controller/communication/ErrorResponse.hpp
 )
-
-# set(COMMANDS_SOURCES
-#     src/commands/Command.hpp        src/commands/Command.cpp
-#     src/commands/CommandHistory.hpp src/commands/CommandHistory.cpp
-# )
 
 set(PROJECT_SOURCES
         src/main.cpp
@@ -122,29 +141,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(whiteboard
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
-        src/controller/tools/SelectTool.cpp
-        src/controller/tools/SelectTool.hpp
-        src/controller/tools/EraserTool.hpp src/controller/tools/EraserTool.cpp
-
-        src/view/CursorFactory.hpp src/view/CursorFactory.cpp
-        #src/view/Exporter.hpp src/view/Exporter.cpp
-        src/controller/communication/MoveItemRequestModel.hpp
-        src/view/operations/MoveItemOperation.hpp
-        src/controller/tools/MoveTool.hpp
-        src/controller/tools/MoveTool.cpp
-
-       # src/view/Exporter.hpp src/view/Exporter.cpp
-        src/data/model/drawables/items/ImageItem.hpp src/data/model/drawables/items/ImageItem.cpp
-        src/controller/tools/ImageTool.hpp src/controller/tools/ImageTool.cpp
-
-        #src/data/model/drawables/drafts/TextDraft.hpp src/data/model/drawables/drafts/TextDraft.cpp
-
-        src/controller/tools/Export.hpp src/controller/tools/Export.cpp
-        src/controller/tools/EditTool.hpp
-        src/controller/communication/EditItemRequestModel.hpp
-        src/controller/tools/EditTool.cpp
-
-
+        res/resources.qrc
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET whiteboard APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
@@ -169,6 +166,7 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/items
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/model/drawables/drafts
@@ -176,12 +174,13 @@ target_include_directories(whiteboard
         ${CMAKE_CURRENT_SOURCE_DIR}/src/data/backend
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller/communication
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/view/ui
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller
         ${CMAKE_CURRENT_SOURCE_DIR}/src/controller/tools
         ${CMAKE_CURRENT_SOURCE_DIR}/src/commands
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view/toolbar
 )
-target_link_libraries(whiteboard PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(whiteboard PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an

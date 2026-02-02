@@ -10,7 +10,6 @@ class StrokeTool final: public Tool {
 private:
     std::unique_ptr<StrokeDraft> _draft = nullptr;
     StrokeItem* _item = nullptr;
-    QUuid _pendingOpId;
 public:
     ~StrokeTool() override = default;
     void onMousePress(

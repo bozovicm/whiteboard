@@ -2,26 +2,33 @@
 #include "DrawableElement.hpp"
 #include <QDebug>
 
+Page::Page(qint32 id, PageSize size, PageTheme theme)
+    : _id(id), _size(size), _theme(theme) {}
+
 qint32 Page::id() const {
     return _id;
 }
 void Page::id(qint32 id) {
     _id = id;
 }
-qint32 Page::size() const {
-    return _elements.size();
-}
 QHash<QUuid, DrawableElement>& Page::elements() {
     return _elements;
 }
 void Page::addElement(DrawableElement element) {
-// _elements.insert(element.id, element);
     _elements.insert(element.id,element);
+}
+std::optional<DrawableElement> Page::getElement(QUuid id) const {
+    auto it = _elements.find(id);
+    if (it == _elements.end()) return std::nullopt;
+    return it.value();
 }
 void Page::removeElements(QVector<QUuid> listIds) {
     for (auto id: listIds) {
         _elements.remove(id);
     }
+}
+void Page::removeElement(QUuid id) {
+    if (_elements.find(id) != _elements.end()) _elements.remove(id);
 }
 
 //privremeno
@@ -42,30 +49,9 @@ void Page::moveElement(QUuid elementId, QPointF delta) {
 
     DrawableElement& element = it.value();
 
-    std::visit([&](auto& data) {
-        using T = std::decay_t<decltype(data)>;
-
-        if constexpr (std::is_same_v<T, StrokeData>) {
-            for (auto& p : data.points)
-                p += delta;
-        }
-        else if constexpr (std::is_same_v<T, RectangleData>) {
-            data.rect.translate(delta);
-        }
-        else if constexpr (std::is_same_v<T, LineData>) {
-            data.start += delta;
-            data.end += delta;
-        }
-        else if constexpr (std::is_same_v<T, ImageData>) {
-            data.rect.translate(delta);
-        }
-
-    }, element.data);
-
 }
 
-
-void Page::editElement(QUuid elementId, DrawableData data) {
+void Page::editElement(QUuid elementId, DrawableElement newElement) {
     //DrawableElement* element = findById(elementId);
     //DrawableElement element = _elements[elementId];
     auto it = _elements.find(elementId);
@@ -73,25 +59,8 @@ void Page::editElement(QUuid elementId, DrawableData data) {
         return;
 
     DrawableElement& element = it.value();
-
-    std::visit([&](auto& data) {
-        using T = std::decay_t<decltype(data)>;
-
-        if constexpr (std::is_same_v<T, StrokeData>) {
-            //
-            element.data = data;
-        }
-        else if constexpr (std::is_same_v<T, RectangleData>) {
-            //
-            element.data = data;
-        }
-        else if constexpr (std::is_same_v<T, LineData>) {
-            element.data = data;
-        }
-        else if constexpr (std::is_same_v<T, ImageData>) {
-            element.data = data;
-        }
-    }, data);
+    DrawableData newData = newElement.data;
+    element.data = newData;
 
 }
 
@@ -107,8 +76,18 @@ void Page::editElements(const QHash<QUuid, DrawableData>& elementsNewData) {
     }
 }
 
-//ostavila
-// const DrawableElement& Page::operator[](int idx) {
-//     // provera da li je idx validan
-//     return _elements[idx];
-// }
+void Page::size(PageSize size) {
+    _size = size;
+}
+
+PageSize Page::size() const {
+    return _size;
+}
+
+void Page::theme(PageTheme theme) {
+    _theme = theme;
+}
+
+PageTheme Page::theme() const {
+    return _theme;
+}

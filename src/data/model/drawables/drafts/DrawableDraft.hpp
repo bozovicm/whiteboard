@@ -20,8 +20,24 @@
  * - Draft posreduje izmedju.
  */
 class DrawableDraft {
+protected:
+    QUuid _elementId;
 public:
+    DrawableDraft() {
+        _elementId = QUuid::createUuid();
+    }
+    DrawableDraft(QUuid elementId)
+        : _elementId(elementId) {}
+
     virtual ~DrawableDraft() = default;
     virtual void update(const QPointF& scenePos) = 0;
     virtual DrawableElement toElement() const = 0;
+    virtual void move(const QPointF& delta) = 0;
+    virtual void setColor(const QColor& color) = 0;
+    virtual void setThickness(const qreal thickness) = 0;
+    virtual void resize(QTransform t, DrawableData data) = 0;
+
+    QUuid elementId() const {
+        return _elementId;
+    }
 };

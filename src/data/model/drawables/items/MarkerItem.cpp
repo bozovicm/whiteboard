@@ -1,7 +1,9 @@
 #include "MarkerItem.hpp"
+#include "MarkerDraft.hpp"
 #include <QPainter>
 
-MarkerItem::MarkerItem(const StrokeData& data) : _data(data) {
+MarkerItem::MarkerItem(QUuid elementId, const StrokeData& data)
+    : DrawableItem(elementId), _data(data) {
     rebuildPath();
 }
 
@@ -51,4 +53,7 @@ void MarkerItem::paint(
 
 DrawableData MarkerItem::getData() const { 
     return _data; 
+}
+DrawableDraft* MarkerItem::getDraft() const {
+    return new MarkerDraft(_elementId, _data);
 }

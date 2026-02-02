@@ -7,6 +7,7 @@
 #include <QWidget>
 #include "DrawableData.hpp"
 
+class DrawableDraft;
 class DrawableElement;
 /**
  * @brief The DrawableItem class
@@ -22,6 +23,8 @@ class DrawableElement;
  * sync() na kraju mora da pozove update() metodu.
  */
 class DrawableItem: public QGraphicsItem {
+protected:
+    QUuid _elementId;
 public:
     virtual ~DrawableItem() = default;
     /**
@@ -34,16 +37,26 @@ public:
      * mozda za to nema potrebe doduse, jer ce redosled dodavanja da bude odrzan
      * u command history verovatno.
      */
-
-
-    DrawableItem() {
-        setFlags(
-            QGraphicsItem::ItemIsSelectable |
-            QGraphicsItem::ItemIsMovable
-            );
+    QUuid elementId() const {
+        return _elementId;
+    }
+    void elementId(QUuid elementId) {
+        _elementId = elementId;
     }
 
-    QUuid elementId;
+    DrawableItem() {
+        setFlags(QGraphicsItem::ItemIsSelectable |
+                 QGraphicsItem::ItemIsMovable);
+    }
+    DrawableItem(QUuid elementId)
+        : _elementId(elementId) {
+        setFlags(
+            QGraphicsItem::ItemIsSelectable |
+            QGraphicsItem::ItemIsMovable);
+    }
+
     virtual void sync(const DrawableData& data) = 0;
     virtual DrawableData getData() const = 0;
+    virtual DrawableDraft* getDraft() const = 0;
+    //virtual void move(const QPointF& delta) = 0;
 };

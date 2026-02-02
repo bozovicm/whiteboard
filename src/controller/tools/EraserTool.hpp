@@ -6,7 +6,6 @@
 
 class EraserTool final : public Tool {
 private:
-    // QSet<DrawableItem*> _hoveredItems; // elementi koje smo prošli
     qreal _eraserSize = 10.0;
     QVector<QUuid> _listIds;
 

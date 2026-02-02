@@ -10,6 +10,7 @@ private:
     void rebuildPath();
 
 public:
+    explicit LineItem(QUuid elementId, const LineData& data);
     explicit LineItem(const LineData& data);
     QRectF boundingRect() const override;
     //void sync(const LineData& data);
@@ -23,5 +24,7 @@ public:
 
     void sync(const DrawableData& data)override;//promena
     DrawableData getData() const override;
+    DrawableDraft* getDraft() const override;
     QPainterPath shape() const override;
+    //void move(const QPointF& delta) override;
 };

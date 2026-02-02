@@ -9,25 +9,21 @@
 void RectangleTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene) {
-
-    _pendingOpId = QUuid::createUuid();
     _startPos = event->scenePos();
 
     _draft = std::make_unique<RectangleDraft>(_startPos);
-    _item = new RectangleItem(_draft->data());
+    _item = new RectangleItem(_draft->elementId(), _draft->data());
 
     auto manager = ToolManager::instance();
     _draft->setStyle(manager->lineColor(), manager->lineThickness());
 
-    scene->addOperation(
-        new AddItemOperation(_pendingOpId, scene->pageIdx(), _item)
-        );
+    auto* op = scene->operationManager().create<AddItemOperation>(scene, scene->pageIdx(), _item);
+    _pendingOpId = op->id;
 }
 
 void RectangleTool::onMouseMove(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene) {
-
     if (!_draft || !_item) return;
 
     QRectF rect(_startPos, event->scenePos());
@@ -35,16 +31,13 @@ void RectangleTool::onMouseMove(
 
     _draft->updateRect(rect);
 
-    auto op = scene->getOperation(_pendingOpId);
-    if (op) {
-        op->update(_draft->data());
-    }
+    if (auto* op = scene->operationManager().get(_pendingOpId))
+        op->update(_draft->elementId(), _draft->data());
 }
 
 void RectangleTool::onMouseRelease(
     QGraphicsSceneMouseEvent*,
     PageScene* scene) {
-
     if (!_draft) return;
 
     AddItemRequestModel request(

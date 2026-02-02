@@ -1,8 +1,13 @@
 #include "StrokeItem.hpp"
+#include "StrokeDraft.hpp"
 #include <QPainter>
 #include <QPainterPathStroker>
 #include <algorithm>
 
+StrokeItem::StrokeItem(QUuid elementId, const StrokeData& data)
+    : DrawableItem(elementId), _data(data) {
+    rebuildPath();
+}
 StrokeItem::StrokeItem(const StrokeData& data)
     : _data(data) {
     rebuildPath();
@@ -91,6 +96,17 @@ void StrokeItem::paint(
     Q_UNUSED(option)
     Q_UNUSED(widget)
 
+
+    if (option->state & QStyle::State_Selected) {
+        QPen penSelect;
+
+        penSelect.setStyle(Qt::DashLine);
+        penSelect.setColor(Qt::blue);
+        penSelect.setWidthF(2);
+        //painter->setPen(penSelect);
+        painter->drawRect(boundingRect());
+    }
+
     QPen pen(_data.color, _data.thickness);
     pen.setCapStyle(Qt::RoundCap);
     pen.setJoinStyle(Qt::RoundJoin);
@@ -102,4 +118,8 @@ void StrokeItem::paint(
 
 DrawableData StrokeItem::getData()const{
     return _data;
+}
+
+DrawableDraft* StrokeItem::getDraft() const {
+    return new StrokeDraft(_elementId, _data);
 }

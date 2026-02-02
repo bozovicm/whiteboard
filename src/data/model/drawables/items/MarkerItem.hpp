@@ -11,11 +11,12 @@ private:
 
     void rebuildPath();
 public:
-    explicit MarkerItem(const StrokeData& data);
+    explicit MarkerItem(QUuid elementId, const StrokeData& data);
     QRectF boundingRect() const override;
 
     void sync(const DrawableData& data) override;
     DrawableData getData() const override;
+    DrawableDraft* getDraft() const override;
     void paint(
         QPainter *painter, 
         const QStyleOptionGraphicsItem *option, 

@@ -2,6 +2,7 @@
 
 #include <QWidget>
 #include <QList>
+#include <QLabel>
 
 class QToolButton;
 class QColorDialog;
@@ -13,6 +14,7 @@ class Toolbar : public QWidget {
 public:
     explicit Toolbar(QWidget* parent = nullptr);
     ~Toolbar() override;
+    int polygonSides() const;
 
 signals:
     void requestColorChange(QColor& color);
@@ -24,6 +26,7 @@ private slots:
     void chooseColor();
     void updateThickness(int value);
     void selectImage();
+    void selectCircle(); 
     void selectEraser();
     void selectMove();
     void selectSelect();
@@ -32,8 +35,8 @@ private slots:
     void editElementThickness();
     void selectLine();
     void selectMarker();
-    void updatePalette(bool isMarker);   
-    //void selectLine();
+    void updatePalette(bool isMarker);  
+    void selectPolygon();
 
 private:
     QToolButton* _strokeButton;
@@ -42,17 +45,23 @@ private:
     QSlider* _thicknessSlider;
     QColorDialog* _colorDialog;
     QToolButton* _imageButton;
+    QToolButton* _circleButton;
     QToolButton* _eraserButton;
     QToolButton* _moveButton;
     QToolButton* _resizeButton;
     QToolButton* _selectButton;
     QToolButton* _elColorButton;
     QToolButton* _elThicknessButton;
-
-
     QToolButton* _lineButton;
     QToolButton* _markerButton;        
     QList<QToolButton*> _colorButtons;
+    QToolButton* _polygonButton;
+    QSpinBox* _polygonSidesSpinBox;
+    QLabel* _sidesLabel;
+
+    qreal saveStrokeThickness;
+    qreal thicknessMin = 2.0;
+    qreal thicknessMax = 10.0;
 
     void updateColorButtonStyle();
 };

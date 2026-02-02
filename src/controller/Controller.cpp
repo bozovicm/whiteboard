@@ -10,16 +10,28 @@ void Controller::addPage(const Request<AddPageRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.addPage(request);
 }
-void Controller::removeElements(const Request<RemoveItemsRequestModel>& request) {
+void Controller::removeElement(const Request<RemoveItemRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
-    backend.removeElements(request);
+    backend.removeElement(request);
 }
-void Controller::moveElement(const Request<MoveItemRequestModel>& request) {
+void Controller::removePage(const Request<RemovePageRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
-    backend.moveElement(request);
+    backend.removePage(request);
+}
+void Controller::editPage(const Request<EditPageRequestModel> &request) {
+    auto& backend = BackendManager::instance()->backend();
+    backend.editPage(request);
 }
 void Controller::editElement(const Request<EditItemRequestModel>& request) {
     auto& backend = BackendManager::instance()->backend();
     backend.editElement(request);
 }
 
+void Controller::undo() {
+    auto& backend = BackendManager::instance()->backend();
+    backend.undo();
+}
+void Controller::redo() {
+    auto& backend = BackendManager::instance()->backend();
+    backend.redo();
+}

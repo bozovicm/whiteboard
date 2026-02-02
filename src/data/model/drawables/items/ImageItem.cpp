@@ -1,11 +1,11 @@
 #include "ImageItem.hpp"
+#include "ImageDraft.hpp"
 #include <QPainter>
 
+ImageItem::ImageItem(QUuid elementId, const ImageData& data)
+    : DrawableItem(elementId), _data(data), _pixmap(data.filePath) {}
 ImageItem::ImageItem(const ImageData& data)
-    : _data(data),
-    _pixmap(data.filePath)
-{
-}
+    : _data(data), _pixmap(data.filePath) {}
 
 QRectF ImageItem::boundingRect() const {
     return _data.rect;
@@ -17,10 +17,14 @@ void ImageItem::sync(const DrawableData& data) {
         _data = *img;
         update();
     }
+
 }
 
 DrawableData ImageItem::getData() const {
     return _data;
+}
+DrawableDraft* ImageItem::getDraft() const {
+    return new ImageDraft(_elementId, _data);
 }
 
 void ImageItem::paint(

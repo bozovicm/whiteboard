@@ -1,5 +1,4 @@
-#ifndef EDITTOOL_HPP
-#define EDITTOOL_HPP
+#pragma once
 
 #include "Tool.hpp"
 #include "DrawableData.hpp"
@@ -17,6 +16,7 @@ private:
     QPointF _lastScenePos;
 
     QHash<DrawableItem*, QTransform> _startTransforms;
+    QHash<QUuid, DrawableData> _originalData;
 
     enum class ResizeHandle {
         None,
@@ -58,6 +58,3 @@ public:
 };
 
 
-
-
-#endif // EDITTOOL_HPP

@@ -5,12 +5,20 @@
 #include <QUuid>
 #include <QObject>
 #include <QDebug>
+#include "AddItemResponse.hpp"
+#include "RemoveItemResponse.hpp"
+#include "AddPageResponse.hpp"
+#include "RemovePageResponse.hpp"
+#include "EditItemResponse.hpp"
+#include "EditPageResponse.hpp"
+#include "ErrorResponse.hpp"
+
+#include <QUndoStack>
 #include "DrawableData.hpp"
 
 class Page;
 class Response;
 class DrawableElement;
-
 
 class Document: public QObject {
     Q_OBJECT
@@ -25,23 +33,37 @@ private:
     Document& operator =(Document&& other) = delete;
 
     QVector<Page *> _pages;
+
 public:
     static Document* instance();
     Page& operator[](int idx);
     const Page& operator[](int idx) const;
     qint32 size() const;
 
-    void addPage(QUuid requestId, Page* page);
-    void addElement(QUuid requestId, qint32 pageIdx, DrawableElement element);
-    void removeElements(QUuid requestId, qint32 pageIdx, QVector<QUuid> listIds);
+    QUndoStack history;
+
+    void addPage(QUuid pendingOpId, Page* page);
+    void addElement(QUuid pendingOpId, qint32 pageIdx, DrawableElement element);
+    void removeElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId);
+    std::optional<DrawableElement> getElement(qint32 pageIdx, QUuid elementId) const;
+    Page* getPage(qint32 pageIdx) const;
+    void removePage(QUuid pendingOpId, qint32 pageIdx);
+    void editPage(QUuid pendingOpId, qint32 pageIdx, PageSize size, PageTheme theme);
     void moveElement(QUuid requestId, qint32 pageIdx, QUuid elementId, QPointF delta);
-    void editElement(QUuid requestId, qint32 pageIdx, QUuid elementId, DrawableData newData);
-    void moveElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, QPointF>& elementsDelta);
-    void editElements(QUuid requestId, qint32 pageIdx, const QHash<QUuid, DrawableData>& elementsNewData);
+    void editElement(QUuid pendingOpId, qint32 pageIdx, QUuid elementId, DrawableElement modified);
+
+    bool pageExists(qint32 pageIdx);
+    bool elementExists(qint32 pageIdx, QUuid elementId);
 
     void initialize();
 
 signals:
-    void sendSceneResponse(const Response& response);
-    void sendViewResponse(const Response& response);
+    void sendAddPageResponse(const AddPageResponse& response);
+    void sendRemovePageResponse(const RemovePageResponse& response);
+    void sendEditPageResponse(const EditPageResponse& response);
+
+    void sendAddItemResponse(const AddItemResponse& response);
+    void sendRemoveItemResponse(const RemoveItemResponse& response);
+    void sendEditItemResponse(const EditItemResponse& response);
+    void sendErrorResponse(const ErrorResponse& response);
 };

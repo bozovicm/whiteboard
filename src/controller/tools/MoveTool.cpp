@@ -5,83 +5,80 @@
 #include "MoveItemRequestModel.hpp"
 #include "Request.hpp"
 #include "MoveTool.hpp"
+#include "StrokeDraft.hpp"
+#include "EditItemOperation.hpp"
 
 void MoveTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
-    PageScene* scene)
-{
-
-
-    _items.clear();
-    _startPositions.clear();
+    PageScene* scene) {
+    _lastScenePos = event->scenePos();
 
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
-            //qDebug() << drawable->elementId;
             _items.push_back(drawable);
             _startPositions[drawable] = drawable->pos();
+
+            DrawableDraft* draft = drawable->getDraft();
+            DrawableData oldData = drawable->getData();
+            QUuid itemId = drawable->elementId();
+            _drafts[itemId] = draft;
+
+            auto* op = scene->operationManager()
+                .create<EditItemOperation>(scene, scene->pageIdx(),
+                        oldData, oldData, drawable);
+            _pendingOpId = op->id;
         }
     }
-
-    if (_items.isEmpty())
-        return;
-
-    _lastScenePos = event->scenePos();
-    //_originalItemPos =
-
 }
 
 void MoveTool::onMouseMove(
     QGraphicsSceneMouseEvent* event,
-    PageScene* scene)
-{
+    PageScene* scene) {
     if (_items.isEmpty())
         return;
 
     QPointF delta = event->scenePos() - _lastScenePos;
 
     for (auto* item : _items) {
-        item->moveBy(delta.x(), delta.y());
-        //item->setPos(event->scenePos());
+        DrawableDraft* draft = _drafts[item->elementId()]; //item->getDraft();
+        draft->move(delta);
+
+        if (auto* op = scene->operationManager().get(_pendingOpId))
+            op->update(item->elementId(), draft->toElement().data);
     }
 
     _lastScenePos = event->scenePos();
-
 }
 
 void MoveTool::onMouseRelease(
     QGraphicsSceneMouseEvent* event,
-    PageScene* scene)
-{
-
+    PageScene* scene) {
     if (_items.isEmpty())
         return;
+
     for (auto* item : _items) {
-        QPointF oldPos = _startPositions[item];
-        QPointF newPos = item->pos();
-        QPointF delta = newPos - oldPos;
+        QPointF delta = event->scenePos() - _lastScenePos;
 
-        if (delta.isNull())
-            continue;
+        DrawableDraft* draft = _drafts[item->elementId()];
+        draft->move(delta);
 
-        QUuid opId = QUuid::createUuid();
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
 
-        //bice dodata MoveItemsOperation zbog undo-a
-        auto* op = new MoveItemOperation(opId, item, oldPos, newPos);
-        scene->addOperation(op);
+        if (auto* op = scene->operationManager().get(_pendingOpId))
+            op->update(item->elementId(), newData);
 
-        MoveItemRequestModel request(
+        EditItemRequestModel request(
             scene->pageIdx(),
-            item->elementId,
-            delta
-            );
+            item->elementId(),
+            newElement);
 
-        scene->controller().moveElement(
-            Request<MoveItemRequestModel>(opId, request)
+        scene->controller().editElement(
+            Request<EditItemRequestModel>(_pendingOpId, request)
             );
     }
 
+    _drafts.clear();
     _items.clear();
     _startPositions.clear();
-
 }

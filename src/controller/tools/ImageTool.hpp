@@ -10,7 +10,6 @@ class ImageTool final : public Tool {
 private:
     std::unique_ptr<ImageDraft> _draft=nullptr;
     ImageItem* _item = nullptr;
-    QUuid _pendingOpId;
 public:
     ~ImageTool()override=default;
     void onMousePress(

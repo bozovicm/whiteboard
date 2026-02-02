@@ -1,5 +1,8 @@
 #pragma once
+
 #include <QColor>
+#include <QObject>
+
 class Tool;
 
 /**
@@ -9,29 +12,39 @@ class Tool;
  * * @todo Implementirati čuvanje zajedničkih parametara za srodne alate.
  */
 
-class ToolManager {
-    private:
-        static ToolManager* _instance;
-        ToolManager();
-        ~ToolManager() = default;
+class ToolManager: public QObject {
+    Q_OBJECT
+private:
+    static ToolManager* _instance;
+    ToolManager();
+    ~ToolManager() = default;
 
-        Tool* _activeTool;
-        QColor _lineColor = Qt::black;
-        qreal _lineThickness = 2.0;
+    Tool* _activeTool;
+    QColor _lineColor = Qt::black;
+    qreal _lineThickness = 2.0;
+    int _polygonSides = 6;
 
-    public:
-        static ToolManager* instance();
-        ToolManager(const ToolManager& other) = delete;
-        ToolManager(ToolManager&& other) = delete;
-        ToolManager& operator = (const ToolManager& other) = delete;
-        ToolManager& operator = (ToolManager&& other) = delete;
+public:
+    static ToolManager* instance();
+    ToolManager(const ToolManager& other) = delete;
+    ToolManager(ToolManager&& other) = delete;
+    ToolManager& operator = (const ToolManager& other) = delete;
+    ToolManager& operator = (ToolManager&& other) = delete;
 
-        Tool& activeTool() const;
-        void activeTool(Tool* tool);
-        // toolovi koji koriste ignorisu ove parametre
-        QColor lineColor() const { return _lineColor; }
-        void lineColor(const QColor& color) { _lineColor = color; } 
+    Tool& activeTool() const;
+    void activeTool(Tool* tool);
+    // toolovi koji koriste ignorisu ove parametre
+    QColor lineColor() const;
+    void lineColor(const QColor& color);
 
-        qreal lineThickness() const { return _lineThickness; }
-        void lineThickness(qreal thickness) { _lineThickness = thickness; }
+    qreal lineThickness() const;
+    void lineThickness(qreal thickness);
+
+    int polygonSides() const;
+    void polygonSides(int numberOfSides);
+
+signals:
+    void toolChanged();
+    void thicknessChanged();
+    void colorChanged();
 };

@@ -1,6 +1,9 @@
 #include "RectangleItem.hpp"
+#include "RectangleDraft.hpp"
 #include <QPainter>
 
+RectangleItem::RectangleItem(QUuid elementId, const RectangleData& data)
+    : DrawableItem(elementId), _data(data) {}
 RectangleItem::RectangleItem(const RectangleData& data)
     : _data(data) {}
 
@@ -21,6 +24,9 @@ void RectangleItem::sync(const DrawableData& data) {
 
 DrawableData RectangleItem::getData() const {
     return _data;
+}
+DrawableDraft* RectangleItem::getDraft() const {
+    return new RectangleDraft(_elementId, _data);
 }
 
 void RectangleItem::paint(

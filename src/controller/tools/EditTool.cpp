@@ -16,12 +16,22 @@ void EditTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-    _items.clear();
 
     for (QGraphicsItem* item : scene->selectedItems()) {
-        if (auto* d = dynamic_cast<DrawableItem*>(item)) {
-            _items.push_back(d);
-            _startTransforms[d] = d->transform();
+        if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
+            _items.push_back(drawable);
+            _startTransforms[drawable] = drawable->transform();
+
+            DrawableDraft* draft = drawable->getDraft();
+            DrawableData oldData = drawable->getData();
+            QUuid itemId = drawable->elementId();
+            _originalData[itemId] = oldData;
+
+            auto* op = scene->operationManager()
+                .create<EditItemOperation>(scene, scene->pageIdx(),
+                    oldData, oldData, drawable);
+            _pendingOpId = op->id;
+            delete draft;
         }
     }
 
@@ -73,7 +83,18 @@ void EditTool::onMouseMove(
 
 
     for (auto* item : _items)
-        item->setTransform(_startTransforms[item] * t, false);
+        if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
+
+            DrawableDraft* draft = item->getDraft();
+            DrawableData data = _originalData[item->elementId()];
+            draft->resize(_startTransforms[item] * t, data);
+
+            if (auto* op = scene->operationManager().get(_pendingOpId)) {
+                op->update(item->elementId(), draft->toElement().data);
+            }
+            delete draft;
+        }
+
 }
 
 void EditTool::onMouseRelease(
@@ -85,31 +106,29 @@ void EditTool::onMouseRelease(
 
     for (auto* item : _items) {
 
-        const DrawableData oldData = item->getData();
+        QPointF pivot = _origBounds.center();
+        QPointF mouse = event->scenePos();
+        QTransform t = resizeTransform(_origBounds, _currentBounds, pivot, mouse);
+        DrawableDraft* draft = item->getDraft();
+        DrawableData data = _originalData[item->elementId()];
 
-        DrawableData newData = extractDataFromItem(item);
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
 
+        draft->resize(_startTransforms[item] * t, data);
+        if (auto* op = scene->operationManager().get(_pendingOpId))
+            op->update(item->elementId(), newData);
 
-        item->setTransform(QTransform());
-
-        QUuid opId = QUuid::createUuid();
-        auto* op = new EditItemOperation(
-            opId,
+        EditItemRequestModel request(
             scene->pageIdx(),
-            item->elementId,
-            oldData,
-            newData,
-            item
-            );
+            item->elementId(),
+            newElement);
 
-        scene->addOperation(op);
 
         scene->controller().editElement(
-            Request<EditItemRequestModel>(
-                opId,
-                { scene->pageIdx(), item->elementId, newData }
-                )
+            Request<EditItemRequestModel>(_pendingOpId, request)
             );
+        delete draft;
     }
 
     _items.clear();
@@ -125,35 +144,8 @@ QRectF EditTool::selectionBounds(PageScene* scene) const {
     return bounds;
 }
 
-DrawableData EditTool::changeDrawableDataColor(const DrawableData& data, const QColor& newColor) {
-    return std::visit([&newColor](auto&& arg) -> DrawableData {
-        using T = std::decay_t<decltype(arg)>;
-
-        if constexpr (std::is_same_v<T, StrokeData>) {
-            StrokeData newData = arg;
-            newData.color = newColor;
-            return newData;
-        }
-        else if constexpr (std::is_same_v<T, RectangleData>) {
-            RectangleData newData = arg;
-            newData.strokeColor = newColor;
-            return newData;
-        }
-        else if constexpr (std::is_same_v<T, LineData>) {
-            LineData newData = arg;
-            newData.color = newColor;
-            return newData;
-        }
-        else {
-            return arg;
-        }
-    }, data);
-}
-
 
 void EditTool::changeColor(PageScene* scene) {
-
-
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
             _items.push_back(drawable);
@@ -161,60 +153,30 @@ void EditTool::changeColor(PageScene* scene) {
     }
 
     for (auto* drawable : _items) {
+        DrawableDraft* draft = drawable->getDraft();
+        DrawableElement element = draft->toElement();
+        draft->setColor(_color);
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
 
-        //normalizeItemTransform(drawable);
-        DrawableElement element = drawable->getData();
-        DrawableData newData = changeDrawableDataColor(element.data, _color);
-        //drawable->setPos(QPointF(0, 0));
+        //DrawableData newData = draft->toElement().data;
 
-        QUuid editOpId = QUuid::createUuid();
-        EditItemOperation* editOp = new EditItemOperation(
-            editOpId,
-            scene->pageIdx(),
-            drawable->elementId,
-            element.data,  // old data
-            newData,
-            drawable
-            );
+        auto* op = scene->operationManager()
+            .create<EditItemOperation>(scene, scene->pageIdx(),
+                    element.data, newData, drawable);
 
-        scene->addOperation(editOp);
+        op->update(drawable->elementId(), newData);
 
-        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId, newData);
-        Request<EditItemRequestModel> editRequest(editOpId, editRequestModel);
+        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId(), newElement);
+        Request<EditItemRequestModel> editRequest(op->id, editRequestModel);
         scene->controller().editElement(editRequest);
+        delete draft;
     }
-
 }
 
-DrawableData EditTool::changeDrawableDataWidth(const DrawableData& data, const qreal width) {
-    return std::visit([&width](auto&& arg) -> DrawableData {
-        using T = std::decay_t<decltype(arg)>;
-
-        if constexpr (std::is_same_v<T, StrokeData>) {
-            StrokeData newData = arg;
-            newData.thickness = width;
-            return newData;
-        }
-        else if constexpr (std::is_same_v<T, RectangleData>) {
-            RectangleData newData = arg;
-            newData.strokeWidth = width;
-            return newData;
-        }
-        else if constexpr (std::is_same_v<T, LineData>) {
-            LineData newData = arg;
-            newData.thickness = width;
-            return newData;
-        }
-        else {
-            return arg;
-        }
-    }, data);
-}
 
 
 void EditTool::changeWidth(PageScene* scene) {
-
-
     for (QGraphicsItem* item : scene->selectedItems()) {
         if (auto* drawable = dynamic_cast<DrawableItem*>(item)) {
             _items.push_back(drawable);
@@ -222,31 +184,24 @@ void EditTool::changeWidth(PageScene* scene) {
     }
 
     for (auto* drawable : _items) {
+        DrawableDraft* draft = drawable->getDraft();
+        DrawableElement element = draft->toElement();
+        draft->setThickness(_width);
 
-        //normalizeItemTransform(drawable);
-        DrawableElement element = drawable->getData();
-        DrawableData newData = changeDrawableDataWidth(element.data, _width);
-        //drawable->setPos(QPointF(0, 0));
+        DrawableElement newElement = draft->toElement();
+        DrawableData newData = newElement.data;
 
+        auto* op = scene->operationManager()
+            .create<EditItemOperation>(scene, scene->pageIdx(),
+                element.data, newData, drawable);
 
+        op->update(drawable->elementId(), newData);
 
-        QUuid editOpId = QUuid::createUuid();
-        EditItemOperation* editOp = new EditItemOperation(
-            editOpId,
-            scene->pageIdx(),
-            drawable->elementId,
-            element.data,  // old data
-            newData,
-            drawable
-            );
-
-        scene->addOperation(editOp);
-
-        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId, newData);
-        Request<EditItemRequestModel> editRequest(editOpId, editRequestModel);
+        EditItemRequestModel editRequestModel(scene->pageIdx(), drawable->elementId(), newElement);
+        Request<EditItemRequestModel> editRequest(op->id, editRequestModel);
         scene->controller().editElement(editRequest);
+        delete draft;
     }
-
 }
 
 QTransform EditTool::resizeTransform(
@@ -305,38 +260,6 @@ QTransform EditTool::resizeTransform(
     return t;
 }
 
-DrawableData EditTool::extractDataFromItem(DrawableItem* item)
-{
-    QTransform t = item->sceneTransform();
-
-    if (auto* stroke = dynamic_cast<StrokeItem*>(item)) {
-        StrokeData d = std::get<StrokeData>(stroke->getData());
-        for (auto& p : d.points)
-            p = t.map(p);
-        return d;
-    }
-
-    if (auto* line = dynamic_cast<LineItem*>(item)) {
-        LineData d = std::get<LineData>(line->getData());
-        d.start = t.map(d.start);
-        d.end   = t.map(d.end);
-        return d;
-    }
-
-    if (auto* rect = dynamic_cast<RectangleItem*>(item)) {
-        RectangleData d = std::get<RectangleData>(rect->getData());
-        d.rect = t.mapRect(d.rect);
-        return d;
-    }
-
-    if (auto* img = dynamic_cast<ImageItem*>(item)) {
-        ImageData d = std::get<ImageData>(img->getData());
-        d.rect = t.mapRect(d.rect);
-        return d;
-    }
-
-    Q_UNREACHABLE();
-}
 
 EditTool::ResizeHandle EditTool::hitTestHandle(
     const QRectF& bounds,

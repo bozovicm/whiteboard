@@ -15,6 +15,7 @@ private:
     void rebuildPath();
     void growBoundingRect(const QPointF& pt);
 public:
+    explicit StrokeItem(QUuid elementId, const StrokeData& data);
     explicit StrokeItem(const StrokeData& data);
 
     QRectF boundingRect() const override;
@@ -25,4 +26,5 @@ public:
         QPainter *painter,
         const QStyleOptionGraphicsItem *option,
         QWidget *widget) override;
+    DrawableDraft* getDraft() const override;
 };

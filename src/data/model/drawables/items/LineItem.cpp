@@ -1,8 +1,15 @@
 #include "LineItem.hpp"
+#include "LineDraft.hpp"
 #include "QPainterPath"
 
+LineItem::LineItem(QUuid elementId, const LineData& data)
+    : DrawableItem(elementId), _data(data) {
+    rebuildPath();
+}
 LineItem::LineItem(const LineData& data)
-    : _data(data) {}
+    : _data(data) {
+    rebuildPath();
+}
 
 QRectF LineItem::boundingRect() const {
     QRectF rect = _path.boundingRect();
@@ -13,11 +20,10 @@ QRectF LineItem::boundingRect() const {
 }
 void LineItem::sync(const DrawableData& data) {
     if (const auto* lineData = std::get_if<LineData>(&data)) {
-    prepareGeometryChange();
-
-    _data = *lineData;
-    rebuildPath();
-    update();
+        prepareGeometryChange();
+        _data = *lineData;
+        rebuildPath();
+        update();
     }
 }
 
@@ -58,3 +64,8 @@ QPainterPath LineItem::shape() const {
 DrawableData LineItem::getData()const{
     return _data;
 }
+DrawableDraft* LineItem::getDraft() const {
+    return new LineDraft(_elementId, _data);
+}
+
+

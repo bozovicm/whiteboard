@@ -28,4 +28,27 @@ void ToolManager::activeTool(Tool* tool) {
         delete _activeTool; 
     }
     _activeTool = tool;
+    emit toolChanged();
+}
+
+QColor ToolManager::lineColor() const {
+    return _lineColor;
+}
+void ToolManager::lineColor(const QColor& color) {
+    _lineColor = color;
+    emit colorChanged();
+}
+
+qreal ToolManager::lineThickness() const {
+    return _lineThickness;
+}
+void ToolManager::lineThickness(qreal thickness) {
+    _lineThickness = thickness;
+    emit thicknessChanged();
+}
+int ToolManager::polygonSides() const {
+    return _polygonSides;
+}
+void ToolManager::polygonSides(int numberOfSides) {
+    _polygonSides = numberOfSides;
 }
