@@ -42,6 +42,10 @@ View::View(QWidget *parent)
         Document::instance(), &Document::sendEditPageResponse,
         this, &View::receiveEditPageResponse);
 
+
+
+
+
     setDragMode(QGraphicsView::NoDrag);
     setMouseTracking(true);
     setRenderHint(QPainter::Antialiasing);

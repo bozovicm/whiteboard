@@ -9,5 +9,5 @@ public:
     PageSize size;
     PageTheme theme;
     AddPageResponse(QUuid pendingOpId, qint32 pageIdx, bool valid)
-        : Response(pendingOpId, pageIdx, valid), size(size), theme(theme) {}
+        : Response(pendingOpId, pageIdx, valid) {}
 };
