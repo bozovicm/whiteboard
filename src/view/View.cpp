@@ -197,7 +197,7 @@ void View::receiveErrorResponse(const ErrorResponse &response) {
 
 bool View::pageExists(qint32 pageIdx) {
     return (!_pageScenes.empty())
-           && (pageIdx >= 0 && pageIdx <= _pageScenes.size())
+           && (pageIdx >= 0 && pageIdx < _pageScenes.size())
            && (_pageScenes[pageIdx] != nullptr);
 }
 
