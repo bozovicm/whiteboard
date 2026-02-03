@@ -1,4 +1,6 @@
 // #define CATCH_CONFIG_MAIN
+#include "RectangleDraft.hpp"
+#include "RectangleItem.hpp"
 #include "catch.hpp"
 
 #include "ImageDraft.hpp"
@@ -10,11 +12,9 @@ static char app_name[] = "tests";
 static char* argv_dummy[] = { app_name, nullptr };
 static QApplication app(argc_dummy, argv_dummy);
 
-TEST_CASE("ImageDraft - profesionalni testovi", "[ImageDraft]") {
+TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
 
-    // =========================
-    // Konstruktor
-    // =========================
+
     SECTION("Konstruktor sa nepostojecim fajlom ne puca") {
         ImageDraft draft("nepostojeci.png", QPointF(0,0));
         REQUIRE(draft.data().filePath == "nepostojeci.png");
@@ -23,7 +23,7 @@ TEST_CASE("ImageDraft - profesionalni testovi", "[ImageDraft]") {
     }
 
     SECTION("Konstruktor sa pravim fajlom postavlja aspect ratio") {
-        // Kreiraj dummy pixmap
+
         QPixmap pixmap(200, 100);
         pixmap.save("dummy.png");
 
@@ -33,9 +33,7 @@ TEST_CASE("ImageDraft - profesionalni testovi", "[ImageDraft]") {
         REQUIRE(draft.data().filePath == "dummy.png");
     }
 
-    // =========================
-    // updateRect i update
-    // =========================
+
     SECTION("update normalizuje pravougaonik i odrzava aspect ratio") {
         ImageDraft draft("dummy.png", QPointF(0,0));
         QRectF rect(0,0,100,50);
@@ -43,7 +41,7 @@ TEST_CASE("ImageDraft - profesionalni testovi", "[ImageDraft]") {
 
         QRectF r = draft.data().rect;
         REQUIRE(r.width() == Approx(100));
-        REQUIRE(r.height() == Approx(50)); // aspect ratio 2:1
+        REQUIRE(r.height() == Approx(50));
     }
 
     SECTION("update sa obrnutim koordinatama") {
@@ -62,9 +60,7 @@ TEST_CASE("ImageDraft - profesionalni testovi", "[ImageDraft]") {
         REQUIRE(r.height() == Approx(0.0));
     }
 
-    // =========================
-    // toElement
-    // =========================
+
     SECTION("toElement vraca DrawableElement sa istim podacima") {
         ImageDraft draft("dummy.png", QPointF(0,0));
         DrawableElement elem = draft.toElement();
@@ -72,4 +68,93 @@ TEST_CASE("ImageDraft - profesionalni testovi", "[ImageDraft]") {
         REQUIRE(data.filePath == draft.data().filePath);
         REQUIRE(data.rect == draft.data().rect);
     }
+
+
+
+    QPixmap pixmap(100, 50);
+    pixmap.save("dummy_image.png");
+
+    SECTION("move pomera pravougaonik za pozitivni delta") {
+        ImageDraft draft("dummy_image.png", QPointF(10, 20));
+        QRectF pre = draft.data().rect;
+
+        draft.move(QPointF(5, 5));
+        QRectF ocekivano = pre.translated(QPointF(5, 5));
+
+        REQUIRE(draft.data().rect.topLeft() == ocekivano.topLeft());
+        REQUIRE(draft.data().rect.size().width() == Approx(ocekivano.width()));
+        REQUIRE(draft.data().rect.size().height() == Approx(ocekivano.height()));
+    }
+
+    SECTION("move sa nulom ne menja pravougaonik") {
+        ImageDraft draft("dummy_image.png", QPointF(0, 0));
+        QRectF pre = draft.data().rect;
+
+        draft.move(QPointF(0, 0));
+        REQUIRE(draft.data().rect.topLeft() == pre.topLeft());
+        REQUIRE(draft.data().rect.size().width() == Approx(pre.width()));
+        REQUIRE(draft.data().rect.size().height() == Approx(pre.height()));
+    }
+
+    SECTION("move sa negativnim delta pomera pravougaonik ispravno") {
+        ImageDraft draft("dummy_image.png", QPointF(10, 10));
+        QRectF pre = draft.data().rect;
+
+        draft.move(QPointF(-3, -7));
+        QRectF ocekivano = pre.translated(QPointF(-3, -7));
+
+        REQUIRE(draft.data().rect.topLeft() == ocekivano.topLeft());
+        REQUIRE(draft.data().rect.size().width() == Approx(ocekivano.width()));
+        REQUIRE(draft.data().rect.size().height() == Approx(ocekivano.height()));
+    }
+
+    SECTION("resize primenjuje QTransform skalu ispravno") {
+        ImageDraft draft("dummy_image.png", QPointF(0, 0));
+        QRectF pre = draft.data().rect;
+
+        QTransform t;
+        t.scale(2.0, 3.0);
+
+        draft.resize(t, draft.data());
+        QRectF ocekivano = t.mapRect(pre);
+
+        REQUIRE(draft.data().rect.topLeft() == ocekivano.topLeft());
+        REQUIRE(draft.data().rect.size().width() == Approx(ocekivano.width()));
+        REQUIRE(draft.data().rect.size().height() == Approx(ocekivano.height()));
+    }
+
+    SECTION("resize sa identitet transformom ne menja pravougaonik") {
+        ImageDraft draft("dummy_image.png", QPointF(5, 5));
+        QRectF pre = draft.data().rect;
+
+        QTransform t;
+        draft.resize(t, draft.data());
+
+        REQUIRE(draft.data().rect.topLeft() == pre.topLeft());
+        REQUIRE(draft.data().rect.size().width() == Approx(pre.width()));
+        REQUIRE(draft.data().rect.size().height() == Approx(pre.height()));
+    }
+
+    SECTION("resize ignoriše varijante koje nisu ImageData") {
+        ImageDraft draft("dummy_image.png", QPointF(1, 1));
+        QRectF pre = draft.data().rect;
+
+
+        RectangleData dummyRect;
+        dummyRect.rect = QRectF(0,0,10,10);
+        DrawableData other = dummyRect;
+
+        QTransform t;
+        t.scale(5, 5);
+
+        draft.resize(t, other);
+
+        REQUIRE(draft.data().rect.topLeft() == pre.topLeft());
+        REQUIRE(draft.data().rect.size().width() == Approx(pre.width()));
+        REQUIRE(draft.data().rect.size().height() == Approx(pre.height()));
+    }
+
+
+
+
 }
