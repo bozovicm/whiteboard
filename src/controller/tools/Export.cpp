@@ -31,23 +31,23 @@ void Export::exportPdf(QGraphicsScene* scene) {
     exportToPdf(scene, filePath);
 }
 
-void Export::exportSvg(QGraphicsScene* scene) {
-    if (!scene) return;
+// void Export::exportSvg(QGraphicsScene* scene) {
+//     if (!scene) return;
 
-    QWidget* parentWidget = qobject_cast<QWidget*>(parent());
+//     QWidget* parentWidget = qobject_cast<QWidget*>(parent());
 
-    QString filePath = QFileDialog::getSaveFileName(
-        parentWidget,
-        "Save SVG",
-        "",
-        "SVG Files (*.svg)"
-        );
+//     QString filePath = QFileDialog::getSaveFileName(
+//         parentWidget,
+//         "Save SVG",
+//         "",
+//         "SVG Files (*.svg)"
+//         );
 
-    if (filePath.isEmpty())
-        return;
+//     if (filePath.isEmpty())
+//         return;
 
-    exportToSvg(scene, filePath);
-}
+//     exportToSvg(scene, filePath);
+// }
 
 
 void Export::exportToPdf(QGraphicsScene* scene, const QString& filePath) {
@@ -62,7 +62,7 @@ void Export::exportToPdf(QGraphicsScene* scene, const QString& filePath) {
     painter.end();
 }
 
- void Export::exportToSvg(QGraphicsScene* scene, const QString& filePath) {
+ //void Export::exportToSvg(QGraphicsScene* scene, const QString& filePath) {
 //     if (!scene) return;
 
 //     QSvgGenerator generator;
@@ -75,4 +75,4 @@ void Export::exportToPdf(QGraphicsScene* scene, const QString& filePath) {
 //     QPainter painter(&generator);
 //     scene->render(&painter);
 //     painter.end();
- }
+ //}
