@@ -1,4 +1,5 @@
 //#define CATCH_CONFIG_MAIN
+#include "RectangleDraft.hpp"
 #include "catch.hpp"
 
 #include "RectangleItem.hpp"
@@ -20,11 +21,9 @@
 //     }
 // };
 
-TEST_CASE("RectangleItem - profesionalni testovi", "[RectangleItem]") {
+TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
 
-    // =========================
-    // Konstruktor + getData
-    // =========================
+
     SECTION("Konstruktor inicijalizuje _data i getData vraća istu vrednost") {
         RectangleData data;
         data.rect = QRectF(0, 0, 10, 20);
@@ -42,9 +41,7 @@ TEST_CASE("RectangleItem - profesionalni testovi", "[RectangleItem]") {
         REQUIRE(rData.fillColor == data.fillColor);
     }
 
-    // =========================
-    // boundingRect
-    // =========================
+
     SECTION("boundingRect vraća rect sa marginom strokeWidth/2") {
         RectangleData data;
         data.rect = QRectF(10, 20, 30, 40);
@@ -76,20 +73,18 @@ TEST_CASE("RectangleItem - profesionalni testovi", "[RectangleItem]") {
 
     SECTION("boundingRect radi sa negativnim dimenzijama") {
         RectangleData data;
-        data.rect = QRectF(10, 10, -9, -5); // negativne dimenzije
+        data.rect = QRectF(10, 10, -9, -5);
         data.strokeWidth = 2.0;
 
         RectangleItem item(data);
-        QRectF bRect = item.boundingRect().normalized(); // normalizuj pre provere
+        QRectF bRect = item.boundingRect().normalized();
 
         REQUIRE(bRect.width() >= 0);
         REQUIRE(bRect.height() >= 0);
     }
 
-    // =========================
-    // sync
-    // =========================
-    SECTION("sync pravilno menja _data kada prosledjen DrawableData") {
+
+    SECTION("sync pravilno ažurira interne podatke kada je prosleđen RectangleData") {
         RectangleData original;
         original.rect = QRectF(0, 0, 10, 10);
         original.strokeColor = Qt::red;
@@ -126,27 +121,8 @@ TEST_CASE("RectangleItem - profesionalni testovi", "[RectangleItem]") {
         REQUIRE(synced.strokeWidth == Approx(data.strokeWidth));
     }
 
-    // SECTION("sync sa pogresnim tipom DrawableData ne menja stanje") {
-    //     RectangleData original;
-    //     original.rect = QRectF(0, 0, 10, 10);
 
-    //     RectangleItem item(original);
 
-    //     // kreiraj neki drugi tip
-    //     StrokeData wrong;
-    //     wrong.width = 3;
-    //     wrong.color = Qt::green;
-
-    //     // sync treba da ignoriše pogrešan tip i ne crashuje
-    //     REQUIRE_NOTHROW(item.sync(wrong));
-
-    //     RectangleData result = std::get<RectangleData>(item.getData());
-    //     REQUIRE(result.rect == original.rect);
-    // }
-
-    // =========================
-    // paint
-    // =========================
     SECTION("paint ne crashuje") {
         RectangleData data;
         data.rect = QRectF(0,0,10,10);
@@ -162,4 +138,30 @@ TEST_CASE("RectangleItem - profesionalni testovi", "[RectangleItem]") {
 
         REQUIRE_NOTHROW(item.paint(&painter, &option, nullptr));
     }
+
+    SECTION("getDraft vraca RectangleDraft sa istim podacima") {
+        RectangleData data;
+        data.rect = QRectF(1, 2, 30, 40);
+        data.strokeColor = Qt::green;
+        data.strokeWidth = 3.0;
+        data.fillColor = Qt::yellow;
+
+        RectangleItem item(data);
+
+        DrawableDraft* draftBase = item.getDraft();
+        REQUIRE(draftBase != nullptr);
+
+        auto* rectDraft = dynamic_cast<RectangleDraft*>(draftBase);
+        REQUIRE(rectDraft != nullptr);
+
+        const RectangleData& draftData = rectDraft->data();
+
+        REQUIRE(draftData.rect == data.rect);
+        REQUIRE(draftData.strokeColor == data.strokeColor);
+        REQUIRE(draftData.strokeWidth == Approx(data.strokeWidth));
+        REQUIRE(draftData.fillColor == data.fillColor);
+
+        delete draftBase;
+    }
+
 }
