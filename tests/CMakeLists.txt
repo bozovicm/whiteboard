@@ -1,0 +1,33 @@
+include(FetchContent)
+
+FetchContent_Declare(
+    Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG v3.5.2
+)
+FetchContent_MakeAvailable(Catch2)
+
+add_executable(whiteboard_tests
+    DocumentTests.cpp
+    PageTests.cpp
+)
+
+# Enable Qt features for the test executable as well
+set_target_properties(whiteboard_tests PROPERTIES
+    AUTOMOC ON
+    AUTOUIC ON
+    AUTORCC ON
+)
+
+target_link_libraries(whiteboard_tests
+    PRIVATE
+        Catch2::Catch2WithMain
+        whiteboard_core
+        Qt${QT_VERSION_MAJOR}::Widgets
+        Qt${QT_VERSION_MAJOR}::Svg
+        Qt${QT_VERSION_MAJOR}::Test
+)
+
+# This helps Catch2 find the test targets
+include(Catch)
+catch_discover_tests(whiteboard_tests)
