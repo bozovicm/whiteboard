@@ -1,0 +1,55 @@
+Toolbar {
+    background-color: #121212;
+    border-right: 1px solid #282828;
+}
+
+Toolbar QLabel {
+    color: #555555;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+Toolbar QToolButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+Toolbar QToolButton:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+Toolbar QToolButton:checked {
+    background-color: rgba(61, 90, 254, 76);
+    border: 1px solid #3d5afe;
+}
+
+Toolbar QSpinBox {
+    background-color: #1e1e1e;
+    color: white;
+    border: 1px solid #282828;
+    border-radius: 4px;
+    padding: 2px;
+}
+
+Toolbar QSlider::groove:vertical {
+    background: #282828;
+    width: 4px;
+    border-radius: 2px;
+    height: 90px;
+}
+
+Toolbar QSlider::handle:vertical {
+    background: #3d5afe;
+    height: 16px;
+    width: 16px;
+    margin: 0 -6px;
+    border-radius: 8px;
+    border: 1px solid #ffffff;
+}
+
+Toolbar QSlider::handle:vertical:hover {
+    background: #5c78ff;
+}
