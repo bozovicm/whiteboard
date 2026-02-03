@@ -26,6 +26,19 @@ public:
             vrednost = t.vrednost;
     }
 
+    static void deleteCvorTree(Cvor* root) {
+        if (!root) return;  // base case
+
+        for (Cvor* child : root->deca) {
+            deleteCvorTree(child);
+        }
+
+        root->deca.clear();
+
+        delete root;
+    }
+
+
     // non-terminal constructor
     Cvor(NonTerminal nt)
         : tip_cvora(TIP_CVORA::NE_TERMINAL),Terminal(TokenType::INVALID), neTerminal(nt) {}

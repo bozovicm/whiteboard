@@ -7,7 +7,7 @@
 desmos_function_box::desmos_function_box(QWidget* parent)
     : QWidget(parent), _color(Qt::blue)
 {
-    StartniCvorFormule = nullptr;
+    StartniCvorFormule =  new Cvor(NonTerminal::PARSE_ERROR);
     QHBoxLayout* layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(5);
@@ -41,6 +41,7 @@ void desmos_function_box::onFormulaEdited()
     lexer l = lexer();
     parser p = parser();
     std::vector<token> teokenizovanString = l.tokenizeString( _lineEdit->text().toStdString());
+    Cvor::deleteCvorTree(StartniCvorFormule);
     StartniCvorFormule = p.parse_tokens(teokenizovanString);
     if(StartniCvorFormule->neTerminal == NonTerminal::PARSE_ERROR)
     {

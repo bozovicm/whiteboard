@@ -22,8 +22,8 @@ DesmosWindow::DesmosWindow(QWidget* parent, QString tekst_prozora )
     leviBox->setAlignment(Qt::AlignTop);
 
     QHBoxLayout* buttonLayout = new QHBoxLayout();
-    QPushButton* addButton = new QPushButton("+");
-    QPushButton* removeButton = new QPushButton("-");
+    QPushButton* addButton = new QPushButton("+",this);
+    QPushButton* removeButton = new QPushButton("-",this);
 
     buttonLayout->addWidget(addButton);
     buttonLayout->addWidget(removeButton);
