@@ -64,18 +64,6 @@ void Page::editElement(QUuid elementId, DrawableElement newElement) {
 
 }
 
-void Page::moveElements(const QHash<QUuid, QPointF>& elementsDelta) {
-    for (auto it = elementsDelta.begin(); it != elementsDelta.end(); ++it) {
-        moveElement(it.key(), it.value());
-    }
-}
-
-void Page::editElements(const QHash<QUuid, DrawableData>& elementsNewData) {
-    for (auto it = elementsNewData.begin(); it != elementsNewData.end(); ++it) {
-        editElement(it.key(), it.value());
-    }
-}
-
 void Page::size(PageSize size) {
     _size = size;
 }
