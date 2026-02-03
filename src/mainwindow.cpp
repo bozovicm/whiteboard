@@ -13,15 +13,23 @@
 #include "UiManager.hpp"
 #include "PageSize.hpp"
 #include "PageTheme.hpp"
+#include "Desmos/mini_window_desmos.h"
+
+QWidget* MainWindow::central = nullptr;
+DesmosWindow * MainWindow::centralni_desmos = nullptr;
+
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    _view = new View(this);
-    setCentralWidget(_view);
+    MainWindow::central = new QWidget(this);
+    setCentralWidget(central);
 
+    _view = new View(central);
+    //DesmosWindow* mini = new DesmosWindow(central,"Desmos");
 
     _toolbar = new Toolbar(this);
     _toolbarBar = new QToolBar(tr("Tools"), this);

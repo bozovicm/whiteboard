@@ -6,13 +6,17 @@ class GraphView : public QGraphicsView
 {
     Q_OBJECT
 public:
-    using QGraphicsView::QGraphicsView;
-
+    explicit GraphView(QWidget* parent = nullptr);
 protected:
     void drawBackground(QPainter* painter, const QRectF& rect) override;
     void wheelEvent(QWheelEvent* event) override;
     double _zoomFactor = 1.03;
+    void mouseReleaseEvent(QMouseEvent* event) override;
+private:
+    QTimer* _redrawTimer;
 
+signals:
+    void viewChanged();
 };
 
 

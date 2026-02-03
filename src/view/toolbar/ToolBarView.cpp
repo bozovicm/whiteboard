@@ -22,6 +22,8 @@
 #include "LineTool.hpp"
 #include "CircleTool.hpp"
 #include "PolygonTool.hpp"
+#include "Desmos/mini_window_desmos.h"
+#include "src/mainwindow.h"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
@@ -330,14 +332,14 @@ void Toolbar::selectResize() {
 }
 
 void Toolbar::selectDesmos() {
-    _sidesLabel->hide();
-    _polygonSidesSpinBox->hide();
-    auto manager = ToolManager::instance();
-    manager->activeTool(new CircleTool());
-    updatePalette(false);
-    //PLACEHOLDER OVDE UBACI DESMOS TOOL KAD BUDE NAPRAVLJEN
-    //PLACEHOLDER OVDE UBACI DESMOS TOOL KAD BUDE NAPRAVLJEN
-    //PLACEHOLDER OVDE UBACI DESMOS TOOL KAD BUDE NAPRAVLJEN
+    if(MainWindow::centralni_desmos==nullptr)
+    {
+        DesmosWindow* desmos_window_objekat = new DesmosWindow(MainWindow::central,"Desmos");
+        desmos_window_objekat->show();
+        MainWindow::centralni_desmos = desmos_window_objekat;
+    }else{
+        MainWindow::centralni_desmos->show();
+    }
 }
 
 

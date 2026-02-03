@@ -10,7 +10,7 @@
 #include <QToolBar>
 #include "toolbar/ToolBarView.hpp"
 #include <QComboBox>
-
+#include "Desmos/mini_window_desmos.h"
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -24,7 +24,8 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-
+    static QWidget* central;
+    static DesmosWindow * centralni_desmos;
 private slots:
     void changeElementColor(QColor color);
     void changeElementThickness(qreal thickness);
@@ -36,7 +37,6 @@ public slots:
 private:
     Ui::MainWindow *ui;
     View* _view;
-
     Toolbar* _toolbar = nullptr;
     QToolBar* _toolbarBar = nullptr;
     void createToolbarToggleButton();
