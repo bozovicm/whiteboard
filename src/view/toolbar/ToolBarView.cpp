@@ -27,51 +27,17 @@ Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
       _imageButton(nullptr), _circleButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
-      _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr)
+      _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr),_desmosButton(nullptr)
 {   
 
     this->setFixedWidth(70);
     this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
-    this->setStyleSheet(
-        "Toolbar { "
-        "   background-color: #121212; "
-        "   border-right: 1px solid #282828; "
-        "}"
-        "QLabel { "
-        "   color: #555555; "
-        "   font-size: 10px; "
-        "   font-weight: bold; "
-        "   letter-spacing: 1px; "
-        "}"
-        "QToolButton { "
-        "   background-color: transparent; "
-        "   border: none; "
-        "   border-radius: 5px; "
-        "   padding: 5x; "
-        "}"
-        "QToolButton:hover { "
-        "   background-color: rgba(255, 255, 255, 0.1); "
-        "}"
-        "QToolButton:checked { "
-        "   background-color: rgba(61, 90, 254, 0.3); "
-        "   border: 1px solid #3d5afe; "
-        "}"
-        "QSpinBox { "
-        "   background-color: #1e1e1e; "
-        "   color: white; "
-        "   border: 1px solid #282828; "
-        "   border-radius: 4px; "
-        "   padding: 2px; "
-        "}"
-        "QSlider::groove:vertical { "
-        "   background: #282828; width: 4px; border-radius: 2px; height:90px; "
-        "}"
-        "QSlider::handle:vertical { "
-        "   background: #3d5afe; height: 16px; width: 16px; "
-        "   margin: 0 -6px; border-radius:8px; border: 1px solid #ffffff;"
-        "}"
-        "QSlider::handle:vertical:hover { background: #5c78ff; }"
-        );
+
+    QFile styleFile(":/style.qss");
+    if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
+        this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+        styleFile.close();
+    }
 
     auto layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
@@ -142,13 +108,12 @@ Toolbar::Toolbar(QWidget* parent)
     _resizeButton->setToolTip("Resize Tool");
     _resizeButton->setCheckable(true);
 
-    _elColorButton = new QToolButton(this);
-    _elColorButton->setText("Color");
-    _elColorButton->setCheckable(true);
+    _desmosButton = new QToolButton(this);
+    _desmosButton->setIcon(QIcon(":/icons/desmos.svg"));
+    _desmosButton->setIconSize(QSize(32, 32));
+    _desmosButton->setToolTip("Desmos Tool");
+    _desmosButton->setCheckable(true);
 
-    _elThicknessButton = new QToolButton(this);
-    _elThicknessButton->setText("Width");
-    _elThicknessButton->setCheckable(true);
 
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
@@ -164,8 +129,7 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_selectButton);
     group->addButton(_moveButton);
     group->addButton(_resizeButton);
-    group->addButton(_elColorButton);
-    group->addButton(_elThicknessButton);
+    group->addButton(_desmosButton);
 
 
 
@@ -192,9 +156,7 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(_selectButton, 0, Qt::AlignCenter);
     layout->addWidget(_moveButton, 0, Qt::AlignCenter);
     layout->addWidget(_resizeButton, 0, Qt::AlignCenter);
-    layout->addWidget(_elColorButton, 0, Qt::AlignCenter);
-    layout->addWidget(_elThicknessButton, 0, Qt::AlignCenter);
-
+    layout->addWidget(_desmosButton, 0, Qt::AlignCenter);
     layout->addSpacing(12);
 
     layout->addWidget(new QLabel(tr("Palette"), this), 0, Qt::AlignCenter);
@@ -244,14 +206,14 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
     connect(_resizeButton, &QToolButton::clicked, this, &Toolbar::selectResize);
     connect(_selectButton, &QToolButton::clicked, this, &Toolbar::selectSelect);
-    connect(_elColorButton, &QToolButton::clicked, this, &Toolbar::editElementColor);
-    connect(_elThicknessButton, &QToolButton::clicked, this, &Toolbar::editElementThickness);
+
+    connect(_desmosButton, &QToolButton::clicked, this, &Toolbar::selectDesmos);
     connect(_polygonSidesSpinBox, &QSpinBox::valueChanged, this, [](int value) {
         ToolManager::instance()->polygonSides(value);
     });
     _strokeButton->setChecked(true);
     selectStroke();
-    _thicknessSlider->setValue(0.5);
+    _thicknessSlider->setValue(2);
 }
 
 Toolbar::~Toolbar() {
@@ -366,6 +328,18 @@ void Toolbar::selectResize() {
     auto manager = ToolManager::instance();
     manager->activeTool(new EditTool());
 }
+
+void Toolbar::selectDesmos() {
+    _sidesLabel->hide();
+    _polygonSidesSpinBox->hide();
+    auto manager = ToolManager::instance();
+    manager->activeTool(new CircleTool());
+    updatePalette(false);
+    //PLACEHOLDER OVDE UBACI DESMOS TOOL KAD BUDE NAPRAVLJEN
+    //PLACEHOLDER OVDE UBACI DESMOS TOOL KAD BUDE NAPRAVLJEN
+    //PLACEHOLDER OVDE UBACI DESMOS TOOL KAD BUDE NAPRAVLJEN
+}
+
 
 void Toolbar::editElementColor() {
     _colorDialog->exec();
