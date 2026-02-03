@@ -9,7 +9,15 @@
 #include <QRectF>
 #include <QColor>
 
-TEST_CASE("RectangleDraft", "[class]") {
+
+void REQUIRERectsEqual(const QRectF& r1, const QRectF& r2) {
+    REQUIRE(r1.x() == Approx(r2.x()));
+    REQUIRE(r1.y() == Approx(r2.y()));
+    REQUIRE(r1.width() == Approx(r2.width()));
+    REQUIRE(r1.height() == Approx(r2.height()));
+}
+
+TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
 
 
     SECTION("Konstruktor sa pocetnom tackom inicijalizuje pravougaonik dimenzija 1x1") {
@@ -130,4 +138,110 @@ TEST_CASE("RectangleDraft", "[class]") {
         REQUIRE(elemData.strokeColor == oldData.strokeColor);
         REQUIRE(elemData.strokeWidth == Approx(oldData.strokeWidth));
     }
+
+
+
+    SECTION("move pomera pravougaonik za pozitivan pomak") {
+        RectangleDraft draft(QPointF(10, 20));
+        QRectF before = draft.data().rect;
+
+        draft.move(QPointF(5, 5));
+        QRectF expected = before.translated(QPointF(5, 5));
+
+        REQUIRERectsEqual(draft.data().rect, expected);
+    }
+
+    SECTION("move sa nultim pomakom ne menja pravougaonik") {
+        RectangleDraft draft(QPointF(0, 0));
+        QRectF before = draft.data().rect;
+
+        draft.move(QPointF(0, 0));
+        REQUIRERectsEqual(draft.data().rect, before);
+    }
+
+    SECTION("move sa negativnim pomakom pomera pravougaonik ispravno") {
+        RectangleDraft draft(QPointF(10, 10));
+        QRectF before = draft.data().rect;
+
+        draft.move(QPointF(-3, -7));
+        QRectF expected = before.translated(QPointF(-3, -7));
+
+        REQUIRERectsEqual(draft.data().rect, expected);
+    }
+
+    SECTION("resize pravilno primenjuje QTransform skaliranje") {
+        RectangleDraft draft(QPointF(0, 0));
+        QRectF before = draft.data().rect;
+
+        QTransform t;
+        t.scale(2.0, 3.0);
+
+        draft.resize(t, draft.data());
+        QRectF expected = t.mapRect(before);
+
+        REQUIRERectsEqual(draft.data().rect, expected);
+    }
+
+    SECTION("resize sa identitet transformacijom ne menja pravougaonik") {
+        RectangleDraft draft(QPointF(5, 5));
+        QRectF before = draft.data().rect;
+
+        QTransform t; // identitet
+        draft.resize(t, draft.data());
+
+        REQUIRERectsEqual(draft.data().rect, before);
+    }
+
+    SECTION("resize ignoriše DrawableData koji nije RectangleData") {
+        RectangleDraft draft(QPointF(1, 1));
+        QRectF pre = draft.data().rect;
+
+        ImageData other;
+        other.rect = QRectF(0, 0, 100, 100);
+
+        DrawableData data = other;
+
+        QTransform t;
+        t.scale(5, 5);
+
+        draft.resize(t, data);
+
+        REQUIRE(draft.data().rect == pre);
+    }
+
+    SECTION("setColor ispravno menja boju ivice") {
+        RectangleDraft draft(QPointF(0, 0));
+        draft.setColor(Qt::red);
+
+        REQUIRE(draft.data().strokeColor == Qt::red);
+    }
+
+    SECTION("setThickness ispravno menja debljinu linije") {
+        RectangleDraft draft(QPointF(0, 0));
+        draft.setThickness(7.5);
+
+        REQUIRE(draft.data().strokeWidth == Approx(7.5));
+    }
+
+    SECTION("setThickness sa nultom vrednošću") {
+        RectangleDraft draft(QPointF(0, 0));
+        draft.setThickness(0.0);
+
+        REQUIRE(draft.data().strokeWidth == Approx(0.0));
+    }
+
+    SECTION("lančane operacije move + resize") {
+        RectangleDraft draft(QPointF(2, 3));
+        draft.move(QPointF(5, 5));
+
+        QTransform t;
+        t.scale(2, 2);
+        draft.resize(t, draft.data());
+
+        QRectF expected = t.mapRect(
+            QRectF(QPointF(2,3), QSizeF(1,1)).translated(QPointF(5,5))
+            );
+        REQUIRERectsEqual(draft.data().rect, expected);
+    }
+
 }
