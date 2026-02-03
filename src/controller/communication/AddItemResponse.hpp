@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QMetaType>
 #include "Response.hpp"
 #include "DrawableElement.hpp"
 
@@ -8,6 +9,8 @@ private:
     DrawableElement _element;
 
 public:
+    AddItemResponse()
+        : Response(QUuid(), -1, false), _element() {}
     AddItemResponse(
         QUuid pendingOpId,
         qint32 pageIdx,
@@ -18,3 +21,5 @@ public:
         return _element;
     }
 };
+
+Q_DECLARE_METATYPE(AddItemResponse)
