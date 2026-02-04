@@ -14,6 +14,7 @@
 #include "PageSize.hpp"
 #include "PageTheme.hpp"
 #include "Desmos/mini_window_desmos.h"
+#include "Export.hpp"
 
 QWidget* MainWindow::central = nullptr;
 DesmosWindow * MainWindow::centralni_desmos = nullptr;
@@ -28,8 +29,19 @@ MainWindow::MainWindow(QWidget *parent)
     MainWindow::central = new QWidget(this);
     setCentralWidget(central);
 
+    statusBar()->hide();
+
     _view = new View(central);
+
+    _export = new Export(this);
     //DesmosWindow* mini = new DesmosWindow(central,"Desmos");
+    QToolBar* topBar = new QToolBar(this);
+    topBar->setMovable(false);
+    topBar->setFloatable(false);
+    addToolBar(Qt::TopToolBarArea, topBar);
+    QWidget* spacer = new QWidget(this);
+    spacer->setFixedWidth(100);
+    topBar->addWidget(spacer);
 
     _toolbar = new Toolbar(this);
     _toolbarBar = new QToolBar(tr("Tools"), this);
@@ -42,11 +54,15 @@ MainWindow::MainWindow(QWidget *parent)
 
     addToolBar(Qt::LeftToolBarArea, _toolbarBar);
     
-    createToolbarToggleButton();
-    createPageControlButtons();
-    createUndoRedoButtons();
-    createPageSizeSelection();
-    createPageThemeSelection();
+    createToolbarToggleButton(topBar);
+    topBar->addSeparator();
+    createPageControlButtons(topBar);
+    topBar->addSeparator();
+    createUndoRedoButtons(topBar);
+    topBar->addSeparator();
+    createPageSizeSelection(topBar);
+    topBar->addSeparator();
+    createPageThemeSelection(topBar);
 
     connect(_toolbar, &Toolbar::requestColorChange, this, &MainWindow::changeElementColor);
     connect(_toolbar, &Toolbar::requestThicknessChange, this, &MainWindow::changeElementThickness);
@@ -63,7 +79,7 @@ MainWindow::~MainWindow()
     delete _view;
 }
 
-void MainWindow::createToolbarToggleButton() {
+void MainWindow::createToolbarToggleButton(QToolBar* tBar) {
     QPushButton* toggleBtn = new QPushButton(tr("Show Tools"), this);
     toggleBtn->setMaximumWidth(100);
     
@@ -73,62 +89,65 @@ void MainWindow::createToolbarToggleButton() {
         toggleBtn->setText(visible ? tr("Hide Tools") : tr("Show Tools"));
     });
 
-    statusBar()->addPermanentWidget(toggleBtn);
 }
 
-void MainWindow::createPageControlButtons() {
+void MainWindow::createPageControlButtons(QToolBar* tBar) {
+    if (!tBar) return;
     QStyle* style = QApplication::style();
 
     QIcon prevIcon = style->standardIcon(QStyle::SP_ArrowLeft);
     QIcon nextIcon = style->standardIcon(QStyle::SP_ArrowRight);
     QIcon addIcon  = style->standardIcon(QStyle::SP_FileDialogNewFolder);
     QIcon delIcon  = style->standardIcon(QStyle::SP_TrashIcon);
+    QIcon expIcon  = style->standardIcon(QStyle::SP_DialogSaveButton);
 
     QPushButton* prevPage = new QPushButton(prevIcon, "", this);
     connect(prevPage, &QPushButton::clicked, [this, prevPage]() {
        _view->previousPage();
     });
-    statusBar()->addWidget(prevPage);
 
     QPushButton* nextPage = new QPushButton(nextIcon, "", this);
     connect(nextPage, &QPushButton::clicked, [this, nextPage]() {
         _view->nextPage();
     });
-    statusBar()->addWidget(nextPage);
 
     QPushButton* removePage = new QPushButton(delIcon, "", this);
     connect(removePage, &QPushButton::clicked, _view, &View::receiveRemovePageRequest);
-    statusBar()->addWidget(removePage);
 
     QPushButton* addPage = new QPushButton(addIcon, "", this);
     connect(addPage, &QPushButton::clicked, _view, &View::receiveAddPageRequest);
-    statusBar()->addWidget(addPage);
 
-    for (QPushButton* b : { prevPage, nextPage, addPage, removePage }) {
+    QPushButton* exportPage = new QPushButton(expIcon, "", this);
+    exportPage->setToolTip(tr("Export Current Page to PDF"));
+
+    connect(exportPage, &QPushButton::clicked, [this]() {
+        if (_export && _view && _view->currentPageScene()) {
+            _export->exportPdf(_view->currentPageScene());
+        }
+    });
+
+    for (QPushButton* b : { prevPage, nextPage, addPage, removePage, exportPage }) {
         b->setFlat(true);
         b->setFocusPolicy(Qt::NoFocus);
         b->setIconSize(QSize(16, 16));
-        b->setFixedSize(22, 22);
+        b->setFixedSize(26, 26);
+        tBar->addWidget(b);
     }
 }
 
-void MainWindow::createUndoRedoButtons() {
-    auto* separator = new QFrame(this);
-    separator->setFrameShape(QFrame::VLine);
-    separator->setFrameShadow(QFrame::Sunken);
-    separator->setLineWidth(1);
-    statusBar()->addWidget(separator);
-
+void MainWindow::createUndoRedoButtons(QToolBar* tBar) {
     QPushButton* undo = new QPushButton(tr("Undo"), this);
+    undo->setFlat(true);
     connect(undo, &QPushButton::clicked, _view, &View::receiveUndoRequest);
-    statusBar()->addWidget(undo);
+    tBar->addWidget(undo);
 
     QPushButton* redo = new QPushButton(tr("Redo"), this);
+    redo->setFlat(true);
     connect(redo, &QPushButton::clicked, _view, &View::receiveRedoRequest);
-    statusBar()->addWidget(redo);
+    tBar->addWidget(redo);
 }
 
-void MainWindow::createPageSizeSelection() {
+void MainWindow::createPageSizeSelection(QToolBar* tBar) {
     _sizesList = new QComboBox(this);
     auto* um = UiManager::instance();
     for (const PageSize& size: um->pageSizes())
@@ -139,10 +158,10 @@ void MainWindow::createPageSizeSelection() {
         _view->editPageSize(size);
     });
 
-    statusBar()->addWidget(_sizesList);
+    tBar->addWidget(_sizesList);
 }
 
-void MainWindow::createPageThemeSelection() {
+void MainWindow::createPageThemeSelection(QToolBar* tBar) {
     _themesList = new QComboBox(this);
     auto* um = UiManager::instance();
     for (const PageTheme& theme: um->pageThemes())
@@ -153,7 +172,7 @@ void MainWindow::createPageThemeSelection() {
         _view->editPageTheme(theme);
     });
 
-    statusBar()->addWidget(_themesList);
+    tBar->addWidget(_themesList);
 }
 
 void MainWindow::changeElementColor(QColor color) {
