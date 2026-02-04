@@ -17,8 +17,6 @@
 #include "EditItemResponse.hpp"
 #include "RemoveItemResponse.hpp"
 
-// Helper utilities ------------------------------------------------------------
-
 static Page* makePage(qint32 index = 0,PageSize size = PageSize::A4(),
                       PageTheme theme = PageTheme::Light())
 {
@@ -40,8 +38,6 @@ static DrawableElement makeElement()
         });
 }
 
-// Test fixture ----------------------------------------------------------------
-
 struct DocumentFixture {
     Document* doc;
 
@@ -59,10 +55,6 @@ struct DocumentFixture {
     }
 };
 
-// ----------------------------------------------------------------------------
-// Singleton
-// ----------------------------------------------------------------------------
-
 TEST_CASE("Document is a singleton", "[Document]") {
     // Arrange
     Document* d1 = Document::instance();
@@ -74,22 +66,19 @@ TEST_CASE("Document is a singleton", "[Document]") {
     REQUIRE(d1 == d2);
 }
 
-// ----------------------------------------------------------------------------
-// Page management
-// ----------------------------------------------------------------------------
-
 TEST_CASE("Document starts empty", "[Document][Pages]") {
     // Arrange
     Document* doc = Document::instance();
 
     // Act
     qint32 size = doc->size();
+    qint32 expectedSize = 0;
 
     // Assert
-    REQUIRE(size == 0);
+    REQUIRE(size == expectedSize);
 }
 
-TEST_CASE("addPage increases size and emits AddPageResponse", "[Document][Pages]") {
+TEST_CASE("Document: addPage increases size and emits AddPageResponse", "[Document][Pages]") {
     // Arrange
     DocumentFixture f;
     QSignalSpy spy(f.doc, &Document::sendAddPageResponse);
@@ -110,7 +99,7 @@ TEST_CASE("addPage increases size and emits AddPageResponse", "[Document][Pages]
     REQUIRE(response.valid());
 }
 
-TEST_CASE("removePage removes page and reindexes remaining pages",
+TEST_CASE("Document: removePage removes page and reindexes remaining pages",
           "[Document][Pages]") {
     // Arrange
     DocumentFixture f;
@@ -136,7 +125,7 @@ TEST_CASE("removePage removes page and reindexes remaining pages",
     REQUIRE(response.valid());
 }
 
-TEST_CASE("editPage updates page size and theme and emits response",
+TEST_CASE("Document: editPage updates page size and theme and emits response",
           "[Document][Pages]") {
     // Arrange
     DocumentFixture f;
@@ -161,11 +150,7 @@ TEST_CASE("editPage updates page size and theme and emits response",
     REQUIRE(response.valid());
 }
 
-// ----------------------------------------------------------------------------
-// Element management
-// ----------------------------------------------------------------------------
-
-TEST_CASE("addElement adds element and emits AddItemResponse",
+TEST_CASE("Document: addElement adds element and emits AddItemResponse",
           "[Document][Elements]") {
     // Arrange
     DocumentFixture f;
@@ -191,7 +176,7 @@ TEST_CASE("addElement adds element and emits AddItemResponse",
     REQUIRE(response.element().id == element.id);
 }
 
-TEST_CASE("getElement returns element if it exists",
+TEST_CASE("Document: getElement returns element if the element with provided QUuid exists",
           "[Document][Elements]") {
     // Arrange
     DocumentFixture f;
@@ -207,7 +192,19 @@ TEST_CASE("getElement returns element if it exists",
     REQUIRE(result->id == element.id);
 }
 
-TEST_CASE("editElement modifies element and emits EditItemResponse",
+TEST_CASE("Document: getElement returns null option if the element with provided QUuid doesn't exist", "[Document][Elements]") {
+    // Arrange
+    DocumentFixture f;
+    f.doc->addPage(QUuid::createUuid(), makePage());
+
+    // Act
+    auto result = f.doc->getElement(0, QUuid::createUuid());
+
+    // Assert
+    REQUIRE_FALSE(result.has_value());
+}
+
+TEST_CASE("Document: editElement modifies element and emits EditItemResponse",
           "[Document][Elements]") {
     // Arrange
     DocumentFixture f;
@@ -243,7 +240,7 @@ TEST_CASE("editElement modifies element and emits EditItemResponse",
     REQUIRE(response.valid());
 }
 
-TEST_CASE("removeElement removes element and emits RemoveItemResponse",
+TEST_CASE("Document: removeElement removes element and emits RemoveItemResponse",
           "[Document][Elements]") {
     // Arrange
     DocumentFixture f;
@@ -270,11 +267,7 @@ TEST_CASE("removeElement removes element and emits RemoveItemResponse",
     REQUIRE(response.valid());
 }
 
-// ----------------------------------------------------------------------------
-// Existence checks
-// ----------------------------------------------------------------------------
-
-TEST_CASE("pageExists returns correct values", "[Document][Existence]") {
+TEST_CASE("Document: pageExists returns correct values", "[Document][Existence]") {
     // Arrange
     DocumentFixture f;
 
@@ -290,7 +283,7 @@ TEST_CASE("pageExists returns correct values", "[Document][Existence]") {
     REQUIRE_FALSE(page1DoesntExist);
 }
 
-TEST_CASE("elementExists returns correct values", "[Document][Existence]") {
+TEST_CASE("Document: elementExists returns correct values", "[Document][Existence]") {
     // Arrange
     DocumentFixture f;
     f.doc->addPage(QUuid::createUuid(), makePage());
