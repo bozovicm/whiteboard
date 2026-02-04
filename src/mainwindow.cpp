@@ -26,19 +26,25 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
     MainWindow::central = new QWidget(this);
     setCentralWidget(central);
+    auto* layout = new QVBoxLayout(central);
+    layout->setContentsMargins(0, 0, 0, 0);
 
     statusBar()->hide();
 
     _view = new View(central);
+    _view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    layout->addWidget(_view);
 
     _export = new Export(this);
-    //DesmosWindow* mini = new DesmosWindow(central,"Desmos");
+
     QToolBar* topBar = new QToolBar(this);
     topBar->setMovable(false);
     topBar->setFloatable(false);
     addToolBar(Qt::TopToolBarArea, topBar);
+
     QWidget* spacer = new QWidget(this);
     spacer->setFixedWidth(100);
     topBar->addWidget(spacer);
