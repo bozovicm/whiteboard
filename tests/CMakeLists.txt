@@ -8,8 +8,12 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(Catch2)
 
 add_executable(whiteboard_tests
+    main.cpp
     DocumentTests.cpp
     PageTests.cpp
+    OperationManagerTests.cpp
+    ViewTests.cpp
+    PageSceneTests.cpp
 )
 
 # Enable Qt features for the test executable as well
@@ -21,7 +25,7 @@ set_target_properties(whiteboard_tests PROPERTIES
 
 target_link_libraries(whiteboard_tests
     PRIVATE
-        Catch2::Catch2WithMain
+        Catch2::Catch2
         whiteboard_core
         Qt${QT_VERSION_MAJOR}::Widgets
         Qt${QT_VERSION_MAJOR}::Svg
