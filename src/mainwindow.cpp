@@ -20,6 +20,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     _view = new View(this);
+    _view->initialize();
     setCentralWidget(_view);
 
 
