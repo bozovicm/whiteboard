@@ -55,7 +55,7 @@ struct DocumentFixture {
     }
 };
 
-TEST_CASE("Document is a singleton", "[Document]") {
+TEST_CASE("Document: is a singleton", "[Document]") {
     // Arrange
     Document* d1 = Document::instance();
 
@@ -66,7 +66,7 @@ TEST_CASE("Document is a singleton", "[Document]") {
     REQUIRE(d1 == d2);
 }
 
-TEST_CASE("Document starts empty", "[Document][Pages]") {
+TEST_CASE("Document: starts empty", "[Document][Pages]") {
     // Arrange
     Document* doc = Document::instance();
 
