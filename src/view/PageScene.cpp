@@ -190,6 +190,9 @@ QRectF PageScene::pageRect() const {
 bool PageScene::isInsidePage(const QPointF &point) {
     return pageRect().contains(point);
 }
+QHash<QUuid, DrawableItem*>& PageScene::itemsHash() {
+    return _items;
+}
 
 bool PageScene::itemExists(QUuid itemId) {
     auto it = _items.find(itemId);

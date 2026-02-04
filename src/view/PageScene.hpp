@@ -67,9 +67,6 @@ private:
     void configureScene();
     bool isInsidePage(const QPointF& point);
 
-    bool filterMouseMoveEvents(QObject *object, QEvent *event);
-    bool filterMouseReleaseEvents(QObject *object, QEvent *event);
-
 public:
     explicit PageScene(QObject* parent = nullptr);
     explicit PageScene(PageSize pageSize, PageTheme theme, qint32 pageIdx, QObject* parent = nullptr);
@@ -88,6 +85,7 @@ public:
     Controller& controller() const;
     OperationManager<PageScene>& operationManager();
 
+    QHash<QUuid, DrawableItem*>& itemsHash();
     bool itemExists(QUuid itemId);
     void removeItem(DrawableItem* item);
     void addItem(DrawableItem* item);
