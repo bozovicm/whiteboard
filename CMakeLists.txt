@@ -149,6 +149,7 @@ set(DESMOS_SOURCES
     src/controller/tools/Desmos/mini_window_kalkulator.h
 )
 
+
 set(PROJECT_SOURCES
         src/main.cpp
         src/mainwindow.cpp

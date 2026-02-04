@@ -25,11 +25,20 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    // Create a container (central widget)
     MainWindow::central = new QWidget(this);
     setCentralWidget(central);
 
-    _view = new View(central);
-    //DesmosWindow* mini = new DesmosWindow(central,"Desmos");
+    // Create your view as a child of the central widget
+    _view = new View(MainWindow::central);
+
+    // Make a layout to manage _view
+    auto* layout = new QVBoxLayout(MainWindow::central);
+    layout->setContentsMargins(0, 0, 0, 0); // no margins
+    layout->addWidget(_view);               // _view fills the layout
+
+    // Optional: make _view expand as much as possible
+    _view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     _toolbar = new Toolbar(this);
     _toolbarBar = new QToolBar(tr("Tools"), this);

@@ -14,4 +14,6 @@ public:
     static float y;
     static void set_x_y(float x ,float y);
 };
+void removePrazno(std::vector<token>& tokens);
+
 #endif // PARSER_H
