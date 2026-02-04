@@ -37,6 +37,7 @@ private slots:
     void selectMarker();
     void updatePalette(bool isMarker);  
     void selectPolygon();
+    void selectDesmos();
 
 private:
     QToolButton* _strokeButton;
@@ -58,6 +59,8 @@ private:
     QToolButton* _polygonButton;
     QSpinBox* _polygonSidesSpinBox;
     QLabel* _sidesLabel;
+    QToolButton* _desmosButton;
+
 
     qreal saveStrokeThickness;
     qreal thicknessMin = 2.0;

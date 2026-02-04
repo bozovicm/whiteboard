@@ -100,6 +100,29 @@ set(CONTROLLER_SOURCES
     src/controller/communication/ErrorResponse.hpp
 )
 
+set(DESMOS_SOURCES
+    src/controller/tools/Desmos/cvor.cpp
+    src/controller/tools/Desmos/cvor.h
+    src/controller/tools/Desmos/lexer.cpp
+    src/controller/tools/Desmos/lexer.h
+    src/controller/tools/Desmos/parser.cpp
+    src/controller/tools/Desmos/parser.h
+    src/controller/tools/Desmos/token.cpp
+    src/controller/tools/Desmos/token.h
+
+    src/controller/tools/Desmos/desmos_qgraphics_view.cpp
+    src/controller/tools/Desmos/desmos_qgraphics_view.h
+    src/controller/tools/Desmos/desmos_function_box.cpp
+    src/controller/tools/Desmos/desmos_function_box.h
+
+    src/controller/tools/Desmos/mini_window.cpp
+    src/controller/tools/Desmos/mini_window.h
+    src/controller/tools/Desmos/mini_window_desmos.cpp
+    src/controller/tools/Desmos/mini_window_desmos.h
+    src/controller/tools/Desmos/mini_window_kalkulator.cpp
+    src/controller/tools/Desmos/mini_window_kalkulator.h
+)
+
 set(CORE_SOURCES
     src/mainwindow.cpp
     src/mainwindow.h
@@ -107,6 +130,7 @@ set(CORE_SOURCES
     ${DATA_SOURCES}
     ${VIEW_SOURCES}
     ${CONTROLLER_SOURCES}
+    ${DESMOS_SOURCES}
 )
 
 # 1. Create the library

@@ -11,6 +11,7 @@ public:
     PageTheme theme;
     AddPageResponse()
         : Response(QUuid(), -1, false), size(PageSize::A4()), theme(PageTheme::EasyReader()) {}
+
     AddPageResponse(QUuid pendingOpId, qint32 pageIdx, bool valid,
                     PageSize size = PageSize::A4(),
                     PageTheme theme = PageTheme::EasyReader())
