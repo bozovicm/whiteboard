@@ -112,7 +112,6 @@ set(CORE_SOURCES
 # 1. Create the library
 add_library(whiteboard_core STATIC
     ${CORE_SOURCES}
-    res/resources.qrc
 )
 
 # 2. PUBLIC includes and links so tests inherit them
@@ -143,12 +142,12 @@ target_link_libraries(whiteboard_core PUBLIC
 
 # 3. Executable setup
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(whiteboard MANUAL_FINALIZATION src/main.cpp)
+    qt_add_executable(whiteboard MANUAL_FINALIZATION src/main.cpp res/resources.qrc)
 else()
     if(ANDROID)
-        add_library(whiteboard SHARED src/main.cpp)
+        add_library(whiteboard SHARED src/main.cpp res/resources.qrc)
     else()
-        add_executable(whiteboard src/main.cpp)
+        add_executable(whiteboard src/main.cpp res/resources.qrc)
     endif()
 endif()
 
