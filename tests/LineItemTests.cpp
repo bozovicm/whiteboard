@@ -31,32 +31,14 @@ TEST_CASE("LineItem: Constructor with LineData", "[LineItem][Construction]") {
     REQUIRE(item.flags() & QGraphicsItem::ItemIsMovable);
 }
 
-/*
-TEST_CASE("LineItem: Constructor without elementId", "[LineItem][Construction]") {
-    // Arrange
-    LineData lineData{
-        {QPointF(0, 0), QPointF(100, 0)},
-        Qt::black,
-        2.0,
-        QPointF(0, 0),
-        QPointF(100, 0)
-    };
 
-    // Act
-    LineItem item(lineData);
-
-    // Assert
-    REQUIRE(item.elementId().isNull() == false);
-    REQUIRE(item.flags() & QGraphicsItem::ItemIsSelectable);
-    REQUIRE(item.flags() & QGraphicsItem::ItemIsMovable);
-}*/
 
 TEST_CASE("LineItem: boundingRect includes stroke width", "[LineItem][Geometry]") {
     // Arrange
     LineData lineData{
         {QPointF(10, 10), QPointF(110, 110)},
         Qt::black,
-        5.0,  // thickness
+        5.0,
         QPointF(10, 10),
         QPointF(110, 110)
     };
@@ -66,13 +48,12 @@ TEST_CASE("LineItem: boundingRect includes stroke width", "[LineItem][Geometry]"
     QRectF bounds = item.boundingRect();
 
     // Assert
-    // Should include margin for stroke thickness (5.0 thickness + margin)
     REQUIRE(bounds.left() <= 10.0);
     REQUIRE(bounds.top() <= 10.0);
     REQUIRE(bounds.right() >= 110.0);
     REQUIRE(bounds.bottom() >= 110.0);
-    REQUIRE(bounds.width() > 100.0);  // More than line length due to stroke
-    REQUIRE(bounds.height() > 100.0); // More than line length due to stroke
+    REQUIRE(bounds.width() > 100.0);
+    REQUIRE(bounds.height() > 100.0);
 }
 
 TEST_CASE("LineItem: getData returns correct LineData", "[LineItem][DataAccess]") {
@@ -151,7 +132,7 @@ TEST_CASE("LineItem: sync with wrong variant type does nothing", "[LineItem][Dat
     // Act
     item.sync(drawableData);
 
-    // Assert (data should remain unchanged)
+    // Assert
     auto currentData = std::get<LineData>(item.getData());
     REQUIRE(currentData.points == initialData.points);
     REQUIRE(currentData.color == initialData.color);
@@ -201,7 +182,6 @@ TEST_CASE("LineItem: shape includes stroke width", "[LineItem][Geometry]") {
 
     // Assert
     QRectF shapeBounds = shape.boundingRect();
-    // Shape should be wider than just the line due to thickness + 4 margin
     REQUIRE(shapeBounds.height() > 4.0);
 }
 
