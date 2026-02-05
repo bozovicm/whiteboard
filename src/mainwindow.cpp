@@ -170,8 +170,9 @@ void MainWindow::createPageSizeSelection(QToolBar* tBar) {
     for (const PageSize& size: um->pageSizes())
         _sizesList->addItem(size.name, QVariant::fromValue(size));
 
-    connect(_sizesList, &QComboBox::activated, this, [this](int idx) {
+    connect(_sizesList, &QComboBox::activated, this, [this, um](int idx) {
         auto size = _sizesList->itemData(idx).value<PageSize>();
+        um->defaultSize = size;
         _view->editPageSize(size);
     });
 
@@ -184,8 +185,9 @@ void MainWindow::createPageThemeSelection(QToolBar* tBar) {
     for (const PageTheme& theme: um->pageThemes())
         _themesList->addItem(theme.name, QVariant::fromValue(theme));
 
-    connect(_themesList, &QComboBox::activated, this, [this](int idx) {
+    connect(_themesList, &QComboBox::activated, this, [this, um](int idx) {
         auto theme = _themesList->itemData(idx).value<PageTheme>();
+        um->defaultTheme = theme;
         _view->editPageTheme(theme);
     });
 
