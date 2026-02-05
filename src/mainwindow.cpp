@@ -25,6 +25,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     showMaximized();
+    setWindowIcon(QIcon(":/whiteboard.png"));
     MainWindow::central = new QWidget(this);
     setCentralWidget(central);
     auto* layout = new QVBoxLayout(central);

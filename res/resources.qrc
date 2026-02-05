@@ -24,5 +24,6 @@
         <file>style.qss</file>
         <file>icons/redo.svg</file>
         <file>icons/undo.svg</file>
+        <file>whiteboard.png</file>
     </qresource>
 </RCC>
