@@ -99,7 +99,7 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(_sidesLabel, 0, Qt::AlignCenter);
     _polygonSidesSpinBox = new QSpinBox(this);
     _polygonSidesSpinBox->setRange(3, 20);
-    _polygonSidesSpinBox->setValue(3);
+    _polygonSidesSpinBox->setValue(6);
     _polygonSidesSpinBox->hide();
     layout->addWidget(_polygonSidesSpinBox, 0, Qt::AlignCenter);
 
@@ -127,9 +127,10 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(new QLabel("Size", this), 0, Qt::AlignCenter);
 
     _thicknessSlider = new QSlider(Qt::Vertical, this);
-    _thicknessSlider->setRange(thicknessMin, thicknessMax);
+    _thicknessSlider->setRange(static_cast<int>(thicknessMin * 10), static_cast<int>(thicknessMax * 10));
+    _thicknessSlider->setSingleStep(1);
     _thicknessSlider->setMinimumHeight(150);
-    _thicknessSlider->setValue(ToolManager::instance()->lineThickness());
+    _thicknessSlider->setValue(static_cast<int>(ToolManager::instance()->lineThickness() * 10));
     saveStrokeThickness = ToolManager::instance()->lineThickness();
     _thicknessSlider->setCursor(Qt::PointingHandCursor);
 
@@ -169,6 +170,7 @@ void Toolbar::selectStroke() {
     auto manager = ToolManager::instance();
     manager->activeTool(new StrokeTool());
     manager->lineThickness(saveStrokeThickness);
+    manager->lineColor(QColor(0, 0, 0, 255));
     _thicknessSlider->setValue(saveStrokeThickness);
     updatePalette(false);
 }
@@ -196,6 +198,7 @@ void Toolbar::selectRectangle() {
     _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 
@@ -204,6 +207,7 @@ void Toolbar::selectCircle() {
     _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new CircleTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 
@@ -211,7 +215,8 @@ void Toolbar::selectPolygon() {
     _sidesLabel->show(); 
     _polygonSidesSpinBox->show(); 
     auto manager = ToolManager::instance(); 
-    manager->activeTool(new PolygonTool()); 
+    manager->activeTool(new PolygonTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false); 
 }
 
@@ -237,6 +242,7 @@ void Toolbar::selectImage() {
     imageTool->resetImagePlaced();
     auto manager = ToolManager::instance();
     manager->activeTool(imageTool);
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 void Toolbar::selectEraser() {
@@ -244,6 +250,7 @@ void Toolbar::selectEraser() {
     _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new EraserTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 
@@ -253,6 +260,7 @@ void Toolbar::selectLine() {
     auto manager = ToolManager::instance();
     manager->lineThickness(saveStrokeThickness);
     _thicknessSlider->setValue(saveStrokeThickness);
+    manager->lineColor(QColor(0, 0, 0, 255));
     manager->activeTool(new LineTool());
 }
 

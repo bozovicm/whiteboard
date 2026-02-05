@@ -48,6 +48,8 @@ void View::initialize() {
     connect(
         Document::instance(), &Document::sendEditPageResponse,
         this, &View::receiveEditPageResponse);
+
+
 }
 
 View::~View() {
