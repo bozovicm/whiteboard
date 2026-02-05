@@ -24,6 +24,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    showMaximized();
     MainWindow::central = new QWidget(this);
     setCentralWidget(central);
     auto* layout = new QVBoxLayout(central);
