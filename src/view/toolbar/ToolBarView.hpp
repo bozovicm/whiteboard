@@ -63,8 +63,8 @@ private:
 
 
     qreal saveStrokeThickness;
-    qreal thicknessMin = 2.0;
-    qreal thicknessMax = 10.0;
+    qreal thicknessMin = 0.1;
+    qreal thicknessMax = 1.0;
 
     void updateColorButtonStyle();
 };
