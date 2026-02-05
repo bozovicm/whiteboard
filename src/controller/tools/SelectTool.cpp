@@ -53,7 +53,6 @@ void SelectTool::onMousePress(
             _mode = Mode::Resizing;
             _resizing = true;
             _currentBounds = _origBounds;
-            qDebug() << "resizing";
         } else {
 
             if (!item) {
@@ -66,7 +65,6 @@ void SelectTool::onMousePress(
                 scene->clearSelection();
                 drawable->setSelected(true);
                 _mode = Mode::Moving;
-                qDebug() << "moving";
                 return;
             }
         }
@@ -141,7 +139,6 @@ void SelectTool::onMouseRelease(
 
     for (auto* item : _items) {
         if (_mode == Mode::Resizing) {
-            qDebug() << "resize end";
             QPointF pivot = _origBounds.center();
             QPointF mouse = event->scenePos();
             QTransform t = resizeTransform(_origBounds, _currentBounds, pivot, mouse);
@@ -164,8 +161,6 @@ void SelectTool::onMouseRelease(
                 Request<EditItemRequestModel>(_pendingOpId, request)
                 );
         } else if (_mode == Mode::Moving) {
-
-            qDebug() << "move end";
             QPointF delta = event->scenePos() - _lastScenePos;
 
 
@@ -191,9 +186,9 @@ void SelectTool::onMouseRelease(
         }
     }
 
-    //for (auto draft : _drafts) {
-    //    delete draft;
-    //}
+    for (auto draft : _drafts) {
+        delete draft;
+    }
     _drafts.clear();
     _items.clear();
     _startPositions.clear();

@@ -207,3 +207,45 @@ TEST_CASE("LineItem: sync does not change elementId", "[LineItem][Identity]") {
 
     REQUIRE(item.elementId() == id);
 }
+
+TEST_CASE("LineItem: sync preserves elementId", "[LineItem][Sync]") {
+    LineItem item(LineData{});
+    QUuid id = item.elementId();
+
+    LineData newData{{QPointF(0,0), QPointF(5,5)}, Qt::red, 3, {}, {}};
+    item.sync(newData);
+
+    REQUIRE(item.elementId() == id);
+}
+
+TEST_CASE("LineItem: sync updates geometry", "[LineItem][Sync]") {
+    LineItem item(LineData{{QPointF(0,0), QPointF(10,10)}, Qt::black, 2, {}, {}});
+
+    LineData newData{
+        {QPointF(100,100), QPointF(200,200)},
+        Qt::black,
+        2,
+        QPointF(100,100),   // start
+        QPointF(200,200)    // end
+    };
+    item.sync(newData);
+
+
+
+    auto data = std::get<LineData>(item.getData());
+    qDebug() << data.start.x() << " " << data.start.y();
+
+    REQUIRE(data.start == QPointF(100,100));
+    REQUIRE(data.end   == QPointF(200,200));
+}
+
+TEST_CASE("LineItem: sync updates style", "[LineItem][Sync]") {
+    LineItem item(LineData{{QPointF(0,0), QPointF(10,10)}, Qt::black, 2, {}, {}});
+
+    LineData newData{{QPointF(0,0), QPointF(10,10)}, Qt::green, 8, {}, {}};
+    item.sync(newData);
+
+    auto data = std::get<LineData>(item.getData());
+    REQUIRE(data.color == Qt::green);
+    REQUIRE(data.thickness == 8);
+}

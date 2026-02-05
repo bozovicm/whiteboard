@@ -166,3 +166,53 @@ TEST_CASE("LineDraft: zero-length line allowed", "[LineDraft][Edge]") {
     auto data = std::get<LineData>(element.data);
     REQUIRE(data.start == data.end);
 }
+
+TEST_CASE("LineDraft: setColor updates color", "[LineDraft][Style]") {
+    LineDraft draft(Qt::black, 2);
+
+    QColor newColor = Qt::red;
+    draft.setColor(newColor);
+
+    auto data = draft.data();
+    REQUIRE(data.color == newColor);
+}
+
+TEST_CASE("LineDraft: setThickness updates thickness", "[LineDraft][Style]") {
+    LineDraft draft(Qt::black, 2);
+
+    qreal newWidth = 6.5;
+    draft.setThickness(newWidth);
+
+    auto data = draft.data();
+    REQUIRE(data.thickness == Catch::Approx(newWidth));
+}
+
+
+TEST_CASE("LineDraft: resize maps start/end by transform", "[LineDraft][Resize]") {
+    // Arrange
+    QPointF start(0, 0);
+    QPointF end(10, 5);
+    LineData lineData{
+        {start, end},
+        Qt::blue,
+        2.0,
+        start,
+        end
+    };
+    LineDraft draft(QUuid::createUuid(), lineData);
+
+    QTransform t;
+    t.translate(100, 50);
+    t.scale(2.0, 0.5);
+
+    // Act
+    draft.resize(t, lineData);
+
+    // Assert
+    auto data = draft.data();
+    REQUIRE(data.start == t.map(start));
+    REQUIRE(data.end   == t.map(end));
+}
+
+
+
