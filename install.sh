@@ -17,10 +17,8 @@ read FILE_DIR
 printf "\n"
 EXEC_FULL_PATH=$HOME/$FILE_DIR
 
-printf "%s\n" "original executable location: $BUILD_DIR/whiteboard"
-printf "%s\n" "shortcut location: $EXEC_FULL_PATH/whiteboard"
-
-printf "%s" "good to go? [y/n] - "
+printf "%s\n" "this will be the location of the file: $EXEC_FULL_PATH/whiteboard.desktop"
+printf "%s" "is this okay? [y/n] - "
 read ans
 printf "\n"
 if [[ $ans != "y" ]]; then
@@ -60,13 +58,9 @@ if [ -d $EXEC_FULL_PATH ]; then
     
     printf "%s\n" "you might need to enter a password to grant execute permissions to the .desktop file"
     sudo chmod +x $DESKTOP_FILE
-
-    # printf "%s\n" "creating a shortcut at $EXEC_FULL_PATH..."
-    # ln -sf $BUILD_DIR/whiteboard $EXEC_FULL_PATH/whiteboard
     printf "%s\n" "installation finished."
 
 else
     printf "%s\n" "the directory $EXEC_FULL_PATH doesn't exist. reverting changes and exiting..."
     rm -rf $BUILD_DIR
-
 fi
