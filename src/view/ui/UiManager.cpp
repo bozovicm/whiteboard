@@ -5,7 +5,8 @@ UiManager* UiManager::_instance = nullptr;
 UiManager::UiManager() {
     _pageSizes = {
         PageSize::A4(),
-        PageSize::Infinite()
+        PageSize::A5(),
+        PageSize::A3()
     };
     _pageThemes = {
         PageTheme::Light(),

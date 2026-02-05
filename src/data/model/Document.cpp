@@ -14,6 +14,12 @@ Document* Document::instance() {
         _instance = new Document();
     return _instance;
 }
+void Document::destroy() {
+    if (_instance == nullptr)
+        return;
+    delete _instance;
+    _instance = nullptr;
+}
 
 Page& Document::operator [](int idx) {
     qDebug() << "page index: " << idx;
@@ -87,7 +93,7 @@ void Document::editPage(QUuid pendingOpId, qint32 pageIdx, PageSize size, PageTh
 
 bool Document::pageExists(qint32 pageIdx) {
     return (!_pages.empty())
-           && (pageIdx >= 0 && pageIdx <= _pages.size())
+           && (pageIdx >= 0 && pageIdx < _pages.size())
            && (_pages[pageIdx] != nullptr);
 }
 bool Document::elementExists(qint32 pageIdx, QUuid elementId) {

@@ -14,17 +14,23 @@
 
 View::View(QWidget *parent)
     : QGraphicsView(parent), _currentPageIdx(0) {
+    setDragMode(QGraphicsView::NoDrag);
+    setMouseTracking(true);
+    setRenderHint(QPainter::Antialiasing);
+}
+
+void View::initialize() {
     PageScene* scene = new PageScene(
         UiManager::instance()->defaultSize,
         UiManager::instance()->defaultTheme,
         _currentPageIdx, this);
-    scale(3.5*_zoomStep, 3.5*_zoomStep);
 
     _controller = new Controller();
     _logger = new Logger();
     _operationManager = new OperationManager<View>;
 
-    UiManager::instance()->cursorManager(new CursorManager(this));
+    auto* um = UiManager::instance();
+    um->cursorManager(new CursorManager(this));
 
     auto* op = _operationManager->create<AddPageOperation>(this, scene);
 
@@ -32,6 +38,7 @@ View::View(QWidget *parent)
     Request<AddPageRequestModel> request(op->id, requestModel);
     _controller->addPage(request);
 
+    scale(3.5*_zoomStep, 3.5*_zoomStep);
     connect(
         Document::instance(), &Document::sendAddPageResponse,
         this, &View::receiveAddPageResponse);
@@ -43,12 +50,6 @@ View::View(QWidget *parent)
         this, &View::receiveEditPageResponse);
 
 
-
-
-
-    setDragMode(QGraphicsView::NoDrag);
-    setMouseTracking(true);
-    setRenderHint(QPainter::Antialiasing);
 }
 
 View::~View() {
@@ -65,8 +66,6 @@ View::~View() {
     disconnect(
         Document::instance(), &Document::sendEditPageResponse,
         this, &View::receiveEditPageResponse);
-
-    qDeleteAll(_pageScenes);
 }
 
 qint32 View::currentPageIdx() const {

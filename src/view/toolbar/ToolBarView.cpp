@@ -6,6 +6,8 @@
 #include <QFileDialog>
 #include <QSpinBox>
 #include <QLabel>
+#include <QIcon>
+#include <QSize>
 #include <QInputDialog>
 #include <QGridLayout>
 #include "ToolManager.hpp"
@@ -20,112 +22,100 @@
 #include "LineTool.hpp"
 #include "CircleTool.hpp"
 #include "PolygonTool.hpp"
+#include "Desmos/mini_window_desmos.h"
+#include "src/mainwindow.h"
 
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
       _imageButton(nullptr), _circleButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
-      _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr)
+      _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr),_desmosButton(nullptr)
 {   
 
     this->setFixedWidth(70);
     this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
-    this->setStyleSheet(
-        "Toolbar { "
-        "   background-color: #121212; "
-        "   border-right: 1px solid #282828; "
-        "}"
-        "QLabel { "
-        "   color: #555555; "
-        "   font-size: 10px; "
-        "   font-weight: bold; "
-        "   letter-spacing: 1px; "
-        "}"
-        "QToolButton { "
-        "   background-color: #013944; "
-        "   color: #e0e0e0; "
-        "   border: none; "
-        "   border-radius: 25px; "
-        "   font-size: 10px; "
-        "   font-weight: bold; "
-        "}"
-        "QToolButton:hover { "
-        "   background-color: #2a2a2a; "
-        "}"
-        "QToolButton:checked { "
-        "   background-color: #3d5afe; "
-        "   color: white; "
-        "}"
-        "QSpinBox { "
-        "   background-color: #1e1e1e; "
-        "   color: white; "
-        "   border: 1px solid #282828; "
-        "   border-radius: 4px; "
-        "   padding: 2px; "
-        "}"
-        "QSlider::groove:vertical { "
-        "   background: #282828; width: 4px; border-radius: 2px; height:90px; "
-        "}"
-        "QSlider::handle:vertical { "
-        "   background: #3d5afe; height: 16px; width: 16px; "
-        "   margin: 0 -6px; border-radius:8px; border: 1px solid #ffffff;"
-        "}"
-        "QSlider::handle:vertical:hover { background: #5c78ff; }"
-        );
+
+    QFile styleFile(":/style.qss");
+    if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
+        this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+        styleFile.close();
+    }
 
     auto layout = new QVBoxLayout(this);
+    layout->setAlignment(Qt::AlignCenter);
 
     _strokeButton = new QToolButton(this);
-    _strokeButton->setText("Stroke");
+    _strokeButton->setIcon(QIcon(":/icons/stroke.svg"));
+    _strokeButton->setIconSize(QSize(32, 32));
+    _strokeButton->setToolTip("Stroke Tool");
     _strokeButton->setCheckable(true);
     
     _markerButton = new QToolButton(this);
-    _markerButton->setText("Marker");
+    _markerButton->setIcon(QIcon(":/icons/marker.svg"));
+    _markerButton->setIconSize(QSize(32, 32));
+    _markerButton->setToolTip("Marker Tool");
     _markerButton->setCheckable(true);
 
     _lineButton = new QToolButton(this);
-    _lineButton->setText("Line");
+    _lineButton->setIcon(QIcon(":/icons/line.svg"));
+    _lineButton->setIconSize(QSize(32, 32));
+    _lineButton->setToolTip("Line Tool");
     _lineButton->setCheckable(true);
 
     _rectButton = new QToolButton(this);
-    _rectButton->setText("Rectangle");
+    _rectButton->setIcon(QIcon(":/icons/rectangle.svg"));
+    _rectButton->setIconSize(QSize(32, 32));
+    _rectButton->setToolTip("Rectangle Tool");
     _rectButton->setCheckable(true);
 
     _imageButton = new QToolButton(this);
-    _imageButton->setText("Image");
+    _imageButton->setIcon(QIcon(":/icons/image.svg"));
+    _imageButton->setIconSize(QSize(32, 32));
+    _imageButton->setToolTip("Insert Image");
     _imageButton->setCheckable(true);
 
     _circleButton = new QToolButton(this);
-    _circleButton->setText("Circle");
+    _circleButton->setIcon(QIcon(":/icons/circle.svg"));
+    _circleButton->setIconSize(QSize(32, 32));
+    _circleButton->setToolTip("Circle Tool");
     _circleButton->setCheckable(true);
 
     _polygonButton = new QToolButton(this);
-    _polygonButton->setText("Polygon");
+    _polygonButton->setIcon(QIcon(":/icons/polygon.svg"));
+    _polygonButton->setIconSize(QSize(32, 32));
+    _polygonButton->setToolTip("Polygon Tool");
     _polygonButton->setCheckable(true);
 
     _eraserButton = new QToolButton(this);
-    _eraserButton->setText("Eraser");
+    _eraserButton->setIcon(QIcon(":/icons/eraser.svg"));
+    _eraserButton->setIconSize(QSize(32, 32));
+    _eraserButton->setToolTip("Eraser Tool");
     _eraserButton->setCheckable(true);
 
     _selectButton = new QToolButton(this);
-    _selectButton->setText("Select");
+    _selectButton->setIcon(QIcon(":/icons/select.svg"));
+    _selectButton->setIconSize(QSize(32, 32));
+    _selectButton->setToolTip("Select Tool");
     _selectButton->setCheckable(true);
 
     _moveButton = new QToolButton(this);
-    _moveButton->setText("Move");
+    _moveButton->setIcon(QIcon(":/icons/move.svg"));
+    _moveButton->setIconSize(QSize(32, 32));
+    _moveButton->setToolTip("Move Tool");
     _moveButton->setCheckable(true);
 
     _resizeButton = new QToolButton(this);
-    _resizeButton->setText("Resize");
+    _resizeButton->setIcon(QIcon(":/icons/resize.svg"));
+    _resizeButton->setIconSize(QSize(32, 32));
+    _resizeButton->setToolTip("Resize Tool");
     _resizeButton->setCheckable(true);
 
-    _elColorButton = new QToolButton(this);
-    _elColorButton->setText("Color");
-    _elColorButton->setCheckable(true);
+    _desmosButton = new QToolButton(this);
+    _desmosButton->setIcon(QIcon(":/icons/desmos.svg"));
+    _desmosButton->setIconSize(QSize(32, 32));
+    _desmosButton->setToolTip("Desmos Tool");
+    _desmosButton->setCheckable(true);
 
-    _elThicknessButton = new QToolButton(this);
-    _elThicknessButton->setText("Width");
-    _elThicknessButton->setCheckable(true);
 
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
@@ -141,40 +131,37 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_selectButton);
     group->addButton(_moveButton);
     group->addButton(_resizeButton);
-    group->addButton(_elColorButton);
-    group->addButton(_elThicknessButton);
+    group->addButton(_desmosButton);
 
 
 
-    layout->addWidget(_strokeButton);
-    layout->addWidget(_markerButton);
-    layout->addWidget(_lineButton);
-    layout->addWidget(_rectButton);
-    layout->addWidget(_imageButton);
-    layout->addWidget(_circleButton);
-    layout->addWidget(_polygonButton);
+    layout->addWidget(_strokeButton, 0, Qt::AlignCenter);
+    layout->addWidget(_markerButton, 0, Qt::AlignCenter);
+    layout->addWidget(_lineButton, 0, Qt::AlignCenter);
+    layout->addWidget(_rectButton, 0, Qt::AlignCenter);
+    layout->addWidget(_imageButton, 0, Qt::AlignCenter);
+    layout->addWidget(_circleButton, 0, Qt::AlignCenter);
+    layout->addWidget(_polygonButton, 0, Qt::AlignCenter);
     
     _sidesLabel = new QLabel("Sides", this);
     _sidesLabel->setAlignment(Qt::AlignCenter);
     _sidesLabel->hide();
-    layout->addWidget(_sidesLabel);
+    layout->addWidget(_sidesLabel, 0, Qt::AlignCenter);
     _polygonSidesSpinBox = new QSpinBox(this);
     _polygonSidesSpinBox->setRange(3, 20);
-    _polygonSidesSpinBox->setValue(3);
+    _polygonSidesSpinBox->setValue(6);
     _polygonSidesSpinBox->hide();
-    layout->addWidget(_polygonSidesSpinBox);
+    layout->addWidget(_polygonSidesSpinBox, 0, Qt::AlignCenter);
 
 
-    layout->addWidget(_eraserButton);
-    layout->addWidget(_selectButton);
-    layout->addWidget(_moveButton);
-    layout->addWidget(_resizeButton);
-    layout->addWidget(_elColorButton);
-    layout->addWidget(_elThicknessButton);
-
+    layout->addWidget(_eraserButton, 0, Qt::AlignCenter);
+    layout->addWidget(_selectButton, 0, Qt::AlignCenter);
+    layout->addWidget(_moveButton, 0, Qt::AlignCenter);
+    layout->addWidget(_resizeButton, 0, Qt::AlignCenter);
+    layout->addWidget(_desmosButton, 0, Qt::AlignCenter);
     layout->addSpacing(12);
 
-    layout->addWidget(new QLabel(tr("Palette"), this));
+    layout->addWidget(new QLabel(tr("Palette"), this), 0, Qt::AlignCenter);
     auto paletteGrid = new QGridLayout();
     paletteGrid->setSpacing(4);
     for (int i = 0; i < 6; ++i) {
@@ -185,7 +172,7 @@ Toolbar::Toolbar(QWidget* parent)
     }
     layout->addLayout(paletteGrid);
 
-    layout->addWidget(new QLabel(tr("Color:"), this));
+    layout->addWidget(new QLabel(tr("Color:"), this), 0, Qt::AlignCenter);
     _colorButton = new QToolButton(this);
     _colorButton->setMinimumHeight(30);
 
@@ -193,14 +180,15 @@ Toolbar::Toolbar(QWidget* parent)
     _colorDialog->setOption(QColorDialog::DontUseNativeDialog); 
 
     updateColorButtonStyle();
-    layout->addWidget(_colorButton);
+    layout->addWidget(_colorButton, 0, Qt::AlignCenter);
 
-    layout->addWidget(new QLabel("Size", this));
+    layout->addWidget(new QLabel("Size", this), 0, Qt::AlignCenter);
 
     _thicknessSlider = new QSlider(Qt::Vertical, this);
-    _thicknessSlider->setRange(thicknessMin, thicknessMax);
+    _thicknessSlider->setRange(static_cast<int>(thicknessMin * 10), static_cast<int>(thicknessMax * 10));
+    _thicknessSlider->setSingleStep(1);
     _thicknessSlider->setMinimumHeight(150);
-    _thicknessSlider->setValue(ToolManager::instance()->lineThickness());
+    _thicknessSlider->setValue(static_cast<int>(ToolManager::instance()->lineThickness() * 10));
     saveStrokeThickness = ToolManager::instance()->lineThickness();
     _thicknessSlider->setCursor(Qt::PointingHandCursor);
 
@@ -221,14 +209,14 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
     connect(_resizeButton, &QToolButton::clicked, this, &Toolbar::selectResize);
     connect(_selectButton, &QToolButton::clicked, this, &Toolbar::selectSelect);
-    connect(_elColorButton, &QToolButton::clicked, this, &Toolbar::editElementColor);
-    connect(_elThicknessButton, &QToolButton::clicked, this, &Toolbar::editElementThickness);
+
+    connect(_desmosButton, &QToolButton::clicked, this, &Toolbar::selectDesmos);
     connect(_polygonSidesSpinBox, &QSpinBox::valueChanged, this, [](int value) {
         ToolManager::instance()->polygonSides(value);
     });
     _strokeButton->setChecked(true);
     selectStroke();
-    _thicknessSlider->setValue(0.5);
+    _thicknessSlider->setValue(2);
 }
 
 Toolbar::~Toolbar() {
@@ -244,6 +232,7 @@ void Toolbar::selectStroke() {
     auto manager = ToolManager::instance();
     manager->activeTool(new StrokeTool());
     manager->lineThickness(saveStrokeThickness);
+    manager->lineColor(QColor(0, 0, 0, 255));
     _thicknessSlider->setValue(saveStrokeThickness);
     updatePalette(false);
 }
@@ -271,6 +260,7 @@ void Toolbar::selectRectangle() {
     _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new RectangleTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 
@@ -279,6 +269,7 @@ void Toolbar::selectCircle() {
     _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new CircleTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 
@@ -286,7 +277,8 @@ void Toolbar::selectPolygon() {
     _sidesLabel->show(); 
     _polygonSidesSpinBox->show(); 
     auto manager = ToolManager::instance(); 
-    manager->activeTool(new PolygonTool()); 
+    manager->activeTool(new PolygonTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false); 
 }
 
@@ -312,6 +304,7 @@ void Toolbar::selectImage() {
     imageTool->resetImagePlaced();
     auto manager = ToolManager::instance();
     manager->activeTool(imageTool);
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 void Toolbar::selectEraser() {
@@ -319,6 +312,7 @@ void Toolbar::selectEraser() {
     _polygonSidesSpinBox->hide();
     auto manager = ToolManager::instance();
     manager->activeTool(new EraserTool());
+    manager->lineColor(QColor(0, 0, 0, 255));
     updatePalette(false);
 }
 
@@ -328,6 +322,7 @@ void Toolbar::selectLine() {
     auto manager = ToolManager::instance();
     manager->lineThickness(saveStrokeThickness);
     _thicknessSlider->setValue(saveStrokeThickness);
+    manager->lineColor(QColor(0, 0, 0, 255));
     manager->activeTool(new LineTool());
 }
 
@@ -343,6 +338,18 @@ void Toolbar::selectResize() {
     auto manager = ToolManager::instance();
     manager->activeTool(new EditTool());
 }
+
+void Toolbar::selectDesmos() {
+    if(MainWindow::centralni_desmos==nullptr)
+    {
+        DesmosWindow* desmos_window_objekat = new DesmosWindow(MainWindow::central,"Desmos");
+        desmos_window_objekat->show();
+        MainWindow::centralni_desmos = desmos_window_objekat;
+    }else{
+        MainWindow::centralni_desmos->show();
+    }
+}
+
 
 void Toolbar::editElementColor() {
     _colorDialog->exec();

@@ -22,6 +22,8 @@ struct DrawableElement {
     QUuid id;
     DrawableData data;
 
+    DrawableElement()
+        : id(QUuid()) {}
     DrawableElement(DrawableData data)
         : data(std::move(data)) {}
     DrawableElement(QUuid id, DrawableData data)

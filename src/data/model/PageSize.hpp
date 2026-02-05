@@ -19,8 +19,12 @@ struct PageSize {
         return { QSizeF(210., 297.), "A4", false };
     }
 
-    static PageSize Infinite() {
-        return { QSizeF(0., 0.), "Infinite", true };
+    static PageSize A3() {
+        return { QSizeF(297., 420.), "A3", false };
+    }
+
+    static PageSize A5() {
+        return { QSizeF(148., 210.), "A5", false };
     }
 };
 

@@ -10,6 +10,9 @@
 #include <QToolBar>
 #include "toolbar/ToolBarView.hpp"
 #include <QComboBox>
+#include "Desmos/mini_window_desmos.h"
+
+class QToolBar;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -24,7 +27,8 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-
+    static QWidget* central;
+    static DesmosWindow * centralni_desmos;
 private slots:
     void changeElementColor(QColor color);
     void changeElementThickness(qreal thickness);
@@ -36,14 +40,13 @@ public slots:
 private:
     Ui::MainWindow *ui;
     View* _view;
-
     Toolbar* _toolbar = nullptr;
     QToolBar* _toolbarBar = nullptr;
-    void createToolbarToggleButton();
-    void createPageControlButtons();
-    void createUndoRedoButtons();
-    void createPageSizeSelection();
-    void createPageThemeSelection();
+    void createToolbarToggleButton(QToolBar* targetBar);
+    void createPageControlButtons(QToolBar* targetBar);
+    void createUndoRedoButtons(QToolBar* targetBar);
+    void createPageSizeSelection(QToolBar* targetBar);
+    void createPageThemeSelection(QToolBar* targetBar);
     EraserTool* _eraserTool; //Dodato Eraser
     QToolButton* _eraseButton; //Dodato Eraser
     Export* _export; //Eksport

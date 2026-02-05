@@ -1,9 +1,31 @@
 #include "desmos_qgraphics_view.h"
 #include <QWheelEvent>
+#include <QMouseEvent>
 #include <cmath>
+#include <QTimer>
+#include "mini_window_desmos.h"
 //gotovo
+
+GraphView::GraphView(QWidget* parent)
+    : QGraphicsView(parent)
+{
+    _redrawTimer = new QTimer(this);
+    _redrawTimer->setSingleShot(true);
+
+    connect(_redrawTimer, &QTimer::timeout,
+            this, &GraphView::viewChanged);
+}
+
 void GraphView::drawBackground(QPainter* painter, const QRectF& rect)
 {
+
+    setStyleSheet(R"(
+    GraphView {
+        background-color: #1e1e1e;
+        border: 2px solid #444;
+        border-radius: 4px;
+    }
+    )");
 
     painter->save();
 
@@ -79,9 +101,23 @@ void GraphView::drawBackground(QPainter* painter, const QRectF& rect)
 
 void GraphView::wheelEvent(QWheelEvent* event)
 {
-    if (event->angleDelta().y() > 0) {
-        scale(_zoomFactor, _zoomFactor);   // zoom in
-    } else {
-        scale(1.0 / _zoomFactor, 1.0 / _zoomFactor); // zoom out
-    }
+
+    if (event->angleDelta().y() > 0)
+        scale(_zoomFactor, _zoomFactor);
+    else
+        scale(1.0 / _zoomFactor, 1.0 / _zoomFactor);
+
+    _redrawTimer->start(50);
+
+    event->accept();
+}
+
+
+
+void GraphView::mouseReleaseEvent(QMouseEvent* event)
+{
+    QGraphicsView::mouseReleaseEvent(event);
+
+    if (event->button() == Qt::LeftButton)
+        emit viewChanged();
 }

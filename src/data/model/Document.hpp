@@ -36,6 +36,7 @@ private:
 
 public:
     static Document* instance();
+    static void destroy();
     Page& operator[](int idx);
     const Page& operator[](int idx) const;
     qint32 size() const;
@@ -54,8 +55,6 @@ public:
 
     bool pageExists(qint32 pageIdx);
     bool elementExists(qint32 pageIdx, QUuid elementId);
-
-    void initialize();
 
 signals:
     void sendAddPageResponse(const AddPageResponse& response);

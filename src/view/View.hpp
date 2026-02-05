@@ -31,8 +31,6 @@ private:
     Logger* _logger;
     OperationManager<View>* _operationManager;
 
-    bool pageExists(qint32 pageIdx);
-
     bool _resizeInProgress = false; // tajmiramo resize da nema visual jitter
 
 public:
@@ -41,6 +39,8 @@ public:
 
     const QVector<PageScene *>& pages();
 
+    void initialize();
+    bool pageExists(qint32 pageIdx);
     qint32 currentPageIdx() const;
     void setCurrentPage(qint32 pageIdx);
     PageScene* currentPageScene();
