@@ -23,6 +23,7 @@ void SelectTool::onMousePress(
         auto* drawable = dynamic_cast<DrawableItem*>(item);
 
         if (drawable) {
+            scene->clearSelection();
             drawable->setSelected(true);
         }
 
@@ -67,6 +68,7 @@ void SelectTool::onMousePress(
             }
 
             if (drawable) {
+                scene->clearSelection();
                 drawable->setSelected(true);
                 _mode = Mode::Moving;
                 qDebug() << "moving";
