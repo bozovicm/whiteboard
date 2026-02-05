@@ -1,9 +1,10 @@
-#define CATCH_CONFIG_MAIN
-#include "catch.hpp"
-
 #include "RectangleDraft.hpp"
 #include "DrawableData.hpp"
 #include "DrawableElement.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
 
 #include <QPointF>
 #include <QRectF>
@@ -11,10 +12,10 @@
 
 
 void REQUIRERectsEqual(const QRectF& r1, const QRectF& r2) {
-    REQUIRE(r1.x() == Approx(r2.x()));
-    REQUIRE(r1.y() == Approx(r2.y()));
-    REQUIRE(r1.width() == Approx(r2.width()));
-    REQUIRE(r1.height() == Approx(r2.height()));
+    REQUIRE(r1.x() == Catch::Approx(r2.x()));
+    REQUIRE(r1.y() == Catch::Approx(r2.y()));
+    REQUIRE(r1.width() == Catch::Approx(r2.width()));
+    REQUIRE(r1.height() == Catch::Approx(r2.height()));
 }
 
 TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
@@ -27,8 +28,8 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         const QRectF rect = draft.data().rect;
 
         REQUIRE(rect.topLeft() == startPos);
-        REQUIRE(rect.width() == Approx(1.0));
-        REQUIRE(rect.height() == Approx(1.0));
+        REQUIRE(rect.width() == Catch::Approx(1.0));
+        REQUIRE(rect.height() == Catch::Approx(1.0));
     }
 
     SECTION("Konstruktor sa negativnim koordinatama radi") {
@@ -36,8 +37,8 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         const QRectF rect = draft.data().rect;
 
         REQUIRE(rect.topLeft() == QPointF(-5, -10));
-        REQUIRE(rect.width() == Approx(1.0));
-        REQUIRE(rect.height() == Approx(1.0));
+        REQUIRE(rect.width() == Catch::Approx(1.0));
+        REQUIRE(rect.height() == Catch::Approx(1.0));
     }
 
     SECTION("update menja dimenzije pravougaonika i normalizuje ga") {
@@ -56,10 +57,10 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         draft.updateRect(newRect);
         const QRectF rect = draft.data().rect;
 
-        REQUIRE(rect.x() == Approx(newRect.x()));
-        REQUIRE(rect.y() == Approx(newRect.y()));
-        REQUIRE(rect.width() == Approx(newRect.width()));
-        REQUIRE(rect.height() == Approx(newRect.height()));
+        REQUIRE(rect.x() == Catch::Approx(newRect.x()));
+        REQUIRE(rect.y() == Catch::Approx(newRect.y()));
+        REQUIRE(rect.width() == Catch::Approx(newRect.width()));
+        REQUIRE(rect.height() == Catch::Approx(newRect.height()));
     }
 
     SECTION("setStyle postavlja boju ivice i debljinu linije") {
@@ -71,7 +72,7 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         const RectangleData& data = draft.data();
 
         REQUIRE(data.strokeColor == color);
-        REQUIRE(data.strokeWidth == Approx(thickness));
+        REQUIRE(data.strokeWidth == Catch::Approx(thickness));
     }
 
     SECTION("toElement kreira DrawableElement sa istim RectangleData") {
@@ -82,12 +83,12 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         DrawableElement element = draft.toElement();
         const auto& data = std::get<RectangleData>(element.data);
 
-        REQUIRE(data.rect.x() == Approx(draft.data().rect.x()));
-        REQUIRE(data.rect.y() == Approx(draft.data().rect.y()));
-        REQUIRE(data.rect.width() == Approx(draft.data().rect.width()));
-        REQUIRE(data.rect.height() == Approx(draft.data().rect.height()));
+        REQUIRE(data.rect.x() == Catch::Approx(draft.data().rect.x()));
+        REQUIRE(data.rect.y() == Catch::Approx(draft.data().rect.y()));
+        REQUIRE(data.rect.width() == Catch::Approx(draft.data().rect.width()));
+        REQUIRE(data.rect.height() == Catch::Approx(draft.data().rect.height()));
         REQUIRE(data.strokeColor == draft.data().strokeColor);
-        REQUIRE(data.strokeWidth == Approx(draft.data().strokeWidth));
+        REQUIRE(data.strokeWidth == Catch::Approx(draft.data().strokeWidth));
 
 
         const RectangleData& original = draft.data();
@@ -101,8 +102,8 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         const QRectF rect = draft.data().rect;
 
         REQUIRE(rect.topLeft() == QPointF(5, 5));
-        REQUIRE(rect.width() == Approx(0.0));
-        REQUIRE(rect.height() == Approx(0.0));
+        REQUIRE(rect.width() == Catch::Approx(0.0));
+        REQUIRE(rect.height() == Catch::Approx(0.0));
     }
 
     SECTION("setStyle sa 0 debljinom radi") {
@@ -110,7 +111,7 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         draft.setStyle(Qt::red, 0.0);
         const RectangleData& data = draft.data();
 
-        REQUIRE(data.strokeWidth == Approx(0.0));
+        REQUIRE(data.strokeWidth == Catch::Approx(0.0));
         REQUIRE(data.strokeColor == Qt::red);
     }
 
@@ -136,7 +137,7 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
 
         REQUIRE(elemData.rect != draft.data().rect);
         REQUIRE(elemData.strokeColor == oldData.strokeColor);
-        REQUIRE(elemData.strokeWidth == Approx(oldData.strokeWidth));
+        REQUIRE(elemData.strokeWidth == Catch::Approx(oldData.strokeWidth));
     }
 
 
@@ -220,14 +221,14 @@ TEST_CASE("RectangleDraft - testovi", "[RectangleDraft]") {
         RectangleDraft draft(QPointF(0, 0));
         draft.setThickness(7.5);
 
-        REQUIRE(draft.data().strokeWidth == Approx(7.5));
+        REQUIRE(draft.data().strokeWidth == Catch::Approx(7.5));
     }
 
     SECTION("setThickness sa nultom vrednošću") {
         RectangleDraft draft(QPointF(0, 0));
         draft.setThickness(0.0);
 
-        REQUIRE(draft.data().strokeWidth == Approx(0.0));
+        REQUIRE(draft.data().strokeWidth == Catch::Approx(0.0));
     }
 
     SECTION("lančane operacije move + resize") {

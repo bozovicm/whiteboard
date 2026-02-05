@@ -1,16 +1,14 @@
-// #define CATCH_CONFIG_MAIN
 #include "RectangleDraft.hpp"
 #include "RectangleItem.hpp"
-#include "catch.hpp"
-
 #include "ImageDraft.hpp"
 #include "DrawableElement.hpp"
 #include <QApplication>
 
-static int argc_dummy = 1;
-static char app_name[] = "tests";
-static char* argv_dummy[] = { app_name, nullptr };
-static QApplication app(argc_dummy, argv_dummy);
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
+
+
 
 TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
 
@@ -18,8 +16,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
     SECTION("Konstruktor sa nepostojecim fajlom ne puca") {
         ImageDraft draft("nepostojeci.png", QPointF(0,0));
         REQUIRE(draft.data().filePath == "nepostojeci.png");
-        REQUIRE(draft.data().rect.width() == Approx(1.0));
-        REQUIRE(draft.data().rect.height() == Approx(1.0));
+        REQUIRE(draft.data().rect.width() == Catch::Approx(1.0));
+        REQUIRE(draft.data().rect.height() == Catch::Approx(1.0));
     }
 
     SECTION("Konstruktor sa pravim fajlom postavlja aspect ratio") {
@@ -28,8 +26,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         pixmap.save("dummy.png");
 
         ImageDraft draft("dummy.png", QPointF(0,0));
-        REQUIRE(draft.data().rect.width() == Approx(1.0));
-        REQUIRE(draft.data().rect.height() == Approx(1.0));
+        REQUIRE(draft.data().rect.width() == Catch::Approx(1.0));
+        REQUIRE(draft.data().rect.height() == Catch::Approx(1.0));
         REQUIRE(draft.data().filePath == "dummy.png");
     }
 
@@ -40,8 +38,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         draft.updateRect(rect);
 
         QRectF r = draft.data().rect;
-        REQUIRE(r.width() == Approx(100));
-        REQUIRE(r.height() == Approx(50));
+        REQUIRE(r.width() == Catch::Approx(100));
+        REQUIRE(r.height() == Catch::Approx(50));
     }
 
     SECTION("update sa obrnutim koordinatama") {
@@ -56,8 +54,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         ImageDraft draft("dummy.png", QPointF(10,10));
         draft.update(QPointF(10,10));
         QRectF r = draft.data().rect;
-        REQUIRE(r.width() == Approx(0.0));
-        REQUIRE(r.height() == Approx(0.0));
+        REQUIRE(r.width() == Catch::Approx(0.0));
+        REQUIRE(r.height() == Catch::Approx(0.0));
     }
 
 
@@ -82,8 +80,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         QRectF ocekivano = pre.translated(QPointF(5, 5));
 
         REQUIRE(draft.data().rect.topLeft() == ocekivano.topLeft());
-        REQUIRE(draft.data().rect.size().width() == Approx(ocekivano.width()));
-        REQUIRE(draft.data().rect.size().height() == Approx(ocekivano.height()));
+        REQUIRE(draft.data().rect.size().width() == Catch::Approx(ocekivano.width()));
+        REQUIRE(draft.data().rect.size().height() == Catch::Approx(ocekivano.height()));
     }
 
     SECTION("move sa nulom ne menja pravougaonik") {
@@ -92,8 +90,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
 
         draft.move(QPointF(0, 0));
         REQUIRE(draft.data().rect.topLeft() == pre.topLeft());
-        REQUIRE(draft.data().rect.size().width() == Approx(pre.width()));
-        REQUIRE(draft.data().rect.size().height() == Approx(pre.height()));
+        REQUIRE(draft.data().rect.size().width() == Catch::Approx(pre.width()));
+        REQUIRE(draft.data().rect.size().height() == Catch::Approx(pre.height()));
     }
 
     SECTION("move sa negativnim delta pomera pravougaonik ispravno") {
@@ -104,8 +102,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         QRectF ocekivano = pre.translated(QPointF(-3, -7));
 
         REQUIRE(draft.data().rect.topLeft() == ocekivano.topLeft());
-        REQUIRE(draft.data().rect.size().width() == Approx(ocekivano.width()));
-        REQUIRE(draft.data().rect.size().height() == Approx(ocekivano.height()));
+        REQUIRE(draft.data().rect.size().width() == Catch::Approx(ocekivano.width()));
+        REQUIRE(draft.data().rect.size().height() == Catch::Approx(ocekivano.height()));
     }
 
     SECTION("resize primenjuje QTransform skalu ispravno") {
@@ -119,8 +117,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         QRectF ocekivano = t.mapRect(pre);
 
         REQUIRE(draft.data().rect.topLeft() == ocekivano.topLeft());
-        REQUIRE(draft.data().rect.size().width() == Approx(ocekivano.width()));
-        REQUIRE(draft.data().rect.size().height() == Approx(ocekivano.height()));
+        REQUIRE(draft.data().rect.size().width() == Catch::Approx(ocekivano.width()));
+        REQUIRE(draft.data().rect.size().height() == Catch::Approx(ocekivano.height()));
     }
 
     SECTION("resize sa identitet transformom ne menja pravougaonik") {
@@ -131,8 +129,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         draft.resize(t, draft.data());
 
         REQUIRE(draft.data().rect.topLeft() == pre.topLeft());
-        REQUIRE(draft.data().rect.size().width() == Approx(pre.width()));
-        REQUIRE(draft.data().rect.size().height() == Approx(pre.height()));
+        REQUIRE(draft.data().rect.size().width() == Catch::Approx(pre.width()));
+        REQUIRE(draft.data().rect.size().height() == Catch::Approx(pre.height()));
     }
 
     SECTION("resize ignoriše varijante koje nisu ImageData") {
@@ -150,8 +148,8 @@ TEST_CASE("ImageDraft - testovi", "[ImageDraft]") {
         draft.resize(t, other);
 
         REQUIRE(draft.data().rect.topLeft() == pre.topLeft());
-        REQUIRE(draft.data().rect.size().width() == Approx(pre.width()));
-        REQUIRE(draft.data().rect.size().height() == Approx(pre.height()));
+        REQUIRE(draft.data().rect.size().width() == Catch::Approx(pre.width()));
+        REQUIRE(draft.data().rect.size().height() == Catch::Approx(pre.height()));
     }
 
 

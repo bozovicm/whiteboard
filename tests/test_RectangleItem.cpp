@@ -1,9 +1,11 @@
-//#define CATCH_CONFIG_MAIN
 #include "RectangleDraft.hpp"
-#include "catch.hpp"
 
 #include "RectangleItem.hpp"
 #include "DrawableData.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
 
 #include <QColor>
 #include <QRectF>
@@ -37,7 +39,7 @@ TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
 
         REQUIRE(rData.rect == data.rect);
         REQUIRE(rData.strokeColor == data.strokeColor);
-        REQUIRE(rData.strokeWidth == Approx(data.strokeWidth));
+        REQUIRE(rData.strokeWidth == Catch::Approx(data.strokeWidth));
         REQUIRE(rData.fillColor == data.fillColor);
     }
 
@@ -51,10 +53,10 @@ TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
         QRectF bRect = item.boundingRect();
 
         qreal margin = data.strokeWidth / 2.0;
-        REQUIRE(bRect.left() == Approx(data.rect.left() - margin));
-        REQUIRE(bRect.top() == Approx(data.rect.top() - margin));
-        REQUIRE(bRect.right() == Approx(data.rect.right() + margin));
-        REQUIRE(bRect.bottom() == Approx(data.rect.bottom() + margin));
+        REQUIRE(bRect.left() == Catch::Approx(data.rect.left() - margin));
+        REQUIRE(bRect.top() == Catch::Approx(data.rect.top() - margin));
+        REQUIRE(bRect.right() == Catch::Approx(data.rect.right() + margin));
+        REQUIRE(bRect.bottom() == Catch::Approx(data.rect.bottom() + margin));
     }
 
     SECTION("boundingRect radi i sa 0 debljinom linije") {
@@ -65,10 +67,10 @@ TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
         RectangleItem item(data);
         QRectF bRect = item.boundingRect();
 
-        REQUIRE(bRect.left() == Approx(0.0));
-        REQUIRE(bRect.top() == Approx(0.0));
-        REQUIRE(bRect.right() == Approx(5.0));
-        REQUIRE(bRect.bottom() == Approx(5.0));
+        REQUIRE(bRect.left() == Catch::Approx(0.0));
+        REQUIRE(bRect.top() == Catch::Approx(0.0));
+        REQUIRE(bRect.right() == Catch::Approx(5.0));
+        REQUIRE(bRect.bottom() == Catch::Approx(5.0));
     }
 
     SECTION("boundingRect radi sa negativnim dimenzijama") {
@@ -102,7 +104,7 @@ TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
 
         REQUIRE(synced.rect == updated.rect);
         REQUIRE(synced.strokeColor == updated.strokeColor);
-        REQUIRE(synced.strokeWidth == Approx(updated.strokeWidth));
+        REQUIRE(synced.strokeWidth == Catch::Approx(updated.strokeWidth));
     }
 
     SECTION("sync sa istim podacima ne menja _data") {
@@ -118,7 +120,7 @@ TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
 
         REQUIRE(synced.rect == data.rect);
         REQUIRE(synced.strokeColor == data.strokeColor);
-        REQUIRE(synced.strokeWidth == Approx(data.strokeWidth));
+        REQUIRE(synced.strokeWidth == Catch::Approx(data.strokeWidth));
     }
 
 
@@ -158,7 +160,7 @@ TEST_CASE("RectangleItem - testovi", "[RectangleItem]") {
 
         REQUIRE(draftData.rect == data.rect);
         REQUIRE(draftData.strokeColor == data.strokeColor);
-        REQUIRE(draftData.strokeWidth == Approx(data.strokeWidth));
+        REQUIRE(draftData.strokeWidth == Catch::Approx(data.strokeWidth));
         REQUIRE(draftData.fillColor == data.fillColor);
 
         delete draftBase;

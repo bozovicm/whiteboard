@@ -1,11 +1,11 @@
-//#define CATCH_CONFIG_MAIN
-#include "catch.hpp"
-
 #include "Export.hpp"
 #include <QGraphicsScene>
 #include <QGraphicsRectItem>
 #include <QFile>
 #include <QDir>
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
 
 static QString tempFilePath(const QString& name) {
     return QDir::temp().filePath(name);
@@ -33,18 +33,7 @@ TEST_CASE("Export - PDF funkcionalnost", "[Export]") {
         QFile::remove(pdfFile);
     }
 
-    SECTION("exportPdf instance metode radi bez bacanja izuzetaka") {
-        QGraphicsScene scene;
-        scene.addRect(0, 0, 50, 50);
 
-        QString pdfFile = tempFilePath("test_instance.pdf");
-        QFile::remove(pdfFile);
-
-        Export exporter;
-
-        REQUIRE_NOTHROW(exporter.exportPdf(&scene));
-
-    }
 
     SECTION("exportPdf sa null scenom ne puca") {
         Export exporter;

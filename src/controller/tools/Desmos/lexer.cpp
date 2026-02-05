@@ -77,7 +77,7 @@ void lexer::numberMatch(const std::string & trenutna_rec,bool & stillPossible,to
     }
     stillPossible = true;
 
-    std::setlocale(LC_ALL, "C");
+    setlocale(LC_ALL, "C");
     std::cout << "\n";
     std::cout<<  std::stof(trenutna_rec) <<std::endl;
     bestMatch = token(TokenType::NUMBER,std::stof(trenutna_rec));

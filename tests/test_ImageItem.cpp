@@ -1,8 +1,11 @@
 #include "ImageDraft.hpp"
-#include "catch.hpp"
 #include "ImageItem.hpp"
 #include <QApplication>
 #include <QPainter>
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
 
 // static int argc_dummy2 = 1;
 // static char app_name2[] = "tests";
@@ -147,4 +150,4 @@ TEST_CASE("ImageItem – testovi", "[ImageItem]") {
 
         REQUIRE_NOTHROW(item.paint(&painter, &option, nullptr));
     }
-}
+    }
