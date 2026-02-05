@@ -28,9 +28,7 @@ private slots:
     void selectImage();
     void selectCircle(); 
     void selectEraser();
-    void selectMove();
     void selectSelect();
-    void selectResize();
     void editElementColor();
     void editElementThickness();
     void selectLine();
@@ -48,8 +46,6 @@ private:
     QToolButton* _imageButton;
     QToolButton* _circleButton;
     QToolButton* _eraserButton;
-    QToolButton* _moveButton;
-    QToolButton* _resizeButton;
     QToolButton* _selectButton;
     QToolButton* _elColorButton;
     QToolButton* _elThicknessButton;
@@ -67,4 +63,8 @@ private:
     qreal thicknessMax = 10.0;
 
     void updateColorButtonStyle();
+    static QToolButton* createButton(
+        QWidget* parent,
+        const QString& iconPath,
+        const QString& tooltip);
 };

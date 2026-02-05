@@ -25,14 +25,28 @@
 #include "Desmos/mini_window_desmos.h"
 #include "src/mainwindow.h"
 
+QToolButton* Toolbar::createButton(
+    QWidget *parent,
+    const QString &iconPath,
+    const QString &tooltip) {
+    auto* btn = new QToolButton(parent);
+    btn->setIcon(QIcon(iconPath));
+    btn->setToolTip(tooltip);
+    btn->setCheckable(true);
+    btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    btn->setFixedSize(36, 36);
+    btn->setIconSize(QSize(24, 24));
+    btn->setCursor(Qt::PointingHandCursor);
+    return btn;
+}
+
 Toolbar::Toolbar(QWidget* parent)
     : QWidget(parent), _strokeButton(nullptr), _rectButton(nullptr),
       _colorButton(nullptr), _thicknessSlider(nullptr), _colorDialog(nullptr),
       _imageButton(nullptr), _circleButton(nullptr), _eraserButton(nullptr),_markerButton(nullptr),
       _colorButtons(), _lineButton(nullptr), _polygonButton(nullptr), _polygonSidesSpinBox(nullptr), _sidesLabel(nullptr),_desmosButton(nullptr)
-{   
-
-    this->setFixedWidth(70);
+{
+    this->setFixedWidth(90);
     this->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
 
     QFile styleFile(":/style.qss");
@@ -41,86 +55,20 @@ Toolbar::Toolbar(QWidget* parent)
         styleFile.close();
     }
 
-    auto layout = new QVBoxLayout(this);
-    layout->setAlignment(Qt::AlignCenter);
-
-    _strokeButton = new QToolButton(this);
-    _strokeButton->setIcon(QIcon(":/icons/stroke.svg"));
-    _strokeButton->setIconSize(QSize(32, 32));
-    _strokeButton->setToolTip("Stroke Tool");
-    _strokeButton->setCheckable(true);
-    
-    _markerButton = new QToolButton(this);
-    _markerButton->setIcon(QIcon(":/icons/marker.svg"));
-    _markerButton->setIconSize(QSize(32, 32));
-    _markerButton->setToolTip("Marker Tool");
-    _markerButton->setCheckable(true);
-
-    _lineButton = new QToolButton(this);
-    _lineButton->setIcon(QIcon(":/icons/line.svg"));
-    _lineButton->setIconSize(QSize(32, 32));
-    _lineButton->setToolTip("Line Tool");
-    _lineButton->setCheckable(true);
-
-    _rectButton = new QToolButton(this);
-    _rectButton->setIcon(QIcon(":/icons/rectangle.svg"));
-    _rectButton->setIconSize(QSize(32, 32));
-    _rectButton->setToolTip("Rectangle Tool");
-    _rectButton->setCheckable(true);
-
-    _imageButton = new QToolButton(this);
-    _imageButton->setIcon(QIcon(":/icons/image.svg"));
-    _imageButton->setIconSize(QSize(32, 32));
-    _imageButton->setToolTip("Insert Image");
-    _imageButton->setCheckable(true);
-
-    _circleButton = new QToolButton(this);
-    _circleButton->setIcon(QIcon(":/icons/circle.svg"));
-    _circleButton->setIconSize(QSize(32, 32));
-    _circleButton->setToolTip("Circle Tool");
-    _circleButton->setCheckable(true);
-
-    _polygonButton = new QToolButton(this);
-    _polygonButton->setIcon(QIcon(":/icons/polygon.svg"));
-    _polygonButton->setIconSize(QSize(32, 32));
-    _polygonButton->setToolTip("Polygon Tool");
-    _polygonButton->setCheckable(true);
-
-    _eraserButton = new QToolButton(this);
-    _eraserButton->setIcon(QIcon(":/icons/eraser.svg"));
-    _eraserButton->setIconSize(QSize(32, 32));
-    _eraserButton->setToolTip("Eraser Tool");
-    _eraserButton->setCheckable(true);
-
-    _selectButton = new QToolButton(this);
-    _selectButton->setIcon(QIcon(":/icons/select.svg"));
-    _selectButton->setIconSize(QSize(32, 32));
-    _selectButton->setToolTip("Select Tool");
-    _selectButton->setCheckable(true);
-
-    _moveButton = new QToolButton(this);
-    _moveButton->setIcon(QIcon(":/icons/move.svg"));
-    _moveButton->setIconSize(QSize(32, 32));
-    _moveButton->setToolTip("Move Tool");
-    _moveButton->setCheckable(true);
-
-    _resizeButton = new QToolButton(this);
-    _resizeButton->setIcon(QIcon(":/icons/resize.svg"));
-    _resizeButton->setIconSize(QSize(32, 32));
-    _resizeButton->setToolTip("Resize Tool");
-    _resizeButton->setCheckable(true);
-
-    _desmosButton = new QToolButton(this);
-    _desmosButton->setIcon(QIcon(":/icons/desmos.svg"));
-    _desmosButton->setIconSize(QSize(32, 32));
-    _desmosButton->setToolTip("Desmos Tool");
-    _desmosButton->setCheckable(true);
-
+    _strokeButton = createButton(this, ":/icons/stroke.svg", "Stroke Tool");
+    _markerButton = createButton(this, ":/icons/marker.svg", "Marker Tool");
+    _lineButton = createButton(this, ":/icons/line.svg", "Line Tool");
+    _rectButton = createButton(this, ":/icons/rectangle.svg", "Rectangle Tool");
+    _imageButton = createButton(this, ":/icons/image.svg", "Rectangle Tool");
+    _circleButton = createButton(this, ":/icons/circle.svg", "Circle Tool");
+    _polygonButton = createButton(this, ":/icons/polygon.svg", "Polygon Tool");
+    _eraserButton = createButton(this, ":/icons/eraser.svg", "Eraser Tool");
+    _selectButton = createButton(this, ":/icons/select.svg", "Select Tool");
+    _desmosButton = createButton(this, ":/icons/desmos.svg", "Graphing Tool");
 
     auto group = new QButtonGroup(this);  //aktivan je samo jedan tool, automatske menja stanje ako kliknes na drugi
     group->setExclusive(true);
     group->addButton(_strokeButton);
-
     group->addButton(_lineButton);
     group->addButton(_markerButton);
     group->addButton(_rectButton);
@@ -129,11 +77,11 @@ Toolbar::Toolbar(QWidget* parent)
     group->addButton(_polygonButton);
     group->addButton(_eraserButton);
     group->addButton(_selectButton);
-    group->addButton(_moveButton);
-    group->addButton(_resizeButton);
     group->addButton(_desmosButton);
 
-
+    auto layout = new QVBoxLayout(this);
+    layout->setAlignment(Qt::AlignCenter);
+    layout->addSpacing(6);
 
     layout->addWidget(_strokeButton, 0, Qt::AlignCenter);
     layout->addWidget(_markerButton, 0, Qt::AlignCenter);
@@ -142,7 +90,9 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(_imageButton, 0, Qt::AlignCenter);
     layout->addWidget(_circleButton, 0, Qt::AlignCenter);
     layout->addWidget(_polygonButton, 0, Qt::AlignCenter);
-    
+    layout->addWidget(_eraserButton, 0, Qt::AlignCenter);
+    layout->addWidget(_selectButton, 0, Qt::AlignCenter);
+    layout->addWidget(_desmosButton, 0, Qt::AlignCenter);
     _sidesLabel = new QLabel("Sides", this);
     _sidesLabel->setAlignment(Qt::AlignCenter);
     _sidesLabel->hide();
@@ -152,14 +102,6 @@ Toolbar::Toolbar(QWidget* parent)
     _polygonSidesSpinBox->setValue(3);
     _polygonSidesSpinBox->hide();
     layout->addWidget(_polygonSidesSpinBox, 0, Qt::AlignCenter);
-
-
-    layout->addWidget(_eraserButton, 0, Qt::AlignCenter);
-    layout->addWidget(_selectButton, 0, Qt::AlignCenter);
-    layout->addWidget(_moveButton, 0, Qt::AlignCenter);
-    layout->addWidget(_resizeButton, 0, Qt::AlignCenter);
-    layout->addWidget(_desmosButton, 0, Qt::AlignCenter);
-    layout->addSpacing(12);
 
     layout->addWidget(new QLabel(tr("Palette"), this), 0, Qt::AlignCenter);
     auto paletteGrid = new QGridLayout();
@@ -194,7 +136,6 @@ Toolbar::Toolbar(QWidget* parent)
     layout->addWidget(_thicknessSlider, 0, Qt::AlignHCenter);
     layout->addStretch();
 
-
     connect(_strokeButton, &QToolButton::clicked, this, &Toolbar::selectStroke);
     connect(_lineButton, &QToolButton::clicked, this, &Toolbar::selectLine);
     connect(_markerButton, &QToolButton::clicked, this, &Toolbar::selectMarker);
@@ -205,10 +146,7 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_circleButton, &QToolButton::clicked, this, &Toolbar::selectCircle);
     connect(_polygonButton, &QToolButton::clicked, this, &Toolbar::selectPolygon);
     connect(_eraserButton, &QToolButton::clicked, this, &Toolbar::selectEraser);
-    connect(_moveButton, &QToolButton::clicked, this, &Toolbar::selectMove);
-    connect(_resizeButton, &QToolButton::clicked, this, &Toolbar::selectResize);
     connect(_selectButton, &QToolButton::clicked, this, &Toolbar::selectSelect);
-
     connect(_desmosButton, &QToolButton::clicked, this, &Toolbar::selectDesmos);
     connect(_polygonSidesSpinBox, &QSpinBox::valueChanged, this, [](int value) {
         ToolManager::instance()->polygonSides(value);
@@ -318,37 +256,23 @@ void Toolbar::selectLine() {
     manager->activeTool(new LineTool());
 }
 
-void Toolbar::selectMove() {
-    _sidesLabel->hide();
-    _polygonSidesSpinBox->hide();
-    auto manager = ToolManager::instance();
-    manager->activeTool(new MoveTool());
-}
-void Toolbar::selectResize() {
-    _sidesLabel->hide();
-    _polygonSidesSpinBox->hide();
-    auto manager = ToolManager::instance();
-    manager->activeTool(new EditTool());
-}
-
 void Toolbar::selectDesmos() {
     if(MainWindow::centralni_desmos==nullptr)
     {
         DesmosWindow* desmos_window_objekat = new DesmosWindow(MainWindow::central,"Desmos");
         desmos_window_objekat->show();
         MainWindow::centralni_desmos = desmos_window_objekat;
-    }else{
+    }
+    else{
         MainWindow::centralni_desmos->show();
     }
 }
-
 
 void Toolbar::editElementColor() {
     _colorDialog->exec();
     QColor color = _colorDialog->currentColor();
     updateColorButtonStyle();
     emit requestColorChange(color);
-
 }
 
 void Toolbar::editElementThickness() {
@@ -365,7 +289,6 @@ void Toolbar::editElementThickness() {
     if (ok) {
         emit requestThicknessChange(thickness);
     }
-
 }
 
 void Toolbar::selectSelect() {
