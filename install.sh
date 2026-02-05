@@ -45,21 +45,24 @@ if [ -d $EXEC_FULL_PATH ]; then
     fi
 
     printf "%s\n" "creating the whiteboard.desktop file..."
-    DESKTOP_FILE=$EXEC_FULL_PATH/whiteboard.desktop
-    touch $DESKTOP_FILE
-    echo "[Desktop Entry]" >> $DESKTOP_FILE
-    echo "Name=whiteboard" >> $DESKTOP_FILE
-    echo "Comment=Run the whiteboard app" >> $DESKTOP_FILE
-    echo "Exec=$BUILD_DIR/whiteboard" >> $DESKTOP_FILE
-    echo "Icon=$PROJECT_DIR/res/whiteboard.png" >> $DESKTOP_FILE
-    echo "Terminal=false" >> $DESKTOP_FILE
-    echo "Type=Application" >> $DESKTOP_FILE
-    echo "Categories=Utility;" >> $DESKTOP_FILE
-    
+    REGISTRY_FILE=$HOME/.local/share/applications/whiteboard.desktop
+    SHORTCUT_FILE=$EXEC_FULL_PATH/whiteboard.desktop
+    touch $REGISTRY_FILE
+
+    echo "[Desktop Entry]" >> $REGISTRY_FILE
+    echo "Name=whiteboard" >> $REGISTRY_FILE
+    echo "Comment=Run the whiteboard app" >> $REGISTRY_FILE
+    echo "Exec=$BUILD_DIR/whiteboard" >> $REGISTRY_FILE
+    echo "Icon=$PROJECT_DIR/res/whiteboard.png" >> $REGISTRY_FILE
+    echo "Terminal=false" >> $REGISTRY_FILE
+    echo "Type=Application" >> $REGISTRY_FILE
+    echo "Categories=Utility;" >> $REGISTRY_FILE
+
     printf "%s\n" "you might need to enter a password to grant execute permissions to the .desktop file"
-    sudo chmod +x $DESKTOP_FILE
+    sudo chmod +x $REGISTRY_FILE
+    cp $REGISTRY_FILE $SHORTCUT_FILE
     printf "%s\n\n" "installation finished."
-    printf "%s\n" "you might need to right click the file > Allow execution if it doesn't work."
+    printf "%s\n" "you might need to right click the file > Allow launching if it doesn't work."
 
 else
     printf "%s\n" "the directory $EXEC_FULL_PATH doesn't exist. reverting changes and exiting..."
