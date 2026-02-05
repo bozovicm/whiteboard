@@ -22,7 +22,9 @@ void Export::exportPdf(QGraphicsScene* scene) {
         parentWidget,
         "Save PDF",
         "",
-        "PDF Files (*.pdf)"
+        "PDF Files (*.pdf)",
+        nullptr,
+        QFileDialog::DontUseNativeDialog
         );
 
     if (filePath.isEmpty())
