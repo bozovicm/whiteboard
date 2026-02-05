@@ -9,18 +9,20 @@
         <file>cursors/move.svg</file>
         <file>cursors/cursor.svg</file>
         <file>cursors/line.svg</file>
-		<file>icons/circle.svg</file>
-		<file>icons/desmos.svg</file>
-		<file>icons/eraser.svg</file>
-		<file>icons/image.svg</file>
-		<file>icons/line.svg</file>
-		<file>icons/marker.svg</file>
-		<file>icons/move.svg</file>
-		<file>icons/polygon.svg</file>
-		<file>icons/rectangle.svg</file>
-		<file>icons/resize.svg</file>
-		<file>icons/stroke.svg</file>
-		<file>icons/select.svg</file>
-		<file>style.qss</file>
+        <file>icons/circle.svg</file>
+        <file>icons/desmos.svg</file>
+        <file>icons/eraser.svg</file>
+        <file>icons/image.svg</file>
+        <file>icons/line.svg</file>
+        <file>icons/marker.svg</file>
+        <file>icons/move.svg</file>
+        <file>icons/polygon.svg</file>
+        <file>icons/rectangle.svg</file>
+        <file>icons/resize.svg</file>
+        <file>icons/stroke.svg</file>
+        <file>icons/select.svg</file>
+        <file>style.qss</file>
+        <file>icons/redo.svg</file>
+        <file>icons/undo.svg</file>
     </qresource>
 </RCC>

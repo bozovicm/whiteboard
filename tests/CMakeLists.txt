@@ -19,6 +19,12 @@ add_executable(whiteboard_tests
     LineToolTests.cpp
     LineDraftTests.cpp
     LineItemTests.cpp
+    test_RectangleDraft.cpp
+    test_RectangleItem.cpp
+    test_ImageDraft.cpp
+    test_ImageItem.cpp
+    test_Export.cpp
+
 )
 
 # Enable Qt features for the test executable as well

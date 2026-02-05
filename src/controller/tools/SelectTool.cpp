@@ -10,11 +10,6 @@ void SelectTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
-        _items.clear();
-        _drafts.clear();
-        _startPositions.clear();
-        _startTransforms.clear();
-        _originalData.clear();
 
         _pressScenePos = event->scenePos();
         _lastScenePos  = event->scenePos();
@@ -196,6 +191,9 @@ void SelectTool::onMouseRelease(
         }
     }
 
+    //for (auto draft : _drafts) {
+    //    delete draft;
+    //}
     _drafts.clear();
     _items.clear();
     _startPositions.clear();

@@ -13,8 +13,8 @@ Toolbar QLabel {
 Toolbar QToolButton {
     background-color: transparent;
     border: none;
-    border-radius: 5px;
-    padding: 5px;
+    border-radius: 6px;
+    padding: 0px;
 }
 
 Toolbar QToolButton:hover {
@@ -27,15 +27,15 @@ Toolbar QToolButton:checked {
 }
 
 Toolbar QSpinBox {
-    background-color: #1e1e1e;
-    color: white;
+    background-color: #ffffff;
+    color: black;
     border: 1px solid #282828;
-    border-radius: 4px;
+    border-radius: 2px;
     padding: 2px;
 }
 
 Toolbar QSlider::groove:vertical {
-    background: #282828;
+    background: #555555;
     width: 4px;
     border-radius: 2px;
     height: 90px;
@@ -43,10 +43,10 @@ Toolbar QSlider::groove:vertical {
 
 Toolbar QSlider::handle:vertical {
     background: #3d5afe;
-    height: 16px;
-    width: 16px;
-    margin: 0 -6px;
-    border-radius: 8px;
+    height: 8px;
+    width: 8px;
+    margin: 0 -3px;
+    border-radius: 4px;
     border: 1px solid #ffffff;
 }
 

@@ -11,13 +11,13 @@ public:
     explicit Export(QObject* parent = nullptr);
 
     void exportPdf(QGraphicsScene* scene);
-    void exportSvg(QGraphicsScene* scene);
+   // void exportSvg(QGraphicsScene* scene);
 
     // Export scene to PDF
     static void exportToPdf(QGraphicsScene* scene, const QString& filePath);
 
     // Export scene to SVG
-    static void exportToSvg(QGraphicsScene* scene, const QString& filePath);
+  //  static void exportToSvg(QGraphicsScene* scene, const QString& filePath);
 
 
 };
