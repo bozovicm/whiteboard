@@ -19,8 +19,6 @@
 QWidget* MainWindow::central = nullptr;
 DesmosWindow * MainWindow::centralni_desmos = nullptr;
 
-
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -43,11 +41,11 @@ MainWindow::MainWindow(QWidget *parent)
     QToolBar* topBar = new QToolBar(this);
     topBar->setMovable(false);
     topBar->setFloatable(false);
-    addToolBar(Qt::TopToolBarArea, topBar);
+
 
     QWidget* spacer = new QWidget(this);
     spacer->setFixedWidth(100);
-    topBar->addWidget(spacer);
+    // topBar->addWidget(spacer);
 
     _toolbar = new Toolbar(this);
     _toolbarBar = new QToolBar(tr("Tools"), this);
@@ -59,7 +57,9 @@ MainWindow::MainWindow(QWidget *parent)
     _toolbarBar->addWidget(_toolbar);
 
     addToolBar(Qt::LeftToolBarArea, _toolbarBar);
-    
+    topBar->raise();
+    addToolBar(Qt::TopToolBarArea, topBar);
+
     createToolbarToggleButton(topBar);
     topBar->addSeparator();
     createPageControlButtons(topBar);
@@ -86,15 +86,22 @@ MainWindow::~MainWindow()
 }
 
 void MainWindow::createToolbarToggleButton(QToolBar* tBar) {
-    QPushButton* toggleBtn = new QPushButton(tr("Show Tools"), this);
-    toggleBtn->setMaximumWidth(100);
-    
-    connect(toggleBtn, &QPushButton::clicked, [this, toggleBtn]() {
+    QAction* toggleAction = tBar->addAction(tr("Hide Tools"));
+
+    connect(toggleAction, &QAction::triggered, this, [this, toggleAction]() {
         bool visible = !_toolbarBar->isVisible();
         _toolbarBar->setVisible(visible);
-        toggleBtn->setText(visible ? tr("Hide Tools") : tr("Show Tools"));
+        toggleAction->setText(visible ? tr("Hide Tools") : tr("Show Tools"));
     });
 
+    // QPushButton* toggleBtn = new QPushButton(tr("Hide Tools"), this);
+    // toggleBtn->setMaximumWidth(100);
+    
+    // connect(toggleBtn, &QPushButton::clicked, [this, toggleBtn]() {
+    //     bool visible = !_toolbarBar->isVisible();
+    //     _toolbarBar->setVisible(visible);
+    //     toggleBtn->setText(visible ? tr("Hide Tools") : tr("Show Tools"));
+    // });
 }
 
 void MainWindow::createPageControlButtons(QToolBar* tBar) {
@@ -142,13 +149,17 @@ void MainWindow::createPageControlButtons(QToolBar* tBar) {
 }
 
 void MainWindow::createUndoRedoButtons(QToolBar* tBar) {
-    QPushButton* undo = new QPushButton(tr("Undo"), this);
+    QPushButton* undo = new QPushButton(this);
+    undo->setIcon(QIcon(":/icons/undo.svg"));
     undo->setFlat(true);
+    undo->setToolTip("Undo");
     connect(undo, &QPushButton::clicked, _view, &View::receiveUndoRequest);
     tBar->addWidget(undo);
 
-    QPushButton* redo = new QPushButton(tr("Redo"), this);
+    QPushButton* redo = new QPushButton(this);
     redo->setFlat(true);
+    redo->setToolTip("Redo");
+    redo->setIcon(QIcon(":/icons/redo.svg"));
     connect(redo, &QPushButton::clicked, _view, &View::receiveRedoRequest);
     tBar->addWidget(redo);
 }
