@@ -58,7 +58,8 @@ if [ -d $EXEC_FULL_PATH ]; then
     
     printf "%s\n" "you might need to enter a password to grant execute permissions to the .desktop file"
     sudo chmod +x $DESKTOP_FILE
-    printf "%s\n" "installation finished."
+    printf "%s\n\n" "installation finished."
+    printf "%s\n" "you might need to right click the file > Allow execution if it doesn't work."
 
 else
     printf "%s\n" "the directory $EXEC_FULL_PATH doesn't exist. reverting changes and exiting..."
