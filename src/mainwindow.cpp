@@ -10,6 +10,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QComboBox>
+#include <QTimer>
 #include "UiManager.hpp"
 #include "PageSize.hpp"
 #include "PageTheme.hpp"
@@ -24,7 +25,11 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+#ifdef Q_OS_WIN
+    QTimer::singleShot(0, this, QWidget::showMaximized());
+#else
     showMaximized();
+#endif
     setWindowIcon(QIcon(":/whiteboard.png"));
     setWindowTitle("whiteboard");
     MainWindow::central = new QWidget(this);
