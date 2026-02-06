@@ -8,23 +8,48 @@ echo "project dir: $PROJECT_DIR"
 echo "build dir: $BUILD_DIR"
 
 find_qt_prefix() {
+    # 1. Explicit env override
     if [[ -n "$Qt6_DIR" ]]; then
-        dirname "$(dirname "$Qt6_DIR")"
-        return
+        echo $(dirname "$(dirname "$Qt6_DIR")")
+        return 0
     fi
 
+    if [[ -n "$CMAKE_PREFIX_PATH" ]]; then
+        echo "$CMAKE_PREFIX_PATH"
+        return 0
+    fi
+
+    # 2. Tooling-based detection
     if command -v qmake >/dev/null; then
-        qmake -query QT_INSTALL_PREFIX
-        return
+        echo $(qmake -query QT_INSTALL_PREFIX)
+        return 0
     fi
 
     if command -v qtpaths >/dev/null; then
-        qtpaths --install-prefix
-        return
+        echo $(qtpaths --install-prefix)
+        return 0
     fi
+
+    # 3. Default Qt Online Installer locations
+    local qt_roots=(
+        "$HOME/Qt"
+        "/opt/Qt"
+        "/usr/local/Qt"
+    )
+
+    for root in "${qt_roots[@]}"; do
+        if [[ -d "$root" ]]; then
+            found_dir="$(basename $(find $root -mindepth 1 -maxdepth 1 -type d -regex '.*/6\..+\..*' | head -n1))"
+            if [[ $? -eq 0 ]]; then
+                echo $root/$found_dir/gcc_64
+                return 0
+            fi
+        fi
+    done
 
     return 1
 }
+
 
 QT_PREFIX=$(find_qt_prefix) || {
     echo "qt 6 not found. install Qt and make sure qmake/qtpaths is in PATH."
@@ -33,11 +58,22 @@ QT_PREFIX=$(find_qt_prefix) || {
 
 echo "using qt prefix: $QT_PREFIX"
 
-cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_PREFIX_PATH="$QT_PREFIX"
+export CMAKE_PREFIX_PATH=$QT_PREFIX
+
+cmake -S "$PROJECT_DIR" -B "$BUILD_DIR"
+
+if [ $? -ne 0 ]; then
+    echo "build configuration failed"
+    rm -rf $BUILD_DIR
+    exit 1
+fi
 
 cmake --build "$BUILD_DIR"
+if [ $? -ne 0 ]; then
+    echo "build failed"
+    rm -rf $BUILD_DIR
+    exit 1
+fi
 
 OS="$(uname)"
 
@@ -49,15 +85,14 @@ if [[ "$OS" == "Linux" ]]; then
     cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Whiteboard
+Name=whiteboard
 Exec=$BUILD_DIR/whiteboard
-Icon=$PROJECT_DIR/icon.png
+Icon=$PROJECT_DIR/res/whiteboard.png
 Terminal=false
 Categories=Utility;
 EOF
 
     chmod +x "$DESKTOP_FILE"
-    ln -sf "$DESKTOP_FILE" "$HOME/Desktop/whiteboard.desktop"
 
     echo "desktop shortcut created"
 
