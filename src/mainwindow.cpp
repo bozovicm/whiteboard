@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 #ifdef Q_OS_WIN
-    QTimer::singleShot(0, this, QWidget::showMaximized());
+    QTimer::singleShot(0, this, QWidget::showMaximized);
 #else
     showMaximized();
 #endif
