@@ -17,8 +17,8 @@ Ovaj spoj alata predavačima olakšava držanje časova, vizuelno objašnjavanje
  - <a href="https://gitlab.com/ficok">Filip Antanasković 362/2022</a>
  
 ## Instrukcije za instalaciju bez Qt Creator-a
-### Unix
-Zahteva Qt 6.6.3, `cmake` i `git`.
+### Linux
+Zahteva Qt 6, `cmake` i `git`.
 Dovoljno je pokrenuti `install.sh` skriptu i pratiti instrukcije:
 ```bash 
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
@@ -27,7 +27,7 @@ cd whiteboard
 ```
 
 ### Windows
-Zahteva Qt 6.10.2, `mingw64`  i `git`.
+Zahteva Qt 6, `mingw64`  i `git`.
 Dovoljno je pokrenuti `install.ps1` skriptu i pratiti instrukcije:
 ```powershell
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
