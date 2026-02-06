@@ -59,8 +59,10 @@ private:
 
 
     qreal saveStrokeThickness;
-    qreal thicknessMin = 0.1;
-    qreal thicknessMax = 1.0;
+    // qreal thicknessMin = 0.1;
+    // qreal thicknessMax = 1.0;
+    qreal thicknessMin = 1.;
+    qreal thicknessMax = 10.;
 
     void updateColorButtonStyle();
     static QToolButton* createButton(
