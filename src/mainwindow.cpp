@@ -123,24 +123,27 @@ void MainWindow::createPageControlButtons(QToolBar* tBar) {
     QIcon expIcon  = style->standardIcon(QStyle::SP_DialogSaveButton);
 
     QPushButton* prevPage = new QPushButton(prevIcon, "", this);
+    prevPage->setToolTip("Previous page");
     connect(prevPage, &QPushButton::clicked, [this, prevPage]() {
        _view->previousPage();
     });
 
     QPushButton* nextPage = new QPushButton(nextIcon, "", this);
+    nextPage->setToolTip("Next page");
     connect(nextPage, &QPushButton::clicked, [this, nextPage]() {
         _view->nextPage();
     });
 
     QPushButton* removePage = new QPushButton(delIcon, "", this);
+    removePage->setToolTip("Remove current page");
     connect(removePage, &QPushButton::clicked, _view, &View::receiveRemovePageRequest);
 
     QPushButton* addPage = new QPushButton(addIcon, "", this);
+    addPage->setToolTip("Add page");
     connect(addPage, &QPushButton::clicked, _view, &View::receiveAddPageRequest);
 
     QPushButton* exportPage = new QPushButton(expIcon, "", this);
     exportPage->setToolTip(tr("Export Current Page to PDF"));
-
     connect(exportPage, &QPushButton::clicked, [this]() {
         if (_export && _view && _view->currentPageScene()) {
             _export->exportPdf(_view->currentPageScene());
