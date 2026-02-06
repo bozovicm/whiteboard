@@ -24,6 +24,11 @@ add_executable(whiteboard_tests
     test_ImageDraft.cpp
     test_ImageItem.cpp
     test_Export.cpp
+    StrokeItemTests.cpp
+    PolygonItemTests.cpp
+    StrokeDraftTests.cpp
+    PolygonDraftTests.cpp
+    CircleDraftTests.cpp
 
 )
 
