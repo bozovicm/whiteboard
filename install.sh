@@ -1,70 +1,96 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 
-PROJECT_DIR=$(pwd)
-BUILD_DIR=$PROJECT_DIR/build/release
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+BUILD_DIR="$PROJECT_DIR/build/release"
 
-cd $HOME
+echo "project dir: $PROJECT_DIR"
+echo "build dir: $BUILD_DIR"
 
-if [ ! -d $BUILD_DIR ]; then
-    mkdir -p $BUILD_DIR
-fi
+find_qt_prefix() {
+    if [[ -n "$Qt6_DIR" ]]; then
+        dirname "$(dirname "$Qt6_DIR")"
+        return
+    fi
 
-echo $PROJECT_DIR
-echo $BUILD_DIR
+    if command -v qmake >/dev/null; then
+        qmake -query QT_INSTALL_PREFIX
+        return
+    fi
 
-printf "%s" "enter the executable's location relative to home directory: "
-read FILE_DIR
-printf "\n"
-EXEC_FULL_PATH=$HOME/$FILE_DIR
+    if command -v qtpaths >/dev/null; then
+        qtpaths --install-prefix
+        return
+    fi
 
-printf "%s\n" "this will be the location of the file: $EXEC_FULL_PATH/whiteboard.desktop"
-printf "%s" "is this okay? [y/n] - "
-read ans
-printf "\n"
-if [[ $ans != "y" ]]; then
+    return 1
+}
+
+QT_PREFIX=$(find_qt_prefix) || {
+    echo "qt 6 not found. install Qt and make sure qmake/qtpaths is in PATH."
     exit 1
-fi
+}
 
-if [ -d $EXEC_FULL_PATH ]; then
-    printf "%s\n" "configuring the build..."
-    export CMAKE_PREFIX_PATH=/home/ficko/Qt/6.6.3/gcc_64/lib/cmake
-    cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" 
-    if [[ $? -ne 0 ]]; then
-        printf "%s\n" "configuration failed. reverting changes and exiting..."
-        rm -rf "$BUILD_DIR"
-        exit 1
-    fi
+echo "using qt prefix: $QT_PREFIX"
 
-    printf "%s\n" "starting build..."
-    cmake --build $BUILD_DIR --target all
+cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="$QT_PREFIX"
 
-    if [ $? -ne 0 ]; then
-        printf "%s\n" "there was an error while building. reverting changes and exiting..."
-        rm -rf $BUILD_DIR
-        exit 1
-    fi
+cmake --build "$BUILD_DIR"
 
-    printf "%s\n" "creating the whiteboard.desktop file..."
-    REGISTRY_FILE=$HOME/.local/share/applications/whiteboard.desktop
-    SHORTCUT_FILE=$EXEC_FULL_PATH/whiteboard.desktop
-    touch $REGISTRY_FILE
+OS="$(uname)"
 
-    echo "[Desktop Entry]" >> $REGISTRY_FILE
-    echo "Name=whiteboard" >> $REGISTRY_FILE
-    echo "Comment=Run the whiteboard app" >> $REGISTRY_FILE
-    echo "Exec=$BUILD_DIR/whiteboard" >> $REGISTRY_FILE
-    echo "Icon=$PROJECT_DIR/res/whiteboard.png" >> $REGISTRY_FILE
-    echo "Terminal=false" >> $REGISTRY_FILE
-    echo "Type=Application" >> $REGISTRY_FILE
-    echo "Categories=Utility;" >> $REGISTRY_FILE
+if [[ "$OS" == "Linux" ]]; then
+    DESKTOP_FILE="$HOME/.local/share/applications/whiteboard.desktop"
 
-    printf "%s\n" "you might need to enter a password to grant execute permissions to the .desktop file"
-    sudo chmod +x $REGISTRY_FILE
-    cp $REGISTRY_FILE $SHORTCUT_FILE
-    printf "%s\n\n" "installation finished."
-    printf "%s\n" "you might need to right click the file > Allow launching if it doesn't work."
+    mkdir -p "$(dirname "$DESKTOP_FILE")"
+
+    cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Whiteboard
+Exec=$BUILD_DIR/whiteboard
+Icon=$PROJECT_DIR/icon.png
+Terminal=false
+Categories=Utility;
+EOF
+
+    chmod +x "$DESKTOP_FILE"
+    ln -sf "$DESKTOP_FILE" "$HOME/Desktop/whiteboard.desktop"
+
+    echo "desktop shortcut created"
+
+elif [[ "$OS" == "Darwin" ]]; then
+    APP="$HOME/Applications/Whiteboard.app"
+
+    mkdir -p "$APP/Contents/MacOS"
+    mkdir -p "$APP/Contents/Resources"
+
+    cp "$BUILD_DIR/whiteboard" "$APP/Contents/MacOS/Whiteboard"
+    chmod +x "$APP/Contents/MacOS/Whiteboard"
+
+    cat > "$APP/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+ "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key>
+    <string>Whiteboard</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.yourname.whiteboard</string>
+    <key>CFBundleName</key>
+    <string>Whiteboard</string>
+</dict>
+</plist>
+EOF
+
+    ln -sf "$APP" "$HOME/Desktop/Whiteboard.app"
+    echo "desktop shortcut created"
 
 else
-    printf "%s\n" "the directory $EXEC_FULL_PATH doesn't exist. reverting changes and exiting..."
-    rm -rf $BUILD_DIR
+    echo "Unsupported OS: $OS"
 fi
+
+echo "installation finished"
