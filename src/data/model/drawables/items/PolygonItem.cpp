@@ -23,7 +23,7 @@ void PolygonItem::sync(const DrawableData& data) {
         _data = *polygonData;
         update();
     } else {
-        Q_ASSERT(false);
+        qWarning() << "PolygonItem sync called with wrong datatype";
     }
 }
 
