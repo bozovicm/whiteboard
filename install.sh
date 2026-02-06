@@ -18,7 +18,7 @@ find_qt_prefix() {
 
     for root in "${qt_roots[@]}"; do
         if [[ -d "$root" ]]; then
-            found_dir="$(basename $(find $root -mindepth 1 -maxdepth 1 -type d -regex '.*/6\..+\..*' | head -n1))"
+            found_dir="$(basename "$(find $root -mindepth 1 -maxdepth 1 -type d -regex '.*/6\..*\..*' | head -n1)")"
             if [[ $? -eq 0 ]]; then
                 if [[ $OS == "Darwin" ]]; then
                     echo $root/$found_dir/macos/bin
