@@ -42,7 +42,8 @@ void StrokeItem::sync(const DrawableData& data){
 
     }
     else {
-        Q_ASSERT(false);
+        qWarning("sync wo stroke data");
+        return;
     }
 }
 
