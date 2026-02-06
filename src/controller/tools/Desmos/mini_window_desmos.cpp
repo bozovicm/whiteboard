@@ -84,6 +84,7 @@ DesmosWindow::DesmosWindow(QWidget* parent, QString tekst_prozora )
         desmos_function_box* box = this->Vektor_function_boxeva.takeLast();
         functionLayout->removeWidget(box);
         box->deleteLater();
+        redrawFunctions();
     }
     });
 
