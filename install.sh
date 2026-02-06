@@ -7,6 +7,8 @@ BUILD_DIR="$PROJECT_DIR/build/release"
 echo "project dir: $PROJECT_DIR"
 echo "build dir: $BUILD_DIR"
 
+OS="$(uname)"
+
 find_qt_prefix() {
     local qt_roots=(
         "$HOME/Qt"
@@ -18,7 +20,11 @@ find_qt_prefix() {
         if [[ -d "$root" ]]; then
             found_dir="$(basename $(find $root -mindepth 1 -maxdepth 1 -type d -regex '.*/6\..+\..*' | head -n1))"
             if [[ $? -eq 0 ]]; then
-                echo $root/$found_dir/gcc_64
+                if [[ $OS == "Darwin" ]]; then
+                    echo $root/$found_dir/macos/bin
+                else
+                    echo $root/$found_dir/gcc_64
+                fi
                 return 0
             fi
         fi
@@ -71,8 +77,6 @@ if [ $? -ne 0 ]; then
     rm -rf $BUILD_DIR
     exit 1
 fi
-
-OS="$(uname)"
 
 if [[ "$OS" == "Linux" ]]; then
     DESKTOP_FILE="$HOME/.local/share/applications/whiteboard.desktop"
