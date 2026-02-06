@@ -15,6 +15,7 @@ private:
     QPointF _pressPos;
     QPointF _originalItemPos;
     bool _selecting = false;
+    PageScene* _scene = nullptr;
 
 
     enum class Mode {
@@ -55,9 +56,11 @@ private:
     ResizeHandle hitTestHandle(const QRectF& bounds, const QPointF& scenePos) const;
     QRectF selectionBounds(PageScene* scene) const;
 
+
 public:
     void onMousePress(QGraphicsSceneMouseEvent* event, PageScene* scene) override;
     void onMouseMove(QGraphicsSceneMouseEvent* event, PageScene* scene) override;
     void onMouseRelease(QGraphicsSceneMouseEvent* event, PageScene* scene) override;
+    ~SelectTool();
 
 };

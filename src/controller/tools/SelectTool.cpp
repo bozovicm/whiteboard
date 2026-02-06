@@ -6,11 +6,20 @@
 #include "EditItemOperation.hpp"
 
 
+SelectTool::~SelectTool(){
+    if(_scene){
+        _scene->clearSelection();
+    }
+
+}
+
+
 void SelectTool::onMousePress(
     QGraphicsSceneMouseEvent* event,
     PageScene* scene)
 {
 
+        _scene = scene;
         _pressScenePos = event->scenePos();
         _lastScenePos  = event->scenePos();
 
@@ -139,6 +148,11 @@ void SelectTool::onMouseRelease(
 
     for (auto* item : _items) {
         if (_mode == Mode::Resizing) {
+
+            QPointF delta = event->scenePos() - _lastScenePos;
+            if (delta == QPointF(0,0))
+                break;
+
             QPointF pivot = _origBounds.center();
             QPointF mouse = event->scenePos();
             QTransform t = resizeTransform(_origBounds, _currentBounds, pivot, mouse);
@@ -162,7 +176,8 @@ void SelectTool::onMouseRelease(
                 );
         } else if (_mode == Mode::Moving) {
             QPointF delta = event->scenePos() - _lastScenePos;
-
+            if (delta == QPointF(0,0))
+                break;
 
             DrawableDraft* draft = _drafts[item->elementId()];
             draft->move(delta);
