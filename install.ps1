@@ -4,7 +4,7 @@ $ProjectDir = Resolve-Path .
 $BuildDir   = Join-Path $ProjectDir "build\release"
 
 Write-Host "project dir: $ProjectDir"
-Write-Host "build dir:   $BuildDir"
+Write-Host "build dir: $BuildDir"
 
 function Find-QtPrefix {
     if ($env:Qt6_DIR) {
@@ -32,7 +32,7 @@ if (-not $QtPrefix) {
     exit 1
 }
 
-Write-Host "using qt prefix: $QtPrefix"
+Write-Host "using Qt prefix: $QtPrefix"
 
 cmake -S $ProjectDir -B $BuildDir `
     -G Ninja `
@@ -40,7 +40,7 @@ cmake -S $ProjectDir -B $BuildDir `
     -DCMAKE_PREFIX_PATH="$QtPrefix"
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "cmake configuration failed"
+    Write-Error "build configuration failed"
     exit 1
 }
 
@@ -50,6 +50,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# --- Runtime Qt deployment (CRITICAL) ---
 $Exe = Join-Path $BuildDir "whiteboard.exe"
 
 $windeployqt = Join-Path $QtPrefix "bin\windeployqt.exe"
@@ -64,4 +65,4 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host "installation finished"
+Write-Host "installation successful"
