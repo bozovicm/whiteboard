@@ -94,8 +94,7 @@ Categories=Utility;
 EOF
 
     chmod +x "$DESKTOP_FILE"
-
-    echo "desktop shortcut created"
+    echo "shortcut added to start menu"
 
 elif [[ "$OS" == "Darwin" ]]; then
     APP="$HOME/Applications/Whiteboard.app"
