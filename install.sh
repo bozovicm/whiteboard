@@ -8,29 +8,6 @@ echo "project dir: $PROJECT_DIR"
 echo "build dir: $BUILD_DIR"
 
 find_qt_prefix() {
-    # 1. Explicit env override
-    if [[ -n "$Qt6_DIR" ]]; then
-        echo $(dirname "$(dirname "$Qt6_DIR")")
-        return 0
-    fi
-
-    if [[ -n "$CMAKE_PREFIX_PATH" ]]; then
-        echo "$CMAKE_PREFIX_PATH"
-        return 0
-    fi
-
-    # 2. Tooling-based detection
-    if command -v qmake >/dev/null; then
-        echo $(qmake -query QT_INSTALL_PREFIX)
-        return 0
-    fi
-
-    if command -v qtpaths >/dev/null; then
-        echo $(qtpaths --install-prefix)
-        return 0
-    fi
-
-    # 3. Default Qt Online Installer locations
     local qt_roots=(
         "$HOME/Qt"
         "/opt/Qt"
@@ -46,6 +23,26 @@ find_qt_prefix() {
             fi
         fi
     done
+    
+    if [[ -n "$Qt6_DIR" ]]; then
+        echo $(dirname "$(dirname "$Qt6_DIR")")
+        return 0
+    fi
+
+    if [[ -n "$CMAKE_PREFIX_PATH" ]]; then
+        echo "$CMAKE_PREFIX_PATH"
+        return 0
+    fi
+
+    if command -v qmake >/dev/null; then
+        echo $(qmake -query QT_INSTALL_PREFIX)
+        return 0
+    fi
+
+    if command -v qtpaths >/dev/null; then
+        echo $(qtpaths --install-prefix)
+        return 0
+    fi
 
     return 1
 }
