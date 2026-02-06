@@ -17,11 +17,15 @@ function Find-QtPrefix {
     }
 
     if (Test-Path "C:\Qt") {
-        $config = Get-ChildItem "C:\Qt" -Recurse -Filter Qt6Config.cmake -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($config) {
-            return Split-Path (Split-Path $config.FullName -Parent) -Parent
+    $qt6Folder = Get-ChildItem "C:\Qt" -Directory | Where-Object { $_.Name -match '^6\.\d+\.\d+$' } | Select-Object -First 1
+    if ($qt6Folder) {
+        # Construct the mingw_64 path
+        $mingwPath = Join-Path $qt6Folder.FullName "mingw_64"
+        if (Test-Path $mingwPath) {
+            return $mingwPath
         }
     }
+}
 
     return $null
 }
@@ -33,20 +37,20 @@ if (-not $QtPrefix) {
 }
 
 Write-Host "using Qt prefix: $QtPrefix"
-
-cmake -S $ProjectDir -B $BuildDir `
-    -G Ninja `
-    -DCMAKE_BUILD_TYPE=Release `
-    -DCMAKE_PREFIX_PATH="$QtPrefix"
+$env:CMAKE_PREFIX_PATH = $QtPrefix
+$env:Path += "$QtPrefix\bin"
+cmake -S $ProjectDir -B $BuildDir -G "Ninja" -DCMAKE_BUILD_TYPE=Release
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "build configuration failed"
+    Remove-Item -Recurse -Force $BUILD_DIR
     exit 1
 }
 
-cmake --build $BuildDir
+cmake --build $BuildDir --verbose
 if ($LASTEXITCODE -ne 0) {
     Write-Error "build failed"
+    Remove-Item -Recurse -Force $BUILD_DIR
     exit 1
 }
 
@@ -64,5 +68,28 @@ if ($LASTEXITCODE -ne 0) {
     Write-Error "windeployqt failed"
     exit 1
 }
+
+Write-Host "creating start menu shortcut"
+$START_MENU = Join-Path ([Environment]::GetFolderPath("StartMenu")) "Programs"
+$START_MENU_SHORTCUT = Join-Path $START_MENU "whiteboard.lnk"
+
+$WshShell = New-Object -ComObject WScript.Shell
+
+$ICON_PATH = "$ProjectDir\res\whiteboard.ico"
+
+$Shortcut = $WshShell.CreateShortcut($START_MENU_SHORTCUT)
+$Shortcut.TargetPath = $Exe
+$Shortcut.WorkingDirectory = Split-Path $Exe
+$Shortcut.IconLocation = $ICON_PATH
+$Shortcut.Save()
+
+$DesktopPath = [Environment]::GetFolderPath("Desktop")
+$SHORTCUT_PATH = Join-Path $DesktopPath "whiteboard.lnk"
+Write-Host "creating desktop shortcut"
+$Shortcut = $WshShell.CreateShortcut($SHORTCUT_PATH)
+$Shortcut.TargetPath = $Exe
+$Shortcut.WorkingDirectory = Split-Path $Exe
+$Shortcut.IconLocation = $ICON_PATH
+$Shortcut.Save()
 
 Write-Host "installation successful"
