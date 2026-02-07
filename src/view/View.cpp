@@ -271,6 +271,24 @@ void View::drawBackground(QPainter *painter, const QRectF &rect) {
     painter->fillRect(currentPageScene()->pageRect(), currentPageScene()->theme().pageColor);
 }
 
+
+void View::drawForeground(QPainter* painter, const QRectF&)
+{
+    if (!currentPageScene()) return;
+
+    //QRectF sel = currentPageScene()->selectionBounds();
+    QPen penSelect;
+    PageScene* scene = currentPageScene();
+    for (QGraphicsItem* it : scene->selectedItems()) {
+        if (auto* d = dynamic_cast<DrawableItem*>(it)) {
+            painter->drawRect(d->boundingRect());
+        }
+    }
+
+
+}
+
+
 const QVector<PageScene *>& View::pages() {
     return _pageScenes;
 }

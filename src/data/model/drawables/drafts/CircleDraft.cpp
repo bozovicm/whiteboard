@@ -3,6 +3,7 @@
 CircleDraft::CircleDraft(const QPointF& centerPos) {
     _data.center = centerPos;
     _data.radius = 1.0;
+    _data.strokeWidth = 0.0;
 }
 
 CircleDraft::CircleDraft(QUuid elementId, const CircleData& data)
@@ -33,7 +34,7 @@ void CircleDraft::resize(QTransform t, DrawableData data) {
         _data.center = t.map(tempData.center);
         QPointF radiusPoint = tempData.center + QPointF(tempData.radius, 0);
         radiusPoint = t.map(radiusPoint);
-        _data.radius = (radiusPoint - _data.center).manhattanLength();
+        _data.radius = QLineF(_data.center, radiusPoint).length();
     }
 }
 

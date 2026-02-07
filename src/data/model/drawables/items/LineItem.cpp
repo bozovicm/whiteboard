@@ -40,16 +40,6 @@ void LineItem::paint(
     QWidget *widget) {
 
 
-    if (option->state & QStyle::State_Selected) {
-        QPen penSelect;
-
-        penSelect.setStyle(Qt::DashLine);
-        penSelect.setColor(Qt::blue);
-        penSelect.setWidthF(2);
-        //painter->setPen(penSelect);
-        painter->drawRect(boundingRect());
-    }
-
     QPen pen(_data.color, _data.thickness);
     painter->setPen(pen);
     painter->drawPath(_path);

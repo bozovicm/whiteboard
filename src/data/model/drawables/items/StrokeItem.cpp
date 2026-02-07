@@ -42,7 +42,8 @@ void StrokeItem::sync(const DrawableData& data){
 
     }
     else {
-        Q_ASSERT(false);
+        qWarning("sync wo stroke data");
+        return;
     }
 }
 
@@ -96,16 +97,6 @@ void StrokeItem::paint(
     Q_UNUSED(option)
     Q_UNUSED(widget)
 
-
-    if (option->state & QStyle::State_Selected) {
-        QPen penSelect;
-
-        penSelect.setStyle(Qt::DashLine);
-        penSelect.setColor(Qt::blue);
-        penSelect.setWidthF(2);
-        //painter->setPen(penSelect);
-        painter->drawRect(boundingRect());
-    }
 
     QPen pen(_data.color, _data.thickness);
     pen.setCapStyle(Qt::RoundCap);

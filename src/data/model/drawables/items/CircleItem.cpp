@@ -39,13 +39,6 @@ void CircleItem::paint(
     const QStyleOptionGraphicsItem* option,
     QWidget*) {
 
-    if (option->state & QStyle::State_Selected) {
-        QPen penSelect;
-        penSelect.setStyle(Qt::DashLine);
-        penSelect.setColor(Qt::blue);
-        penSelect.setWidthF(2);
-        painter->drawRect(boundingRect());
-    }
 
     painter->setRenderHint(QPainter::Antialiasing, true);
     

@@ -144,6 +144,7 @@ Toolbar::Toolbar(QWidget* parent)
     connect(_rectButton, &QToolButton::clicked, this, &Toolbar::selectRectangle);
     connect(_colorButton, &QToolButton::clicked, this, &Toolbar::chooseColor);
     connect(_thicknessSlider, &QSlider::valueChanged, this, &Toolbar::updateThickness);
+    connect(_thicknessSlider, &QSlider::sliderReleased, this, &Toolbar::editElementThickness);
     connect(_imageButton, &QToolButton::clicked, this, &Toolbar::selectImage);
     connect(_circleButton, &QToolButton::clicked, this, &Toolbar::selectCircle);
     connect(_polygonButton, &QToolButton::clicked, this, &Toolbar::selectPolygon);
@@ -285,19 +286,9 @@ void Toolbar::editElementColor() {
 }
 
 void Toolbar::editElementThickness() {
-    qreal thickness;
-    bool ok = false;
-    thickness = QInputDialog::getDouble(
-        this,
-        "Thicnkess",
-        "Enter thickness (1-50):",
-        10, 1, 50, 1,
-        &ok
-        );
+    qreal thickness = _thicknessSlider->value();
+    emit requestThicknessChange(thickness);
 
-    if (ok) {
-        emit requestThicknessChange(thickness);
-    }
 }
 
 void Toolbar::selectSelect() {
@@ -315,7 +306,9 @@ void Toolbar::chooseColor() {
         manager->lineColor(selectedColor);
     
         updateColorButtonStyle();
-        updatePalette(false); 
+        updatePalette(false);
+
+        emit requestColorChange(selectedColor);
     }
 }
 

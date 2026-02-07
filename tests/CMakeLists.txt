@@ -14,13 +14,21 @@ add_executable(whiteboard_tests
     OperationManagerTests.cpp
     ViewTests.cpp
     PageSceneTests.cpp
-
+    EditToolTests.cpp
+    SelectToolTests.cpp
+    LineToolTests.cpp
+    LineDraftTests.cpp
+    LineItemTests.cpp
     test_RectangleDraft.cpp
     test_RectangleItem.cpp
     test_ImageDraft.cpp
     test_ImageItem.cpp
     test_Export.cpp
-
+    StrokeItemTests.cpp
+    PolygonItemTests.cpp
+    StrokeDraftTests.cpp
+    PolygonDraftTests.cpp
+    CircleDraftTests.cpp
 
 )
 
