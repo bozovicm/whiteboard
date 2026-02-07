@@ -45,7 +45,7 @@ cmake -S . -B build/release \
     -DQt6_DIR="$HOME/Qt/<your qt version>/gcc_64/lib/Qt6" \
     -DBUILD_TESTING=OFF \
     -DENABLE_TESTS=OFF
-cmake --build build/release --target whiteboard --verbose
+cmake --build build/release --target whiteboard
 cd build/release
 # if the executable doesn't have permission
 sudo chmod +x whiteboard
