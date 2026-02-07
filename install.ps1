@@ -36,6 +36,10 @@ if (-not $QtPrefix) {
     exit 1
 }
 
+if (Test-Path $BuildDir) {
+    Remove-Item -Recurse -Force $BuildDir
+}
+
 Write-Host "using Qt prefix: $QtPrefix"
 $env:CMAKE_PREFIX_PATH = $QtPrefix
 $env:Path += "$QtPrefix\bin"

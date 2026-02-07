@@ -1,5 +1,7 @@
 # whiteboard
 
+English speaker? [Here is the english README](README_en.md).
+
 Aplikacija namenjena predavačima kako bi im olakšala rad tokom nastave i prezentacija. Predavač na raspolaganju ima tablu sa 3 teme (svetla, tamna i easy-read) i naredne funkcionalnosti:
 - crtanje linija, oblika i drugih elemenata,
 - pisanje slobodnom rukom,
@@ -83,3 +85,9 @@ cd build\release
 
 ## Demo slika
 ![Slika](whiteboard-demo-image.png)
+
+## Kredit za resurse
+- Ikonice koriscene unutar aplikacije su uzete sa sajtova:
+    - [SVG owl](https://svgowl.com/)
+    - [SVG repo](https://www.svgrepo.com/)
+- Ikonicu za prečicu je generisao ChatGPT

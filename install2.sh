@@ -61,6 +61,10 @@ QT_PREFIX=$(find_qt_prefix) || {
 
 echo "using qt prefix: $QT_PREFIX"
 
+if [[ -d "$BUILD_DIR" ]]; then
+    rm -rf "$BUILD_DIR"
+fi
+
 cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" \
     -DCMAKE_PREFIX_PATH=$QT_PREFIX \
     -DQt6_DIR=$QT_PREFIX/lib/cmake/Qt6 \

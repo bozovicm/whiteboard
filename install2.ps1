@@ -36,6 +36,10 @@ if (-not $QtPrefix) {
     exit 1
 }
 
+if (Test-Path $BuildDir) {
+    Remove-Item -Recurse -Force $BuildDir
+}
+
 Write-Host "using Qt prefix: $QtPrefix"
 cmake -S . -B build\release -G Ninja `
     -DCMAKE_BUILD_TYPE=Release `
