@@ -29,6 +29,10 @@ add_executable(whiteboard_tests
     StrokeDraftTests.cpp
     PolygonDraftTests.cpp
     CircleDraftTests.cpp
+    LexerTests.cpp
+    LexerInternalFunctionsTests.cpp
+    ParserTests.cpp
+    KalkulatorTests.cpp
 
 )
 
