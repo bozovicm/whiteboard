@@ -59,7 +59,7 @@ Toolbar::Toolbar(QWidget* parent)
     _markerButton = createButton(this, ":/icons/marker.svg", "Marker Tool");
     _lineButton = createButton(this, ":/icons/line.svg", "Line Tool");
     _rectButton = createButton(this, ":/icons/rectangle.svg", "Rectangle Tool");
-    _imageButton = createButton(this, ":/icons/image.svg", "Rectangle Tool");
+    _imageButton = createButton(this, ":/icons/image.svg", "Image Tool");
     _circleButton = createButton(this, ":/icons/circle.svg", "Circle Tool");
     _polygonButton = createButton(this, ":/icons/polygon.svg", "Polygon Tool");
     _eraserButton = createButton(this, ":/icons/eraser.svg", "Eraser Tool");
