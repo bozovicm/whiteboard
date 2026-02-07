@@ -36,7 +36,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 ## Demo video
-TBA
+[YouTube video](https://youtu.be/-MkY-Nwz3eU)
 
 ## Demo slika
 ![Slika](whiteboard-demo-image.png)
