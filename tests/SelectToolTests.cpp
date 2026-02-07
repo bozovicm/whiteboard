@@ -156,18 +156,32 @@ TEST_CASE("SelectTool: dragging without selection does nothing", "[SelectTool][E
 TEST_CASE("SelectTool: selects topmost item when overlapping", "[SelectTool][ZOrder]") {
     SceneFixture f;
 
+
+
+    QPointF originalStart = QPointF(0,0);
+    QPointF originalEnd = QPointF(100, 0);
+
+    LineData lineData{
+        {QPointF(0, 0), QPointF(100, 0)},
+        Qt::black,
+        10.0,
+        originalStart,
+        originalEnd
+    };
+
     auto* back = DrawableFactory::create(
         DrawableElement(QUuid::createUuid(),
-                        RectangleData{ QRectF(0,0,100,100) }));
+                        lineData));
     auto* front = DrawableFactory::create(
         DrawableElement(QUuid::createUuid(),
-                        RectangleData{ QRectF(0,0,100,100) }));
+                        lineData));
+
 
     f.scene->addItem(back);
     f.scene->addItem(front);
 
     SelectTool tool;
-    tool.onMousePress(makeMouseEvent(QEvent::GraphicsSceneMousePress, QPointF(10,10)), f.scene);
+    tool.onMousePress(makeMouseEvent(QEvent::GraphicsSceneMousePress, QPointF(50,0)), f.scene);
 
     REQUIRE(front->isSelected());
     REQUIRE(!back->isSelected());
