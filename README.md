@@ -18,21 +18,60 @@ Ovaj spoj alata predavačima olakšava držanje časova, vizuelno objašnjavanje
  
 ## Instrukcije za instalaciju bez Qt Creator-a
 ### Linux
-Zahteva Qt 6, `cmake` i `git`.
+Zahteva Qt 6 instaliran u `$HOME/Qt` (default instalacija putem Qt online installera), `cmake` i `git`. Ukoliko ste manuelno birali putanju za instalaciju Qt-a, predjite odmah na ručnu instalaciju.
+
 Dovoljno je pokrenuti `install.sh` skriptu i pratiti instrukcije:
 ```bash 
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
 cd whiteboard
 ./install.sh
+# ako ova skripta ne radi, pokusajte sa install2.sh pre nego sto
+# predjete na rucno
+```
+
+Ukoliko nijedna skripta ne radi, možete pokušati ručno da izgradite projekat. Ukoliko Qt niste instalirali na default lokaciju za Qt online installer, koristite tu putanju do odgovarajucih direktorijuma u `cmake` flegovima (deo sa kloniranjem prekočite ako ste ga već uradili):
+```bash
+git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
+cd whiteboard
+mkdir -p build/release
+cmake -S . -B build/release \
+    -DCMAKE_PREFIX_PATH="$HOME/Qt/<vasa qt verzija>/gcc_64" \
+    -DQt6_DIR="$HOME/Qt/<vasa qt verzija>/gcc_64/lib/Qt6" \
+    -DBUILD_TESTING=OFF \
+    -DENABLE_TESTS=OFF
+cmake --build build/release --target whiteboard
+# za pokretanje, dovoljno je
+cd build/release
+# ukoliko nema execute dozvolu
+sudo chmod +x whiteboard
+./whiteboard
 ```
 
 ### Windows
-Zahteva Qt 6, `mingw64`  i `git`.
+Zahteva Qt 6 instaliran u `$HOME\Qt` (default instalacija putem Qt online installera), `mingw64`  i `git`. Ukoliko ste manuelno birali putanju za instalaciju Qt-a, predjite odmah na ručnu instalaciju.
+
 Dovoljno je pokrenuti `install.ps1` skriptu i pratiti instrukcije:
 ```powershell
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
 cd whiteboard
 powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+Ukoliko nijedna skripta ne radi, možete pokušati ručno da izgradite projekat. Ukoliko Qt niste instalirali na default lokaciju za Qt online installer, koristite tu putanju do odgovarajucih direktorijuma u `cmake` flegovima (deo sa kloniranjem prekočite ako ste ga već uradili):
+```powershell
+git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
+cd whiteboard
+mkdir -p build/release
+cmake -S . -B build/release \
+    -DCMAKE_PREFIX_PATH="$HOME/Qt/<vasa qt verzija>/gcc_64" \
+    -DQt6_DIR="$HOME/Qt/<vasa qt verzija>/gcc_64/lib/Qt6" \
+    -DBUILD_TESTING=OFF \
+    -DENABLE_TESTS=OFF
+cmake --build build/release --target whiteboard
+# za pokretanje, dovoljno je
+cd build/release
+# ukoliko nema execute dozvolu
+sudo chmod +x whiteboard
+./whiteboard
 ```
 
 ## Demo video
