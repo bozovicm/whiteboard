@@ -63,7 +63,7 @@ echo "using qt prefix: $QT_PREFIX"
 
 export CMAKE_PREFIX_PATH=$QT_PREFIX
 
-cmake -S "$PROJECT_DIR" -B "$BUILD_DIR"
+cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF
 
 if [ $? -ne 0 ]; then
     echo "build configuration failed"
@@ -71,7 +71,7 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-cmake --build "$BUILD_DIR"
+cmake --build "$BUILD_DIR" --target whiteboard
 if [ $? -ne 0 ]; then
     echo "build failed"
     rm -rf $BUILD_DIR
