@@ -39,7 +39,7 @@ if (-not $QtPrefix) {
 Write-Host "using Qt prefix: $QtPrefix"
 $env:CMAKE_PREFIX_PATH = $QtPrefix
 $env:Path += "$QtPrefix\bin"
-cmake -S $ProjectDir -B $BuildDir -G "Ninja" -DCMAKE_BUILD_TYPE=Release
+cmake -S $ProjectDir -B $BuildDir -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=OFF -DBUILD_TESTS=OFF
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "build configuration failed"
@@ -47,7 +47,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-cmake --build $BuildDir --verbose
+cmake --build $BuildDir --target whiteboard --verbose
 if ($LASTEXITCODE -ne 0) {
     Write-Error "build failed"
     Remove-Item -Recurse -Force $BUILD_DIR

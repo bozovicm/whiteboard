@@ -25,22 +25,23 @@ Dovoljno je pokrenuti `install.sh` skriptu i pratiti instrukcije:
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
 cd whiteboard
 ./install.sh
-# ako ova skripta ne radi, pokusajte sa install2.sh pre nego sto
-# predjete na rucno
+# ukoliko skripta ne radi, pokusajte skriptu install2.sh
+# pre nego sto predjete na rucnu instalaciju
 ```
 
-Ukoliko nijedna skripta ne radi, možete pokušati ručno da izgradite projekat. Ukoliko Qt niste instalirali na default lokaciju za Qt online installer, koristite tu putanju do odgovarajucih direktorijuma u `cmake` flegovima (deo sa kloniranjem prekočite ako ste ga već uradili):
+Ukoliko skripta ne radi, možete pokušati ručno da izgradite projekat u powershell-u. Ukoliko Qt niste instalirali na default lokaciju za Qt online installer, koristite tu putanju do odgovarajucih direktorijuma u `cmake` flegovima (deo sa kloniranjem prekočite ako ste ga već uradili):
 ```bash
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
 cd whiteboard
+# ukoliko build/release vec postoji, morate ga obrisati
+rm -rf build/release
 mkdir -p build/release
 cmake -S . -B build/release \
     -DCMAKE_PREFIX_PATH="$HOME/Qt/<vasa qt verzija>/gcc_64" \
     -DQt6_DIR="$HOME/Qt/<vasa qt verzija>/gcc_64/lib/Qt6" \
     -DBUILD_TESTING=OFF \
     -DENABLE_TESTS=OFF
-cmake --build build/release --target whiteboard
-# za pokretanje, dovoljno je
+cmake --build build/release --target whiteboard --verbose
 cd build/release
 # ukoliko nema execute dozvolu
 sudo chmod +x whiteboard
@@ -55,23 +56,26 @@ Dovoljno je pokrenuti `install.ps1` skriptu i pratiti instrukcije:
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
 cd whiteboard
 powershell -ExecutionPolicy Bypass -File .\install.ps1
+# ukoliko skripta ne radi, pokusajte skriptu install2.ps1
+# pre nego sto predjete na rucnu instalaciju
 ```
 Ukoliko nijedna skripta ne radi, možete pokušati ručno da izgradite projekat. Ukoliko Qt niste instalirali na default lokaciju za Qt online installer, koristite tu putanju do odgovarajucih direktorijuma u `cmake` flegovima (deo sa kloniranjem prekočite ako ste ga već uradili):
 ```powershell
 git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2025-2026/whiteboard.git
 cd whiteboard
-mkdir -p build/release
-cmake -S . -B build/release \
-    -DCMAKE_PREFIX_PATH="$HOME/Qt/<vasa qt verzija>/gcc_64" \
-    -DQt6_DIR="$HOME/Qt/<vasa qt verzija>/gcc_64/lib/Qt6" \
-    -DBUILD_TESTING=OFF \
+# ukoliko build\release vec postoji, morate ga obrisati
+Remove-Item -Recurse -Force build\release
+New-Item -ItemType Directory -Path build\release
+cmake -S . -B build\release -G Ninja `
+    -DCMAKE_BUILD_TYPE=Release `
+    -DCMAKE_PREFIX_PATH="C:\Qt\<vasa qt verzija>\mingw_64" `
+    -DQt6_DIR="C:\Qt\<vasa qt verzija>\mingw_64\lib" `
+    -DBUILD_TESTING=OFF `
     -DENABLE_TESTS=OFF
 cmake --build build/release --target whiteboard
-# za pokretanje, dovoljno je
-cd build/release
-# ukoliko nema execute dozvolu
-sudo chmod +x whiteboard
-./whiteboard
+$ "C:\Qt\<vasa qt verzija\mingw_64\bin\windeployqt.exe" "build\release\whiteboard.exe"
+cd build\release
+.\whiteboard.exe
 ```
 
 ## Demo video
